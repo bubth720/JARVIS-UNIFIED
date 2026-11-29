@@ -16,11 +16,19 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          # import_manifest.py verifies original git blobs at the pinned M1 import
+          # commit a40db85. A depth-1 PR checkout omits that ancestor and makes
+          # the integrity regression fail before it can examine any source.
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: Require immutable M1 import commit in local history
+        run: git cat-file -e a40db854112026226a5d4eba2744147cf7af590d^{commit}
       - name: Validate source pins and safety invariants
         run: python3 tooling/monorepo/validate_sources.py
+      - name: Verify source import provenance against the pinned M1 commit
+        run: python3 tooling/monorepo/import_manifest.py
       - name: Synthetic local Git import regression tests
         run: python3 -m unittest discover -s tooling/monorepo/tests -v
       - name: Ensure no downloaded weights or secrets enter the monorepo
