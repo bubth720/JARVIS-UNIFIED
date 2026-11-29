@@ -3,7 +3,7 @@ name: NEXT-01 unified Android V3 (monorepo build, APK inspection, model provenan
 # qualified behaviour: ÉCO model (Qwen3-0.6B), the 1.7B stays OFF (allow1p7b=false). Emulator = NOT a phone.
 on:
   push:
-    branches: [feat/next-01-android-1p7b-20261126]
+    branches: [feat/next-01-android-1p7b-20261126, feat/final-03c-evol-auto-01-20261129]
     paths: ['modules/**', 'tooling/monorepo/**', '.github/workflows/next01-android.yml']
   workflow_dispatch:
 permissions:

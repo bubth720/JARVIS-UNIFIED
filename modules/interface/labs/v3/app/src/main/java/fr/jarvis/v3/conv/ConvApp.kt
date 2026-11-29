@@ -10,6 +10,10 @@ import com.stark.jarvislocal.v1b.SourceDescriptor
 import com.stark.jarvislocal.v1b.VerifiedModel
 import fr.jarvis.llm.a02.SealedNativeBridge
 import fr.jarvis.v1.VoiceAssets
+import fr.jarvis.v3.evolution.ErrorCode
+import fr.jarvis.v3.evolution.ModelTag
+import fr.jarvis.v3.evolution.TelemetryEvent
+import fr.jarvis.v3.evolution.TelemetryStore
 import java.io.File
 import kotlinx.coroutines.*
 
@@ -28,6 +32,8 @@ class ConvApp : Application() {
     val knowledge by lazy { LocalKnowledge(File(filesDir, "nexus")) }
     /** Durable memories, stored ONLY after explicit confirmation (CORE 5da9838 workflow, noBackupFilesDir). */
     val memory by lazy { ConsentedMemory(this) }
+    /** EVOL-AUTO-01: local technical telemetry, OFF until the owner enables it (no network, no permission, no text). */
+    val telemetry by lazy { TelemetryStore(File(noBackupFilesDir, "telemetry")) }
     /** NEXT-01: catalog models beyond the V1-imported 0.6B (the 1.7B), verified on import. */
     val models by lazy { ModelStore(File(filesDir, "models")) }
     /** Requested profile (persisted); ÉCO by default. The policy may only lower it. */
@@ -81,7 +87,11 @@ class ConvApp : Application() {
             small = profile.model.small, threads = profile.threads, maxContext = profile.context, modelLabel = profile.model.label.substringBefore(" "))
         val resume = resumeId?.let { runCatching { journal.read(it) }.getOrNull() }
         return ConvSession(scope, model, context, journal, assets.sttFile(), assets.ttsDir().takeIf { assets.ttsPresent() }, ::thermal, ::lowMemory, resume,
-            knowledge = knowledge, memory = memory).also { session = it; scope.launch(Dispatchers.IO) { runCatching { knowledge.open() } }; it.start() }
+            knowledge = knowledge, memory = memory,
+            // Measurements only (no user text, answer or message). A no-op until the owner enabled telemetry.
+            telemetry = { e -> if (telemetry.enabled) telemetry.record(TelemetryEvent.turn(System.currentTimeMillis(), e.interrupted,
+                ErrorCode.of(e.error), e.firstTextMs, e.llmMs, if (profile.model == ModelId.QWEN3_1_7B) ModelTag.QWEN3_1_7B else ModelTag.QWEN3_0_6B,
+                android.os.Debug.getPss(), thermal())) }).also { session = it; scope.launch(Dispatchers.IO) { runCatching { knowledge.open() } }; it.start() }
     }
 
     fun closeSession() {
