@@ -13,6 +13,48 @@
     "contents": "read"
   },
   "jobs": {
+    "historical-reference": {
+      "runs-on": "ubuntu-24.04",
+      "timeout-minutes": 20,
+      "steps": [
+        {
+          "uses": "actions/checkout@v4",
+          "with": {
+            "persist-credentials": false,
+            "fetch-depth": 0
+          }
+        },
+        {
+          "uses": "actions/setup-python@v5",
+          "with": {
+            "python-version": "3.12.12"
+          }
+        },
+        {
+          "name": "Context A — reference tree = parent of the M1 import commit (pre-import UNIFIED, all original resources)",
+          "run": "git cat-file -e a40db854112026226a5d4eba2744147cf7af590d^{commit}\nref=\"$(git rev-parse a40db854112026226a5d4eba2744147cf7af590d^)\"\ntest \"$ref\" = 301224db773ee4acd8c2e3efae2e4da825bd08ed\ngit worktree add --detach \"$RUNNER_TEMP/reference\" \"$ref\"\necho \"REFERENCE=$ref\" | tee -a \"$GITHUB_STEP_SUMMARY\""
+        },
+        {
+          "name": "Context A — Existing backup dependency only",
+          "run": "python -m pip install --only-binary=:all: -r backup_prototype/requirements.txt",
+          "working-directory": "${{ runner.temp }}/reference"
+        },
+        {
+          "name": "Context A — All original 147 tests plus FUSION-02 regressions and validators",
+          "run": "python -m tooling.integration.ci --output \"$RUNNER_TEMP/ref-fusion-02\"",
+          "working-directory": "${{ runner.temp }}/reference"
+        },
+        {
+          "uses": "actions/upload-artifact@v4",
+          "if": "always()",
+          "with": {
+            "name": "fusion-02-reference-evidence",
+            "path": "${{ runner.temp }}/ref-fusion-02/",
+            "if-no-files-found": "warn"
+          }
+        }
+      ]
+    },
     "independent-validation": {
       "runs-on": "ubuntu-24.04",
       "timeout-minutes": 15,
@@ -38,12 +80,130 @@
           "run": "python -m tooling.integration.ci --output \"$RUNNER_TEMP/fusion-02\""
         },
         {
+          "name": "Per-check results of tooling.integration.ci (read-only, printed)",
+          "if": "always()",
+          "run": "python3 - \"${{ runner.temp }}/fusion-02/\" <<'PY'\nimport json,sys,pathlib\np=pathlib.Path(sys.argv[1])/'summary.json'\nd=json.loads(p.read_text()) if p.exists() else None\nif not d: print('NOT_RUN: no summary.json'); raise SystemExit(0)\nfor r in d['results']: print(('PASS' if r['ok'] else 'FAIL'), r['name'], 'tests=%s'%r.get('tests','-'), 'exit=%s'%r.get('exit_code'))\nprint('TOTAL ok=%s tests=%s passed=%s'%(d.get('ok'),d.get('tests'),d.get('passed')))\nPY"
+        },
+        {
           "uses": "actions/upload-artifact@v4",
           "if": "always()",
           "with": {
             "name": "fusion-02-validation-evidence",
             "path": "${{ runner.temp }}/fusion-02/",
             "if-no-files-found": "warn"
+          }
+        }
+      ]
+    },
+    "legacy-context": {
+      "runs-on": "ubuntu-24.04",
+      "timeout-minutes": 20,
+      "steps": [
+        {
+          "uses": "actions/checkout@v4",
+          "with": {
+            "persist-credentials": false,
+            "fetch-depth": 0
+          }
+        },
+        {
+          "uses": "actions/setup-python@v5",
+          "with": {
+            "python-version": "3.12"
+          }
+        },
+        {
+          "name": "Evidence directory",
+          "run": "mkdir -p \"$RUNNER_TEMP/legacy\""
+        },
+        {
+          "uses": "actions/checkout@v4",
+          "with": {
+            "repository": "bubth720/JAVIS-Local-v2",
+            "ref": "5da98383ed12cb5a54e896fbe57560bacc432fb5",
+            "path": "upstream-src/core",
+            "persist-credentials": false
+          }
+        },
+        {
+          "uses": "actions/checkout@v4",
+          "with": {
+            "repository": "bubth720/JARVIS-LLM",
+            "ref": "2e011776d9e0f675bcae49b739f12a3a6dbf4de4",
+            "path": "upstream-src/llm",
+            "persist-credentials": false
+          }
+        },
+        {
+          "uses": "actions/checkout@v4",
+          "with": {
+            "repository": "bubth720/JARVIS-VOICE",
+            "ref": "92d07453260553466c92196454b56929b7494b2f",
+            "path": "upstream-src/voice",
+            "persist-credentials": false
+          }
+        },
+        {
+          "uses": "actions/checkout@v4",
+          "with": {
+            "repository": "bubth720/JARVIS-INTERFACE",
+            "ref": "e6489bf011c804fcbb699f41416e4b389e50d66a",
+            "path": "upstream-src/interface",
+            "persist-credentials": false
+          }
+        },
+        {
+          "uses": "actions/checkout@v4",
+          "with": {
+            "repository": "bubth720/JARVIS-NEXUS",
+            "ref": "06ccf98a7709364bf09cc1ecea1c35663d5787cf",
+            "path": "upstream-src/nexus",
+            "persist-credentials": false
+          }
+        },
+        {
+          "uses": "actions/checkout@v4",
+          "with": {
+            "repository": "bubth720/JARVIS-SERVICES",
+            "ref": "d16dd84f27881460ec9f02d2a54d9ddff23187dc",
+            "path": "upstream-src/services",
+            "persist-credentials": false
+          }
+        },
+        {
+          "uses": "actions/checkout@v4",
+          "with": {
+            "repository": "bubth720/JARVIS-VOLUTION-",
+            "ref": "009961af020bb8ed3b212f89a344c4d64e518e5d",
+            "path": "upstream-src/evolution",
+            "persist-credentials": false
+          }
+        },
+        {
+          "name": "Upstream checkouts are exactly the locked SHAs",
+          "run": "python3 - <<'PY'\nimport json,subprocess\nfor m in json.load(open('tooling/monorepo/sources.lock.json'))['modules']:\n    head=subprocess.check_output(['git','-C','upstream-src/'+m['id'],'rev-parse','HEAD'],text=True).strip()\n    assert head==m['source_sha'],(m['id'],head)\n    print('PIN', m['id'], head)\nPY"
+        },
+        {
+          "name": "legacy_context unit tests (parity with validate_unified.py, classification, history guard)",
+          "run": "python -B -m unittest discover -s tooling/legacy_context/tests -v"
+        },
+        {
+          "name": "History guard — historical files outside modules/ unchanged since the reference (allow-list only)",
+          "run": "python -B tooling/legacy_context/legacy_context.py history --reference a40db854112026226a5d4eba2744147cf7af590d^ --output \"$RUNNER_TEMP/legacy/history.json\"",
+          "id": "history"
+        },
+        {
+          "name": "Context B — every finding of validate_unified.py on the candidate, classified against the pinned upstream",
+          "if": "always()",
+          "id": "classify",
+          "run": "python -B tooling/legacy_context/legacy_context.py classify --root . --upstream upstream-src --output \"$RUNNER_TEMP/legacy/classification.json\""
+        },
+        {
+          "uses": "actions/upload-artifact@v4",
+          "if": "always()",
+          "with": {
+            "name": "legacy-context-evidence",
+            "path": "${{ runner.temp }}/legacy/"
           }
         }
       ]
