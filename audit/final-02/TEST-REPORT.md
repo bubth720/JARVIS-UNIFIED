@@ -8,8 +8,8 @@ Branche `feat/next-01-android-1p7b-20261126` (dépôt UNIFIED). **Aucun test n'a
 |---|---|---|---|
 | [45894239555](https://github.com/bubth720/JARVIS-UNIFIED/actions/runs/45894239555) | `bc1c7c9` | ❌ 6 erreurs aux garde-fous (API 29 et 35), rien d'autre n'a tourné | `test_campaign_preservation` (×3) et `test_s04_campaign` (×3) ont besoin de l'historique git d'INTERFACE (`f73d4f5`), de `.github/workflows/v3-cockpit.yml` et des captures `labs/v3/captures/run-44391288619/*`. Ces ressources sont exclues du monorepo par conception. |
 | [45899158387](https://github.com/bubth720/JARVIS-UNIFIED/actions/runs/45899158387) | `5fc862c` | Garde-fous historiques ✅ ; Android annulé (remplacé par le push suivant) | Nouveau job **`historical-guards`** : il récupère **INTERFACE @ `e6489bf`** (historique complet, ressources intactes) et prouve que les fichiers de test sont **identiques blob pour blob** à `modules/interface/labs/v3/tools/tests`. Il exécute ensuite les 15 tests et `test_run_emulator.sh` **sans modification**. Le job Android dépend de lui ; les nouveaux tests tournent séparément dans le monorepo. Aucune archive APK ni capture n'a été copiée dans UNIFIED. |
-| [45899843578](https://github.com/bubth720/JARVIS-UNIFIED/actions/runs/45899843578) | `cf8ab42` | API 29 ✅ (qualification 11/11, audits 26/27) ; **API 35 ❌** (qualification 10/11, audits 27/27) | API 35 : `h_consentedMemoryProposeConfirmRecallDelete` → `StaleObjectException` d'UiAutomator dans `tap` (`V3CockpitTest.kt:521`). API 29 : l'audit `h4_loadUnloadCyclesDoNotLeak` dépasse le seuil (croissance > 40 Mio). |
-| [45908509940](https://github.com/bubth720/JARVIS-UNIFIED/actions/runs/45908509940) | `5db8f6b` | ✅ **API 29 : 11/11 + 27/27 ; API 35 : 11/11 + 27/27** ; garde-fous historiques ✅ | Seul changement : le log affiche maintenant le détail des audits. **Aucun test ni seuil modifié.** h4 : −38 Mio (API 29) et −1,4 Mio (API 35) sur 6 cycles. |
+| [45899843578](https://github.com/bubth720/JARVIS-UNIFIED/actions/runs/45899843578) | `cf8ab42` | API 29 ✅ (qualification 11/11, audits 25/26) ; **API 35 ❌** (qualification 10/11, audits 26/26) | API 35 : `h_consentedMemoryProposeConfirmRecallDelete` → `StaleObjectException` d'UiAutomator dans `tap` (`V3CockpitTest.kt:521`). API 29 : l'audit `h4_loadUnloadCyclesDoNotLeak` dépasse le seuil (croissance > 40 Mio). |
+| [45908509940](https://github.com/bubth720/JARVIS-UNIFIED/actions/runs/45908509940) | `5db8f6b` | ✅ **API 29 : 11/11 + 26/26 ; API 35 : 11/11 + 26/26** ; garde-fous historiques ✅ | Seul changement : le log affiche maintenant le détail des audits. **Aucun test ni seuil modifié.** h4 : −38 Mio (API 29) et −1,4 Mio (API 35) sur 6 cycles. |
 
 Les deux échecs du run `cf8ab42` ne se reproduisent pas au run suivant, avec le même code applicatif (`cf8ab42` → `5db8f6b` ne touche que le workflow). Je les classe donc **instables (flaky)**, sans les compter comme réussis :
 
@@ -31,7 +31,7 @@ Le contrôle porte sur l'APK debug et sur la release non signée.
 | Inspection de l'APK : une seule permission Android (RECORD_AUDIO), **pas d'INTERNET**, moteurs présents (`libjarvis_llm_a02.so`, `libjarvis_stt.so`, `libonnxruntime.so`), **aucun poids** (.gguf/.onnx/ggml/voices), `allowBackup=false`, `dataExtractionRules`, release **non débogable** et **non signée** | ✅ | ✅ |
 | Provenance des modèles (lecture seule, Hugging Face) : licence apache-2.0, SHA-256 LFS et taille conformes au verrou V3, pour 0.6B et 1.7B | ✅ | ✅ |
 | Qualification V3 complète en mode avion (pixel_6) | **11/11** | **11/11** |
-| Audits (sécurité, injections, mémoire, sphère, stockage, cycle de vie) | **27/27** | **27/27** |
+| Audits (sécurité, injections, mémoire, sphère, stockage, cycle de vie) | **26/26** | **26/26** |
 
 Lors de cette campagne, le modèle chargé est le **0.6B (ÉCO, défaut)**.
 

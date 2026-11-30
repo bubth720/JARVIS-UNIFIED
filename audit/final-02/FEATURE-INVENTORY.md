@@ -13,7 +13,7 @@ Sources :
 
 - [run 45899843578](https://github.com/bubth720/JARVIS-UNIFIED/actions/runs/45899843578) (`cf8ab42`) : campagne complète ;
 - [run 45900016272](https://github.com/bubth720/JARVIS-UNIFIED/actions/runs/45900016272) : étude des modèles ;
-- [run 45908509940](https://github.com/bubth720/JARVIS-UNIFIED/actions/runs/45908509940) (`5db8f6b`) : rerun complet, 11/11 + 27/27 sur API 29 et 35 ; voir `TEST-REPORT.md`.
+- [run 45908509940](https://github.com/bubth720/JARVIS-UNIFIED/actions/runs/45908509940) (`5db8f6b`) : rerun complet, 11/11 + 26/26 sur API 29 et 35 ; voir `TEST-REPORT.md`.
 
 | Fonction | Module(s) | Niveau | Preuve (test) | État |
 |---|---|---|---|---|
