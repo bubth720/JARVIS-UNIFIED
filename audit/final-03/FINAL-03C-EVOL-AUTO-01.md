@@ -25,8 +25,24 @@
 | `EvolutionAuto01Test` : OFF par défaut, consentement et suppression, absence de texte libre, analyseur strict, lignes corrompues, quotas et rétention, anomalies sur des données de type FINAL-02, NO_DATA, centiles, fréquence, sandbox et retour arrière, propositions non exécutables, conversion d'un tour | JVM | **13/13 PASS** |
 | Tests unitaires de l'application (Gradle `testDebugUnitTest`) | JVM | **85/85 PASS** (72 existants + 13) |
 | Compilation des tests instrumentés | build | PASS |
-| Campagne V3 API 29/35 (non-régression, télémétrie OFF) | émulateur | run `46315357610`, voir ci-dessous |
-| Télémétrie **ON** sur émulateur ou téléphone | émulateur / appareil | **NOT_RUN** : aucune interface d'activation dans cette phase |
+| Campagne V3 API 29/35, run [46315357610](https://github.com/bubth720/JARVIS-UNIFIED/actions/runs/46315357610) (`fc7e515`) | émulateur | **API 29 : 11/11 + 27/27 ; API 35 : 11/11 + 27/27** |
+| Campagne V3 + `TelemetryDefaultTest` sur l'APK installée, run [46322335274](https://github.com/bubth720/JARVIS-UNIFIED/actions/runs/46322335274) (`0b1f071`) | émulateur | **API 29 et API 35 : 11/11 + `telemetryDefaultOffNoNetworkBounded` PASS + 27/27.** La télémétrie de l'application est restée OFF : aucun fichier ni consentement écrit pendant toute la campagne. Aucune permission réseau. Le cycle ON/OFF sur un dossier isolé reste borné et supprime tout. |
+| Télémétrie **ON** dans l'application réelle, sur un téléphone | appareil | **NOT_RUN** : aucune interface d'activation (décision du propriétaire) |
+
+## Impact sur les performances (télémétrie OFF)
+
+Mesure de l'audit m : 24 tours de conversation, médiane des 8 premiers / des 8 derniers tours, en ms.
+
+| Commit | API 29 | API 35 |
+|---|---|---|
+| `5db8f6b` (avant AUTO-01) | 28268 / 28250 | 32678 / 32619 |
+| `fc7e515` (AUTO-01) | 28389 / 28448 | 27797 / 27880 |
+| `0b1f071` (AUTO-01 + test) | 32263 / 33723 | 33850 / 33211 |
+
+- Les écarts, de −15 % à +14 %, vont dans les deux sens pour un **code applicatif identique** entre `fc7e515` et `0b1f071` : c'est la variabilité des machines CI.
+- **Aucun impact mesurable n'est attribuable à la télémétrie OFF**, qui se limite à un test d'existence de fichier par tour.
+- Croissance du PSS sur 24 tours : 1 à 20 Mio, du même ordre que la référence. Audit h4 : PASS dans tous les runs.
+- L'APK release `e96d7d51…` est identique dans les 4 jobs de `fc7e515` et `0b1f071`, puisque seul le test change.
 
 ## Consommation
 
