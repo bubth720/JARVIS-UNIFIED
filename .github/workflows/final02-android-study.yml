@@ -4,7 +4,7 @@ name: FINAL-02 Android model study (emulator only — NOT a phone; one LLM per r
 # The protected 90 s per-turn deadline and every native limit are unchanged. Nothing is committed; results go to the log.
 on:
   push:
-    branches: [feat/next-01-android-1p7b-20261126]
+    branches: [feat/next-01-android-1p7b-20261126, feat/final-03b-android-candidate-20261129]
     paths: ['.github/workflows/final02-android-study.yml', 'modules/interface/labs/v3/tools/run_fair_study.sh',
             'modules/interface/labs/v3/app/src/androidTest/java/fr/jarvis/v3/ModelStudyTest.kt']
   workflow_dispatch:
@@ -28,6 +28,9 @@ jobs:
           - {label: emu35-0.6b-ctx768-1t-c96, model: qwen3-0.6b-q4_k_m-unsloth, small: 'true', ctx: 768, threads: 1}
           - {label: emu35-1.7b-ctx768-1t-c96, model: qwen3-1.7b-q4_k_m-unsloth, small: 'false', ctx: 768, threads: 1}
           - {label: emu35-1.7b-ctx1536-2t-c96-PERFORMANCE, model: qwen3-1.7b-q4_k_m-unsloth, small: 'false', ctx: 1536, threads: 2}
+          # FINAL-03B: PERFORMANCE tuning candidates for the 1.7B (native policy: threads <= 4, context 768..2048). Info only.
+          - {label: emu35-1.7b-ctx1536-4t-c96-PERF-T4, model: qwen3-1.7b-q4_k_m-unsloth, small: 'false', ctx: 1536, threads: 4}
+          - {label: emu35-1.7b-ctx1024-4t-c96-PERF-T4-C1024, model: qwen3-1.7b-q4_k_m-unsloth, small: 'false', ctx: 1024, threads: 4}
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with: {fetch-depth: 0, persist-credentials: false}   # import_manifest verifies the import commit's git blobs
