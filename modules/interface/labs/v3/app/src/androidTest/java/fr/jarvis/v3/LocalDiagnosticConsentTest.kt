@@ -89,6 +89,8 @@ class LocalDiagnosticConsentTest {
         assertEquals(Phase.READY, main { ui.session?.phase })
     }
     private fun openDiagnostic() {
+        // The panel state is process-wide (V3Runtime.ui): close any panel left open before using the radial menu.
+        main { ui.panel = Panel.NONE }; dev.wait(Until.gone(By.res("panel-command")), 3_000); SystemClock.sleep(600)
         obj("radial").click(); SystemClock.sleep(900); obj("dest-command").click(); SystemClock.sleep(900)
         tab(CommandModule.EVOLUTION); find("cc-diag-state")
     }
@@ -109,6 +111,15 @@ class LocalDiagnosticConsentTest {
     @Test fun t2_explicitConsentRealTurnAnalysisRestartEraseThroughTheUi() {
         Configurator.getInstance().setWaitForIdleTimeout(0)
         val r = JSONObject()
+        try { t2Body(r) } finally {
+            // Never leave the emulator app ON, whatever happened above (the FAIL of t2 stays a FAIL).
+            if (app.diagnostic.status().enabled) r.put("cleanupErase", app.diagnostic.disableAndErase().toString())
+            main { ui.panel = Panel.NONE }
+            evidence("t2_uiCycle", r)
+        }
+    }
+
+    private fun t2Body(r: JSONObject) {
         ActivityScenario.launch(CockpitActivity::class.java).use {
             startSession(); openDiagnostic()
             assertEquals("DÉSACTIVÉ", state())
@@ -158,7 +169,6 @@ class LocalDiagnosticConsentTest {
             assertEquals("a turn after erase must write nothing", emptyList<String>(), files())
         }
         r.put("afterErase", JSONObject().put("enabled", app.diagnostic.status().enabled).put("files", files().size))
-        evidence("t2_uiCycle", r)
     }
 
     @Test fun t3_quotasCorruptionStorageGateAndCostOnIsolatedStores() {
