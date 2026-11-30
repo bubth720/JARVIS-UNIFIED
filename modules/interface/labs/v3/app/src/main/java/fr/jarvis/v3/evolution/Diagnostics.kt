@@ -121,9 +121,17 @@ object Diagnostics {
 object DiagnosticGate {
     const val MIN_INTERVAL_MS = 6L * 3600 * 1000
     fun mayRun(nowMs: Long, lastRunMs: Long?, charging: Boolean, batteryPct: Int?, thermal: Int?): Boolean =
-        (lastRunMs == null || nowMs - lastRunMs >= MIN_INTERVAL_MS) &&
-            (thermal ?: Int.MAX_VALUE) < Diagnostics.THERMAL_MODERATE &&      // unknown thermal = do not run
-            (charging || (batteryPct ?: 0) >= 30)                            // unknown battery and not charging = do not run
+        blockReason(nowMs, lastRunMs, charging, batteryPct, thermal) == null
+
+    /** Why a diagnosis may not run now (null = allowed). Unknown thermal or battery state = not allowed. */
+    fun blockReason(nowMs: Long, lastRunMs: Long?, charging: Boolean, batteryPct: Int?, thermal: Int?): String? = when {
+        lastRunMs != null && nowMs - lastRunMs < MIN_INTERVAL_MS -> "dernière analyse il y a moins de 6 h"
+        thermal == null -> "état thermique inconnu"
+        thermal >= Diagnostics.THERMAL_MODERATE -> "appareil chaud (état thermique $thermal)"
+        !charging && batteryPct == null -> "niveau de batterie inconnu"
+        !charging && batteryPct!! < 30 -> "batterie à $batteryPct % (30 % minimum hors charge)"
+        else -> null
+    }
 }
 
 /** Future interfaces (EVOL-AUTO-03/04). Only the not-qualified implementations exist; nothing can run a proposal. */

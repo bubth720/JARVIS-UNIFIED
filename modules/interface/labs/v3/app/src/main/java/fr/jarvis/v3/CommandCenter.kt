@@ -64,7 +64,7 @@ fun CommandCenter(app: ConvApp, gov: PerformanceGovernor, ui: V3UiState, actions
         CommandModule.MEMORY -> MemoryVault(app, ui)
         CommandModule.NEXUS -> NexusScreen(app, s, actions)
         CommandModule.SECURITY -> Security(app, measure, offline, ui)
-        CommandModule.EVOLUTION -> EvolutionLab(s, gov)
+        CommandModule.EVOLUTION -> EvolutionLab(app, s, gov, measure)
         CommandModule.BLUEPRINT -> BlueprintScreen(app)
         CommandModule.MISSIONS, CommandModule.AGENTS, CommandModule.AUTOMATIONS -> ToConnect(tab)
     }
@@ -226,13 +226,73 @@ private fun factSentence(f: fr.jarvis.v3.conv.WorkingMemory.Fact): String = when
     }
 }
 
-@Composable private fun EvolutionLab(s: fr.jarvis.v3.conv.ConvSession?, gov: PerformanceGovernor) {
+@Composable private fun EvolutionLab(app: ConvApp, s: fr.jarvis.v3.conv.ConvSession?, gov: PerformanceGovernor, m: fr.jarvis.v3.model.SystemMeasure) {
     val st = gov.stats.summary()
     Line("Rendu mesuré", "${st["fps"] ?: "—"} images/s · p95 ${st["p95Ms"] ?: "—"} ms")
     Line("Profil de performance", modeLabel(gov.effectiveMode))
     Text("Latence du modèle par réponse (ms), cette session", style = Holo.small)
     Bars(s?.exchanges?.filter { it.llmMs > 0 }?.takeLast(12)?.map { it.llmMs }.orEmpty(), "cc-llm-bars")
     Text("Expériences isolées et correctifs : à connecter. Toute proposition exigera ton approbation avant application.", style = Holo.small)
+    Spacer(Modifier.height(10.dp))
+    LocalDiagnosticSection(app, m)
+}
+
+/**
+ * FINAL-04A (issue #42): "Diagnostic local". OFF by default; ON only after the owner confirms; "Désactiver et effacer"
+ * erases every diagnostic file and shows the verified result. Analysis on demand, only when DiagnosticGate allows it.
+ * Proposals are displayed, never executed (mayExecute = false). Nothing is sent anywhere (no INTERNET permission).
+ */
+@Composable private fun LocalDiagnosticSection(app: ConvApp, m: fr.jarvis.v3.model.SystemMeasure) {
+    val d = app.diagnostic
+    var version by remember { mutableIntStateOf(0) }
+    val st = remember(version) { d.status() }
+    var confirmOn by remember { mutableStateOf(false) }
+    var confirmOff by remember { mutableStateOf(false) }
+    var result by remember { mutableStateOf<String?>(null) }
+    var analysis by remember { mutableStateOf<fr.jarvis.v3.evolution.LocalDiagnostic.Analysis?>(null) }
+    Text("Diagnostic local", style = Holo.label)
+    Line("État", if (st.enabled) "ACTIVÉ" else "DÉSACTIVÉ", "cc-diag-state")
+    Text("Enregistre seulement des mesures techniques : durées des réponses, interruptions, codes d'erreur, modèle, mémoire, " +
+        "état thermique. Jamais tes messages, tes documents ni le son. Rien n'est envoyé sur Internet : l'application n'a pas l'accès réseau.",
+        style = Holo.small, modifier = Modifier.testTag("cc-diag-scope"))
+    Line("Limites", "${d.store.maxEvents} événements · ${d.store.maxBytes / 1024} Kio · ${d.store.retentionMs / 86_400_000L} jours", "cc-diag-quota")
+    Line("Données", if (st.noData) "NO_DATA (aucune mesure)" else "${st.events} mesures · ${st.bytes} octets" +
+        (if (st.rejectedLines > 0) " · ${st.rejectedLines} ligne(s) rejetée(s)" else ""), "cc-diag-data")
+    Line("Dernière analyse", st.lastAnalysisMs?.let { DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT).format(Date(it)) } ?: "jamais", "cc-diag-last")
+    if (!st.enabled) {
+        if (!confirmOn) Pill("Activer le diagnostic local…", "cc-diag-enable") { confirmOn = true; result = null }
+        else Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Pill("J'accepte : activer", "cc-diag-enable-confirm", active = true) {
+                result = when (val o = d.enable(ownerConfirmed = true)) {
+                    is fr.jarvis.v3.evolution.LocalDiagnostic.Outcome.Ok -> "Diagnostic local activé."
+                    is fr.jarvis.v3.evolution.LocalDiagnostic.Outcome.Failed -> "Non activé : ${o.reason}"
+                }
+                confirmOn = false; version++
+            }
+            Pill("Annuler", "cc-diag-enable-cancel") { confirmOn = false }
+        }
+    } else {
+        Pill("Analyser maintenant", "cc-diag-analyze") {
+            analysis = d.analyze(m.charging == true, m.batteryPercent, runCatching { app.thermal() }.getOrNull()); version++
+        }
+        if (!confirmOff) Pill("Désactiver et effacer mes diagnostics…", "cc-diag-erase") { confirmOff = true; result = null }
+        else Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Pill("Confirmer l'effacement", "cc-diag-erase-confirm", active = true) {
+                result = when (val o = d.disableAndErase()) {
+                    is fr.jarvis.v3.evolution.LocalDiagnostic.Outcome.Ok -> "Désactivé · diagnostics effacés (0 fichier restant)."
+                    is fr.jarvis.v3.evolution.LocalDiagnostic.Outcome.Failed -> "Effacement incomplet : ${o.reason}"
+                }
+                analysis = null; confirmOff = false; version++
+            }
+            Pill("Annuler", "cc-diag-erase-cancel") { confirmOff = false }
+        }
+    }
+    result?.let { Text(it, style = Holo.small, modifier = Modifier.testTag("cc-diag-result")) }
+    when (val a = analysis) {
+        is fr.jarvis.v3.evolution.LocalDiagnostic.Analysis.Blocked -> Text("Analyse non lancée : ${a.reason}", style = Holo.small, modifier = Modifier.testTag("cc-diag-blocked"))
+        is fr.jarvis.v3.evolution.LocalDiagnostic.Analysis.Done -> Text(a.report, style = Holo.small, modifier = Modifier.testTag("cc-diag-report"))
+        null -> {}
+    }
 }
 
 @Composable private fun BlueprintScreen(app: ConvApp) {
