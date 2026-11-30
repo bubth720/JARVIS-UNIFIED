@@ -3,7 +3,7 @@ name: NEXT-01 unified Android V3 (monorepo build, APK inspection, model provenan
 # qualified behaviour: ÉCO model (Qwen3-0.6B), the 1.7B stays OFF (allow1p7b=false). Emulator = NOT a phone.
 on:
   push:
-    branches: [feat/next-01-android-1p7b-20261126]
+    branches: [feat/next-01-android-1p7b-20261126, feat/final-03c-evol-auto-01-20261129]
     paths: ['modules/**', 'tooling/monorepo/**', '.github/workflows/next01-android.yml']
   workflow_dispatch:
 permissions:
@@ -155,12 +155,14 @@ jobs:
           cores: 4
           disable-animations: true
           emulator-options: -no-window -no-snapshot -gpu swiftshader_indirect -no-boot-anim -noaudio
-          script: cd modules && bash interface/labs/v3/tools/run_emulator.sh ${{ matrix.api }} "$RUNNER_TEMP/v3-res" "$RUNNER_TEMP/v3/api${{ matrix.api }}"
+          # Unchanged campaign first; then EVOL-AUTO-01 checks on the SAME installed app (telemetry OFF, nothing written, no network).
+          script: cd modules && bash interface/labs/v3/tools/run_emulator.sh ${{ matrix.api }} "$RUNNER_TEMP/v3-res" "$RUNNER_TEMP/v3/api${{ matrix.api }}"; rc=$?; d="$RUNNER_TEMP/v3/api${{ matrix.api }}"; timeout 600 adb shell am instrument -w -r -e class fr.jarvis.v3.TelemetryDefaultTest fr.jarvis.v3.test/androidx.test.runner.AndroidJUnitRunner > "$d/telemetry-instr.txt" 2>&1; if grep -q "^OK (3 tests)" "$d/telemetry-instr.txt"; then echo "PASS telemetryDefaultOffNoNetworkBounded" > "$d/telemetry-results.txt"; t=0; else echo "FAIL telemetryDefaultOffNoNetworkBounded" > "$d/telemetry-results.txt"; tail -n 30 "$d/telemetry-instr.txt"; t=1; fi; test "$rc" = 0 && test "$t" = 0
       - name: Results (printed in the log; nothing committed)
         if: always()
         run: |
           d="$RUNNER_TEMP/v3/api${{ matrix.api }}"
           echo "### qualification"; cat "$d/results.txt" 2>/dev/null | grep -E "^(PASS|FAIL|DEVICE_LOST|BUDGET_EXCEEDED)" || echo NOT_RUN
+          echo "### EVOL-AUTO-01"; cat "$d/telemetry-results.txt" 2>/dev/null || echo NOT_RUN
           echo "### audits"; cat "$d/audit-results.txt" 2>/dev/null | grep -E "^(PASS|FAIL|DEVICE_LOST|BUDGET_EXCEEDED)" || echo NOT_RUN
           # Failure details of the audits (assertion messages) and their measurement files, so a FAIL is explained in the log.
           echo "### audit failure details"; grep -v "^PASS " "$d/audit-results.txt" 2>/dev/null || true

@@ -54,7 +54,10 @@ class ConvSession(
     val memory: ConsentedMemory? = null,
     /** Disabled in the instrumented tests that measure the raw answer path. */
     var quickReactionEnabled: Boolean = true,
+    /** EVOL-AUTO-01: passive technical telemetry of each finished exchange (measurements only; null = none). */
+    private val telemetry: ((Exchange) -> Unit)? = null,
 ) {
+    private var telemetryReported = 0
     /** Owner setting: spoken answers on/off (off = written answers only; the microphone stays usable). */
     var voiceOutputEnabled by mutableStateOf(true)
     val cockpit = CockpitViewModel(thermal)
@@ -355,6 +358,9 @@ class ConvSession(
         phase = if (closed) Phase.CLOSED else Phase.READY
         status = historyError?.let { "$message · $it" } ?: message   // A-028: never silently overwrite a failed save
         event(if (error) CockpitState.ERROR else CockpitState.IDLE, EventSource.CORE, error = if (error) "TURN" else null)
+        // EVOL-AUTO-01: hand the new exchanges to the telemetry off the main thread; it can never disturb the turn.
+        telemetry?.let { t -> while (telemetryReported < exchanges.size) { val e = exchanges[telemetryReported++]
+            scope.launch(Dispatchers.IO) { runCatching { t(e) } } } }
     }
 
     fun interrupt() {
