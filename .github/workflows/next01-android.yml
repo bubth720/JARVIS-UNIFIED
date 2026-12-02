@@ -5,6 +5,9 @@ on:
   push:
     branches: [feat/next-01-android-1p7b-20261126, feat/final-03c-evol-auto-01-20261129, feat/final-04a-local-diagnostic-consent-20261130]
     paths: ['modules/**', 'tooling/monorepo/**', '.github/workflows/next01-android.yml']
+  pull_request:
+    branches: [feat/final-04a-local-diagnostic-consent-20261130]
+    types: [opened, synchronize, reopened]
   workflow_dispatch:
 permissions:
   contents: read
@@ -16,6 +19,8 @@ concurrency:
   cancel-in-progress: true
 jobs:
   historical-guards:
+    # Pilot is explicitly scoped to this same-repository branch; other PRs don't start Android jobs.
+    if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'pilot/android-final-04b-qualification')
     # FINAL-02 phase 1: the historical INTERFACE guards (G02 campaign preservation, S04 campaign, capture evidence,
     # run_emulator) run UNCHANGED on their original commit with their own resources (git history, v3-cockpit.yml,
     # committed captures). Nothing historical is copied into the monorepo; the guard first proves that the test files
@@ -121,7 +126,7 @@ jobs:
               assert ok, m['id']
           EOF
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        if: matrix.api == 29
+        if: matrix.api == 29 && github.event_name != 'pull_request'
         with:
           name: next01-apk-candidate-${{ github.sha }}
           retention-days: 14
@@ -171,7 +176,7 @@ jobs:
           for f in "$d"/audit-p.json "$d"/v3-bench.json; do [ -f "$f" ] && { echo "### $(basename "$f")"; cat "$f"; }; done
           cat "$RUNNER_TEMP/v3/apk-sha256.txt" 2>/dev/null || true
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        if: always()
+        if: always() && github.event_name != 'pull_request'
         with:
           name: next01-evidence-api${{ matrix.api }}-${{ github.sha }}
           retention-days: 14
