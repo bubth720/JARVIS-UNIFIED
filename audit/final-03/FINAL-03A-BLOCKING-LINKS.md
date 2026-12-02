@@ -8,17 +8,17 @@ Ces 5 liens sont la **seule** cause du NO-GO du contexte B, prouvée par le test
 
 | # | Fichier importé (UNIFIED) | Ligne | Lien | Dépôt d'origine @ SHA épinglé | Cible | Constat |
 |---|---|---|---|---|---|---|
-| 1 | `modules/core/docs/fusion-01/reference/UNIFIED-REPORT.md` | 96 | `[audits](README.md)` | CORE `bubth720/JAVIS-Local-v2` @ `5da98383ed12cb5a54e896fbe57560bacc432fb5` | `docs/fusion-01/reference/README.md` | absente ; aucun `README.md` dans `docs/fusion-01/` |
-| 2 | idem | 111 | `[PR_DRAFT.md](PR_DRAFT.md)` | idem | `docs/fusion-01/reference/PR_DRAFT.md` | absente partout dans `docs/fusion-01/` |
-| 3 | `modules/llm/docs/mission-003d/reference-contract-only/COMPATIBILITE-CORE-004B.md` | 3 | `[SOURCES.json](SOURCES.json)` | LLM `bubth720/JARVIS-LLM` @ `2e011776d9e0f675bcae49b739f12a3a6dbf4de4` | `…/reference-contract-only/SOURCES.json` | absente ; `docs/mission-003d/SOURCES.json` existe un niveau plus haut |
-| 4 | `modules/llm/docs/mission-003d/reference-contract-only/CONTRAT-P2.md` | 3 | `[D4-02 épinglé](SOURCES.json)` | idem | idem | idem |
-| 5 | `modules/llm/docs/mission-003d/reference-contract-only/RAPPORT.md` | 15 | `[sources UNIFIED lues](SOURCES.json)` | idem | idem | idem |
+| 1 | `modules/core/docs/fusion-01/reference/UNIFIED-REPORT.md` | 96 | `audits → README.md` | CORE `bubth720/JAVIS-Local-v2` @ `5da98383ed12cb5a54e896fbe57560bacc432fb5` | `docs/fusion-01/reference/README.md` | absente ; aucun `README.md` dans `docs/fusion-01/` |
+| 2 | idem | 111 | `PR_DRAFT.md → PR_DRAFT.md` | idem | `docs/fusion-01/reference/PR_DRAFT.md` | absente partout dans `docs/fusion-01/` |
+| 3 | `modules/llm/docs/mission-003d/reference-contract-only/COMPATIBILITE-CORE-004B.md` | 3 | `SOURCES.json → SOURCES.json` | LLM `bubth720/JARVIS-LLM` @ `2e011776d9e0f675bcae49b739f12a3a6dbf4de4` | `…/reference-contract-only/SOURCES.json` | absente ; `docs/mission-003d/SOURCES.json` existe un niveau plus haut |
+| 4 | `modules/llm/docs/mission-003d/reference-contract-only/CONTRAT-P2.md` | 3 | `D4-02 épinglé → SOURCES.json` | idem | idem | idem |
+| 5 | `modules/llm/docs/mission-003d/reference-contract-only/RAPPORT.md` | 15 | `sources UNIFIED lues → SOURCES.json` | idem | idem | idem |
 
 **Origine probable.** Les documents ont été copiés en amont dans un sous-dossier (`reference/` et `reference-contract-only/`) sans que leurs liens relatifs soient adaptés. Ces copies existaient avant l'import M1. Le filtre d'import n'y est pour rien : la classification les donne `UPSTREAM_BROKEN`, et non `IMPORT_REGRESSION`.
 
 ## Correctifs proposés (NON appliqués)
 
-1. **LLM (n° 3 à 5)** : remplacer `](SOURCES.json)` par `](../SOURCES.json)` dans les 3 fichiers du dossier `reference-contract-only/`.
+1. **LLM (n° 3 à 5)** : remplacer la destination `SOURCES.json` par `../SOURCES.json` dans les 3 fichiers du dossier `reference-contract-only/`.
    - C'est un changement purement documentaire, et la cible existe.
    - Il est à faire sur une branche du dépôt JARVIS-LLM issue de `2e01177`, et non de la tête de branche, pour ne pas embarquer de code non qualifié.
    - Il faut aussi vérifier que `../SOURCES.json` décrit bien les sources visées (D4-02 / CORE 004B). Si ce n'est pas le cas, retirer le lien et garder le texte.
