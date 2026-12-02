@@ -162,25 +162,25 @@ jobs:
     - uses: actions/checkout@v4
       with:
         repository: bubth720/JAVIS-Local-v2
-        ref: 5da98383ed12cb5a54e896fbe57560bacc432fb5
+        ref: 302b7857426bcfbf0b418241ea8a5d91d832ef2b
         path: upstream-src/core
         persist-credentials: false
     - uses: actions/checkout@v4
       with:
         repository: bubth720/JARVIS-LLM
-        ref: 2e011776d9e0f675bcae49b739f12a3a6dbf4de4
+        ref: 26b72804798d2f71d8df87c9aad35bd5ee07b42c
         path: upstream-src/llm
         persist-credentials: false
     - uses: actions/checkout@v4
       with:
         repository: bubth720/JARVIS-VOICE
-        ref: 92d07453260553466c92196454b56929b7494b2f
+        ref: 6a4a25418c583d85f7f2bb191d8a1be35b0ab50c
         path: upstream-src/voice
         persist-credentials: false
     - uses: actions/checkout@v4
       with:
         repository: bubth720/JARVIS-INTERFACE
-        ref: e6489bf011c804fcbb699f41416e4b389e50d66a
+        ref: 1ca5d6636d515fb1348e3a7eb9354a6d34d90d70
         path: upstream-src/interface
         persist-credentials: false
     - uses: actions/checkout@v4
@@ -201,9 +201,10 @@ jobs:
         ref: 009961af020bb8ed3b212f89a344c4d64e518e5d
         path: upstream-src/evolution
         persist-credentials: false
-    - name: Upstream checkouts are exactly the locked SHAs
-      run: "python3 - <<'PY'\nimport json,subprocess\nfor m in json.load(open('tooling/monorepo/sources.lock.json'))['modules']:\n    head=subprocess.check_output(['git','-C','upstream-src/'+m['id'],'rev-parse','HEAD'],text=True).strip()\n\
-        \    assert head==m['source_sha'],(m['id'],head)\n    print('PIN', m['id'], head)\nPY"
+    - name: Verify candidate pins, overlay and history boundaries
+      run: |
+        mv upstream-src "$RUNNER_TEMP/legacy/upstream-src"
+        python -B tooling/monorepo/verify_candidate.py --upstream "$RUNNER_TEMP/legacy/upstream-src"
     - name: legacy_context unit tests (parity with validate_unified.py, classification, history guard)
       run: python -B -m unittest discover -s tooling/legacy_context/tests -v
     - name: History guard — historical files outside modules/ unchanged since the reference (allow-list only)
@@ -212,7 +213,7 @@ jobs:
     - name: Context B — every finding of validate_unified.py on the candidate, classified against the pinned upstream
       if: always()
       id: classify
-      run: python -B tooling/legacy_context/legacy_context.py classify --root . --upstream upstream-src --output "$RUNNER_TEMP/legacy/classification.json"
+      run: python -B tooling/legacy_context/legacy_context.py classify --root . --upstream "$RUNNER_TEMP/legacy/upstream-src" --output "$RUNNER_TEMP/legacy/classification.json"
     - uses: actions/upload-artifact@v4
       if: always()
       with:

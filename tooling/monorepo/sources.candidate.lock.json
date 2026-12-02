@@ -1,0 +1,65 @@
+{
+  "baseline": "c8eb623884dc40389f327dd3e8615bce806221f6",
+  "modules": [
+    {
+      "historical_sha": "5da98383ed12cb5a54e896fbe57560bacc432fb5",
+      "id": "core",
+      "repository": "bubth720/JAVIS-Local-v2",
+      "source_sha": "302b7857426bcfbf0b418241ea8a5d91d832ef2b",
+      "target": "modules/core"
+    },
+    {
+      "historical_sha": "2e011776d9e0f675bcae49b739f12a3a6dbf4de4",
+      "id": "llm",
+      "repository": "bubth720/JARVIS-LLM",
+      "source_sha": "26b72804798d2f71d8df87c9aad35bd5ee07b42c",
+      "target": "modules/llm"
+    },
+    {
+      "historical_sha": "92d07453260553466c92196454b56929b7494b2f",
+      "id": "voice",
+      "repository": "bubth720/JARVIS-VOICE",
+      "source_sha": "6a4a25418c583d85f7f2bb191d8a1be35b0ab50c",
+      "target": "modules/voice"
+    },
+    {
+      "historical_sha": "e6489bf011c804fcbb699f41416e4b389e50d66a",
+      "id": "interface",
+      "repository": "bubth720/JARVIS-INTERFACE",
+      "source_sha": "1ca5d6636d515fb1348e3a7eb9354a6d34d90d70",
+      "target": "modules/interface"
+    },
+    {
+      "historical_sha": "06ccf98a7709364bf09cc1ecea1c35663d5787cf",
+      "id": "nexus",
+      "repository": "bubth720/JARVIS-NEXUS",
+      "source_sha": "06ccf98a7709364bf09cc1ecea1c35663d5787cf",
+      "target": "modules/nexus"
+    },
+    {
+      "historical_sha": "d16dd84f27881460ec9f02d2a54d9ddff23187dc",
+      "id": "services",
+      "repository": "bubth720/JARVIS-SERVICES",
+      "source_sha": "d16dd84f27881460ec9f02d2a54d9ddff23187dc",
+      "target": "modules/services"
+    },
+    {
+      "historical_sha": "009961af020bb8ed3b212f89a344c4d64e518e5d",
+      "id": "evolution",
+      "repository": "bubth720/JARVIS-VOLUTION-",
+      "source_sha": "009961af020bb8ed3b212f89a344c4d64e518e5d",
+      "target": "modules/evolution"
+    }
+  ],
+  "overlay": {
+    "modules/core/docs/fusion-01/reference/PR_DRAFT.md": "bf23da45d21c22cac1b192232e2132888e19e97dfe47d1cd9e9600e11cca965b",
+    "modules/core/docs/fusion-01/reference/README.md": "cc32873b8bfc820dda90915bc99fe15f5cca3947927fcc9863105e8501228031",
+    "modules/interface/labs/v3/RELEASE-S04.md": "0ffe10d5377479c2496a1bac52774af05acd36497575cba12da6accd4853ae5f",
+    "modules/llm/docs/mission-003d/reference-contract-only/COMPATIBILITE-CORE-004B.md": "b5a90a87392e5b3da1a1fdaca82c3273826b304a0ef479eb65b21371f0fb6db7",
+    "modules/llm/docs/mission-003d/reference-contract-only/CONTRAT-P2.md": "7b8757166d7badf98441c13aee5732c9055df3d8807cc7601d9aa13e7644606f",
+    "modules/llm/docs/mission-003d/reference-contract-only/RAPPORT.md": "131d27eedadbfe8e2d7fcfc4ae11087d5003277755450c6ca3e2692e950386ca",
+    "modules/voice/docs/mission005g/RESULTATS.md": "51fdc6de146b0831f6c102754018aca8d0f097a60a8886ed25f97d1c6cf975cc",
+    "modules/voice/docs/mission005j/RESULTATS.md": "e194679212451974c8e6d8f234c2b5d71a890b0ddae418057f7bcdefbac92220"
+  },
+  "schema": "jarvis.final-04b.candidate/1"
+}
