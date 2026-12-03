@@ -6,7 +6,7 @@ on:
     branches: [feat/next-01-android-1p7b-20261126, feat/final-03c-evol-auto-01-20261129, feat/final-04a-local-diagnostic-consent-20261130]
     paths: ['modules/**', 'tooling/monorepo/**', '.github/workflows/next01-android.yml']
   pull_request:
-    branches: [feat/final-04a-local-diagnostic-consent-20261130]
+    branches: [feat/final-04a-local-diagnostic-consent-20261130, pilot/android-final-04b-qualification]
     types: [opened, synchronize, reopened]
   workflow_dispatch:
 permissions:
@@ -19,8 +19,8 @@ concurrency:
   cancel-in-progress: true
 jobs:
   historical-guards:
-    # Pilot is explicitly scoped to this same-repository branch; other PRs don't start Android jobs.
-    if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'pilot/android-final-04b-qualification')
+    # Only the two explicitly allowed same-repository pilot PRs start Android jobs.
+    if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && ((github.head_ref == 'pilot/android-final-04b-qualification' && github.base_ref == 'feat/final-04a-local-diagnostic-consent-20261130') || (github.head_ref == 'pilot/android-services-evolution-1p7b' && github.base_ref == 'pilot/android-final-04b-qualification')))
     # FINAL-02 phase 1: the historical INTERFACE guards (G02 campaign preservation, S04 campaign, capture evidence,
     # run_emulator) run UNCHANGED on their original commit with their own resources (git history, v3-cockpit.yml,
     # committed captures). Nothing historical is copied into the monorepo; the guard first proves that the test files
@@ -145,6 +145,14 @@ jobs:
           sudo apt-get -o Acquire::Retries=3 install -y -q espeak-ng sox >/dev/null
           espeak-ng -v fr -s 135 -w "$r/u1.wav" "Bonjour, je m'appelle Thomas."
           sox "$r/u1.wav" -r 16000 -c 1 -b 16 -e signed-integer "$r/utt1.wav" pad 0.3 1
+      - name: Verified 1.7B fixture for the API 35 integration test
+        if: matrix.api == 35 && github.head_ref == 'pilot/android-services-evolution-1p7b'
+        run: |
+          r="$RUNNER_TEMP/v3-res"
+          read -r repo rev file bytes sha < <(python3 -c 'import json; m=next(m for m in json.load(open("modules/interface/labs/v3/sources.json"))["models"] if m["id"]=="qwen3-1.7b-q4_k_m-unsloth"); print(m["repository"],m["revision"],m["filename"],m["bytes"],m["sha256"])')
+          curl --fail --location --retry 2 --max-time 300 "https://huggingface.co/$repo/resolve/$rev/$file" -o "$r/llm-1p7b.gguf"
+          test "$(stat -c %s "$r/llm-1p7b.gguf")" = "$bytes"
+          echo "$sha  $r/llm-1p7b.gguf" | sha256sum -c -
       - name: Enable emulator acceleration
         run: test -e /dev/kvm && sudo chmod a+rw /dev/kvm
       - name: API ${{ matrix.api }} — full V3 qualification + audits (airplane mode, pixel_6, emulator only)
@@ -162,7 +170,7 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -no-snapshot -gpu swiftshader_indirect -no-boot-anim -noaudio
           # Unchanged campaign first; then EVOL-AUTO-01 checks on the SAME installed app (telemetry OFF, nothing written, no network).
-          script: cd modules && bash interface/labs/v3/tools/run_emulator.sh ${{ matrix.api }} "$RUNNER_TEMP/v3-res" "$RUNNER_TEMP/v3/api${{ matrix.api }}"; rc=$?; d="$RUNNER_TEMP/v3/api${{ matrix.api }}"; timeout 600 adb shell am instrument -w -r -e class fr.jarvis.v3.TelemetryDefaultTest fr.jarvis.v3.test/androidx.test.runner.AndroidJUnitRunner > "$d/telemetry-instr.txt" 2>&1; if grep -q "^OK (3 tests)" "$d/telemetry-instr.txt"; then echo "PASS telemetryDefaultOffNoNetworkBounded" > "$d/telemetry-results.txt"; t=0; else echo "FAIL telemetryDefaultOffNoNetworkBounded" > "$d/telemetry-results.txt"; tail -n 30 "$d/telemetry-instr.txt"; t=1; fi; timeout 1800 adb shell am instrument -w -r -e class fr.jarvis.v3.LocalDiagnosticConsentTest fr.jarvis.v3.test/androidx.test.runner.AndroidJUnitRunner > "$d/diag-consent-instr.txt" 2>&1; adb exec-out run-as fr.jarvis.v3 cat files/diag-consent.json > "$d/diag-consent.json" 2>/dev/null || true; if grep -q "^OK (4 tests)" "$d/diag-consent-instr.txt"; then echo "PASS localDiagnosticConsentOnOffCycle" >> "$d/telemetry-results.txt"; c=0; else echo "FAIL localDiagnosticConsentOnOffCycle" >> "$d/telemetry-results.txt"; tail -n 40 "$d/diag-consent-instr.txt"; c=1; fi; test "$rc" = 0 && test "$t" = 0 && test "$c" = 0
+          script: cd modules && bash interface/labs/v3/tools/run_emulator.sh ${{ matrix.api }} "$RUNNER_TEMP/v3-res" "$RUNNER_TEMP/v3/api${{ matrix.api }}"; rc=$?; d="$RUNNER_TEMP/v3/api${{ matrix.api }}"; timeout 600 adb shell am instrument -w -r -e class fr.jarvis.v3.TelemetryDefaultTest fr.jarvis.v3.test/androidx.test.runner.AndroidJUnitRunner > "$d/telemetry-instr.txt" 2>&1; if grep -q "^OK (3 tests)" "$d/telemetry-instr.txt"; then echo "PASS telemetryDefaultOffNoNetworkBounded" > "$d/telemetry-results.txt"; t=0; else echo "FAIL telemetryDefaultOffNoNetworkBounded" > "$d/telemetry-results.txt"; tail -n 30 "$d/telemetry-instr.txt"; t=1; fi; timeout 1800 adb shell am instrument -w -r -e class fr.jarvis.v3.LocalDiagnosticConsentTest fr.jarvis.v3.test/androidx.test.runner.AndroidJUnitRunner > "$d/diag-consent-instr.txt" 2>&1; adb exec-out run-as fr.jarvis.v3 cat files/diag-consent.json > "$d/diag-consent.json" 2>/dev/null || true; if grep -q "^OK (4 tests)" "$d/diag-consent-instr.txt"; then echo "PASS localDiagnosticConsentOnOffCycle" >> "$d/telemetry-results.txt"; c=0; else echo "FAIL localDiagnosticConsentOnOffCycle" >> "$d/telemetry-results.txt"; tail -n 40 "$d/diag-consent-instr.txt"; c=1; fi; test "$rc" = 0 && test "$t" = 0 && test "$c" = 0 && if [ "$GITHUB_HEAD_REF" = pilot/android-services-evolution-1p7b ]; then bash interface/labs/v3/tools/run_candidate_integrations.sh ${{ matrix.api }} "$RUNNER_TEMP/v3-res" "$d"; fi
       - name: Results (printed in the log; nothing committed)
         if: always()
         run: |
@@ -170,6 +178,7 @@ jobs:
           echo "### qualification"; cat "$d/results.txt" 2>/dev/null | grep -E "^(PASS|FAIL|DEVICE_LOST|BUDGET_EXCEEDED)" || echo NOT_RUN
           echo "### EVOL-AUTO-01"; cat "$d/telemetry-results.txt" 2>/dev/null || echo NOT_RUN
           echo "### FINAL-04A diag-consent.json"; cat "$d/diag-consent.json" 2>/dev/null || echo NOT_RUN; grep -E "^(FAILURES|Tests run|OK)|Error in|AssertionError" "$d/diag-consent-instr.txt" 2>/dev/null | head -20 || true
+          echo "### beta"; cat "$d/beta-results.txt" 2>/dev/null || echo NOT_RUN
           echo "### audits"; cat "$d/audit-results.txt" 2>/dev/null | grep -E "^(PASS|FAIL|DEVICE_LOST|BUDGET_EXCEEDED)" || echo NOT_RUN
           # Failure details of the audits (assertion messages) and their measurement files, so a FAIL is explained in the log.
           echo "### audit failure details"; grep -v "^PASS " "$d/audit-results.txt" 2>/dev/null || true

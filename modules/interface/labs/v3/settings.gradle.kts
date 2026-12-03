@@ -8,3 +8,7 @@ rootProject.name = "JarvisV3"
 include(":app", ":stt", ":pocket")
 project(":stt").projectDir = file("../v1/stt")
 project(":pocket").projectDir = file("../v1/pocket")
+
+// The unified build consumes the original SERVICES contract implementation.
+include(":services-runtime")
+project(":services-runtime").projectDir = file("../../../services/shared-runtime")

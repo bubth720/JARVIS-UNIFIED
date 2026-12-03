@@ -232,7 +232,7 @@ private fun factSentence(f: fr.jarvis.v3.conv.WorkingMemory.Fact): String = when
     Line("Profil de performance", modeLabel(gov.effectiveMode))
     Text("Latence du modèle par réponse (ms), cette session", style = Holo.small)
     Bars(s?.exchanges?.filter { it.llmMs > 0 }?.takeLast(12)?.map { it.llmMs }.orEmpty(), "cc-llm-bars")
-    Text("Expériences isolées et correctifs : à connecter. Toute proposition exigera ton approbation avant application.", style = Holo.small)
+    Text("Les propositions du diagnostic restent en lecture seule. Seule l'optimisation locale ci-dessous est testable et réversible.", style = Holo.small)
     Spacer(Modifier.height(10.dp))
     LocalDiagnosticSection(app, m)
 }
@@ -293,6 +293,37 @@ private fun factSentence(f: fr.jarvis.v3.conv.WorkingMemory.Fact): String = when
         is fr.jarvis.v3.evolution.LocalDiagnostic.Analysis.Done -> Text(a.report, style = Holo.small, modifier = Modifier.testTag("cc-diag-report"))
         null -> {}
     }
+    if (st.enabled) key(version) { DiagnosticOptimizationSection(app, m) }
+}
+
+@Composable private fun DiagnosticOptimizationSection(app: ConvApp, m: fr.jarvis.v3.model.SystemMeasure) {
+    val diagnostic = app.diagnostic
+    var active by remember { mutableStateOf(diagnostic.optimizationActive) }
+    var outcome by remember { mutableStateOf<String?>(null) }
+    Spacer(Modifier.height(10.dp))
+    Text("Optimisation du diagnostic", style = Holo.label)
+    Text("Teste le calcul des statistiques sur des exemples intégrés. Si les résultats restent identiques avec moins de tris, " +
+        "le calcul optimisé est utilisé jusqu'au redémarrage. N'accélère pas les réponses du modèle.", style = Holo.small)
+    Line("Calcul", if (active) "OPTIMISÉ" else "STANDARD", "cc-diag-opt-mode")
+    if (!active) {
+        Pill("Tester et appliquer si validé", "cc-diag-opt-test") {
+            val result = diagnostic.testAndApplyOptimization(true, m.charging == true, m.batteryPercent,
+                runCatching { app.thermal() }.getOrNull())
+            outcome = when (result) {
+                is fr.jarvis.v3.evolution.DiagnosticOptimization.Result.Applied ->
+                    "${result.scenarios} essais identiques · ${result.baselineSorts} → ${result.candidateSorts} tris. Calcul optimisé pour cette session."
+                is fr.jarvis.v3.evolution.DiagnosticOptimization.Result.Blocked -> "Non appliqué : ${result.reason}."
+            }
+            active = diagnostic.optimizationActive
+        }
+    } else {
+        Pill("Revenir au calcul standard", "cc-diag-opt-rollback") {
+            diagnostic.rollbackOptimization()
+            active = diagnostic.optimizationActive
+            outcome = "Calcul standard rétabli."
+        }
+    }
+    outcome?.let { Text(it, style = Holo.small, modifier = Modifier.testTag("cc-diag-opt-result")) }
 }
 
 @Composable private fun BlueprintScreen(app: ConvApp) {

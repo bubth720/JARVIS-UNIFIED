@@ -29,7 +29,8 @@ class CommandCenterModelTest {
             if (wf != null) assertTrue("$name @ $pin must be the commit pinned for $repo", Regex("repository: bubth720/$repo, ref: $pin").containsMatchIn(wf))
             if (lock != null) assertTrue("$name @ $pin must be the commit locked for $repo", Regex("\"repository\": \"bubth720/$repo\", \"sha\": \"$pin[0-9a-f]{${40 - pin.length}}\"").containsMatchIn(lock))
         }
-        assertFalse(Blueprint.NODES.single { it.name == "SERVICES" }.connected)
+        assertTrue(Blueprint.NODES.single { it.name == "SERVICES" }.connected)
+        assertTrue(("INTERFACE" to "SERVICES") in Blueprint.EDGES)
         assertTrue(Blueprint.EDGES.all { (a, b) -> Blueprint.NODES.any { it.name == a } && Blueprint.NODES.any { it.name == b } })
     }
 }

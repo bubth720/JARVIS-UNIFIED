@@ -296,6 +296,23 @@ class V3CockpitTest {
             captures.put(shot("12d-palette")); assertTextsFit("palette")
             dev.pressBack(); dev.wait(Until.gone(By.res("panel-palette")), 3_000)
             obj("radial").click(); SystemClock.sleep(700); obj("dest-settings").click(); SystemClock.sleep(900); captures.put(shot("13-reglages"))
+            // Exercise the real control; with no study GGUF supplied this proves opt-in and no in-session swap,
+            // not successful 1.7B inference. Keep the qualified 0.6B fixture in all standard NEXT-01 tests.
+            val activeBeforeModelChange = main { app.lastChoice }
+            val modelSetting = "settings-experimental-1p7b"
+            try {
+                assertFalse(main { app.experimental1p7b })
+                val prefsBody = obj("panel-settings").findObject(By.scrollable(true))
+                if (dev.findObject(By.res(modelSetting)) == null) prefsBody?.scroll(androidx.test.uiautomator.Direction.DOWN, 0.6f)
+                obj(modelSetting).click()
+                assertTrue(main { app.experimental1p7b })
+                assertSame(activeBeforeModelChange, main { app.lastChoice })
+                obj(modelSetting).click()
+                assertFalse(main { app.experimental1p7b })
+                assertSame(activeBeforeModelChange, main { app.lastChoice })
+            } finally {
+                main { app.experimental1p7b = false }
+            }
             obj("panel-settings-close").click(); SystemClock.sleep(600)
             // Device question: answered from an Android measurement, the LLM is NOT called.
             val n1 = main { ui.session!!.exchanges.size }

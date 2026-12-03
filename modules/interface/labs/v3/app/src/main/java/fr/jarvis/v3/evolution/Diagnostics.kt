@@ -41,20 +41,34 @@ object Diagnostics {
     const val BATTERY_PCT = 15
     const val THERMAL_MODERATE = 2            // PowerManager.THERMAL_STATUS_MODERATE
 
-    fun percentile(values: List<Long>, p: Double): Long? {
-        if (values.isEmpty()) return null
-        val s = values.sorted(); val i = Math.ceil(p * s.size).toInt().coerceIn(1, s.size) - 1
-        return s[i]
+    fun percentile(values: List<Long>, p: Double): Long? = ranked(values.sorted(), p)
+
+    private fun ranked(sorted: List<Long>, p: Double): Long? =
+        if (sorted.isEmpty()) null else sorted[Math.ceil(p * sorted.size).toInt().coerceIn(1, sorted.size) - 1]
+
+    private fun percentiles(values: List<Long>, mode: DiagnosticAggregation, onSort: (() -> Unit)?): Pair<Long?, Long?> {
+        if (values.isEmpty()) return null to null
+        onSort?.invoke()
+        val sorted = values.sorted()
+        val p50 = ranked(sorted, 0.5)
+        val p95 = if (mode == DiagnosticAggregation.SINGLE_SORT) ranked(sorted, 0.95) else {
+            onSort?.invoke()
+            percentile(values, 0.95)
+        }
+        return p50 to p95
     }
 
-    fun summarize(events: List<TelemetryEvent>): Summary {
+    fun summarize(events: List<TelemetryEvent>): Summary = summarize(events, DiagnosticAggregation.BASELINE)
+
+    internal fun summarize(events: List<TelemetryEvent>, mode: DiagnosticAggregation, onSort: (() -> Unit)? = null): Summary {
         val turns = events.filter { it.kind in setOf(EventKind.TURN_OK, EventKind.TURN_CANCELLED, EventKind.TURN_ERROR) }
         val ok = turns.filter { it.kind == EventKind.TURN_OK }
         val pss = events.mapNotNull { it.pssKb }
+        val (firstP50, firstP95) = percentiles(ok.mapNotNull { it.firstTokenMs }, mode, onSort)
+        val (totalP50, totalP95) = percentiles(ok.mapNotNull { it.totalMs }, mode, onSort)
         return Summary(events.size, turns.size, turns.count { it.kind == EventKind.TURN_CANCELLED },
             events.filter { it.error != ErrorCode.NONE }.groupingBy { it.error }.eachCount(),
-            percentile(ok.mapNotNull { it.firstTokenMs }, 0.5), percentile(ok.mapNotNull { it.firstTokenMs }, 0.95),
-            percentile(ok.mapNotNull { it.totalMs }, 0.5), percentile(ok.mapNotNull { it.totalMs }, 0.95),
+            firstP50, firstP95, totalP50, totalP95,
             pss.firstOrNull(), pss.lastOrNull(), events.mapNotNull { it.thermal }.maxOrNull(),
             events.mapNotNull { it.batteryPct }.minOrNull(), events.mapNotNull { it.freeStorageMb }.minOrNull(),
             events.count { it.kind == EventKind.APP_CRASH }, events.count { it.kind == EventKind.LOAD_REFUSED })

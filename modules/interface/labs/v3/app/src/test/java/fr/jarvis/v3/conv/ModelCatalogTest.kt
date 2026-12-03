@@ -39,6 +39,19 @@ class ModelCatalogTest {
         val none = ModelPolicy.choose(Profile.ECO, s(avail = eco - 1)); assertNull(none.profile); assertTrue(none.reasons.last().contains("aucun modèle"))
     }
 
+    @Test fun androidBetaRequiresOptInAndDoesNotUseTheSlowerStudyProfile() {
+        assertEquals(Profile.ECO, ModelPolicy.chooseForAndroidBeta(s(allow = false)).profile)
+        assertEquals(Profile.PERFORMANCE, ModelPolicy.chooseForAndroidBeta(s()).profile)
+        val middle = (Profile.PERFORMANCE.requiredBytes + Profile.BALANCED.requiredBytes) / 2
+        val fallback = ModelPolicy.chooseForAndroidBeta(s(avail = middle))
+        assertEquals(Profile.ECO, fallback.profile)
+        assertTrue(fallback.reasons.first().contains("mémoire"))
+        assertEquals(Profile.ECO, ModelPolicy.chooseForAndroidBeta(s(thermal = ModelPolicy.THERMAL_MODERATE)).profile)
+        assertEquals(Profile.ECO, ModelPolicy.chooseForAndroidBeta(s(low = true)).profile)
+        assertEquals(Profile.ECO, ModelPolicy.chooseForAndroidBeta(s(verified = setOf(ModelId.QWEN3_0_6B))).profile)
+        assertNull(ModelPolicy.chooseForAndroidBeta(s(avail = Profile.ECO.requiredBytes - 1)).profile)
+    }
+
     @Test fun profilesRespectTheNativePolicy() {
         assertEquals(768, Profile.ECO.context); assertEquals(1, Profile.ECO.threads); assertTrue(ModelId.QWEN3_0_6B.small)
         assertFalse(ModelId.QWEN3_1_7B.small); assertTrue(Profile.entries.all { it.threads <= 2 })

@@ -82,11 +82,11 @@ class CockpitActivity : ComponentActivity(), SceneActions {
         app.scope.launch {
             ui.message = withContext(Dispatchers.IO) {
                 uris.map { u -> val name = displayName(u)
-                    // NEXT-01: the 1.7B goes to the verified model store (never active until its GO; ÉCO stays the default).
+                    // NEXT-01: the 1.7B goes to the verified model store (experimental opt-in only; ÉCO stays the default).
                     if (name == fr.jarvis.v3.conv.ModelId.QWEN3_1_7B.filename) runCatching {
                         requireNotNull(contentResolver.openInputStream(u)) { "Document inaccessible" }.use { input ->
                             when (val r = app.models.import(fr.jarvis.v3.conv.ModelId.QWEN3_1_7B, input, android.os.StatFs(filesDir.path).availableBytes)) {
-                                is fr.jarvis.v3.conv.ModelStore.Result.Ok -> "$name : vérifié (SHA-256), disponible en profil ÉQUILIBRÉ / PERFORMANCE après qualification"
+                                is fr.jarvis.v3.conv.ModelStore.Result.Ok -> "$name : vérifié (SHA-256), option expérimentale dans Réglages > Modèle local"
                                 is fr.jarvis.v3.conv.ModelStore.Result.Refused -> "$name : refusé (${r.reason})"
                             }
                         }

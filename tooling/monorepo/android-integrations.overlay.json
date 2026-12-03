@@ -1,0 +1,28 @@
+{
+  "schema": "jarvis.android-integrations.overlay/1",
+  "baseline": "31ca515f414d71df9cdfec2f76dbd1190969c91b",
+  "files": {
+    "modules/interface/labs/v3/app/build.gradle.kts": "20fc64a49822c9441e07ee3c087d10124d93829f18013eb6b5d74fe0a1f6604d",
+    "modules/interface/labs/v3/app/src/androidTest/java/fr/jarvis/v3/ExperimentalModelRuntimeTest.kt": "bf475a06e6fd386725459dfedcb21ea9027879d3698c94bb1d9e5feb1889d7cd",
+    "modules/interface/labs/v3/app/src/androidTest/java/fr/jarvis/v3/LocalDiagnosticConsentTest.kt": "81fc5d2cb1b70b4e603386c0680c8abecb3504b6989dbb5b35bf0984d8ed9b7f",
+    "modules/interface/labs/v3/app/src/androidTest/java/fr/jarvis/v3/ServicesPdfTest.kt": "a6d7eafb0b8928b23b52269c1ef35264a1b6d1858c6aab0090f46fd12e66a627",
+    "modules/interface/labs/v3/app/src/androidTest/java/fr/jarvis/v3/V3CockpitTest.kt": "7dba7acc7da4a632c79158ccd7fe1384d450446191b4fb26a23d2f8c23585ab2",
+    "modules/interface/labs/v3/app/src/main/java/fr/jarvis/v3/CockpitActivity.kt": "a4686553f71c3cd6190d1539a3deb8b1e3b5324e0e50676d3295150bc0cf84dd",
+    "modules/interface/labs/v3/app/src/main/java/fr/jarvis/v3/CockpitScene.kt": "1567c5a35eb57eca04a7ba05e75b9a35efdaad2dd633f56201710818f391ef2b",
+    "modules/interface/labs/v3/app/src/main/java/fr/jarvis/v3/CommandCenter.kt": "a98668fba0470ae4e7c377776f7661dfc01fbe6d67beb17fb3c7461fd2a40480",
+    "modules/interface/labs/v3/app/src/main/java/fr/jarvis/v3/ExperimentalModelSection.kt": "580803fc442a4abad2e51df1ef6fc8fbb5dc3cea82a5b5201cbc42a46507c9f5",
+    "modules/interface/labs/v3/app/src/main/java/fr/jarvis/v3/PaletteSheet.kt": "fb8a2bfec4c0c229b5f74a0b40b782648378ad0669ebf8ab7487d08806dcdf04",
+    "modules/interface/labs/v3/app/src/main/java/fr/jarvis/v3/ServicesPdfPanel.kt": "8d983c6727a562e1d59173261204b671853ad0338198f9e9994ce5a60d5257df",
+    "modules/interface/labs/v3/app/src/main/java/fr/jarvis/v3/conv/ConvApp.kt": "4289f539e8d909c7bdf1804efc62e69ab0e44c665b9b0474837c2b224356cd45",
+    "modules/interface/labs/v3/app/src/main/java/fr/jarvis/v3/conv/ModelCatalog.kt": "1780f253118f1f5ca27b8de6f52e0405bff20852d68957737dc57d15abbf908e",
+    "modules/interface/labs/v3/app/src/main/java/fr/jarvis/v3/evolution/DiagnosticOptimization.kt": "4bf97cd0de117053367b19261029b5f317ef2c2a350ed14fb1db5c4590436b5a",
+    "modules/interface/labs/v3/app/src/main/java/fr/jarvis/v3/evolution/Diagnostics.kt": "a812cf3813d6a2d47826c6bd46fb750ca881a06a71c240376a21ee6e93e23b17",
+    "modules/interface/labs/v3/app/src/main/java/fr/jarvis/v3/evolution/LocalDiagnostic.kt": "820625b1dca5dbb9ed15c0257954567d041fe914893b415179912b1589aee960",
+    "modules/interface/labs/v3/app/src/main/java/fr/jarvis/v3/model/CommandCenterModel.kt": "8d7fb13d11f39f68173c1218ca3cce899cf7949bab20f4ae786c757b9fc0f4c4",
+    "modules/interface/labs/v3/app/src/test/java/fr/jarvis/v3/CommandCenterModelTest.kt": "f4938d63140c05f3cd6691feb24bb1cb0b82632a32532b79851acc28e77c1180",
+    "modules/interface/labs/v3/app/src/test/java/fr/jarvis/v3/conv/ModelCatalogTest.kt": "ecc9ba36a53c08d78675c81a13fe1e05ea6bebb9a77585e741307f4f11aef66c",
+    "modules/interface/labs/v3/app/src/test/java/fr/jarvis/v3/evolution/DiagnosticOptimizationTest.kt": "a6ab6411330c5c9b3b9e165c3f38cc34db35052a690216441749cae02b620ae6",
+    "modules/interface/labs/v3/settings.gradle.kts": "53e3804dfb28052ad804b3e2facf56bbc5359329ce7ea11e3eff9a4102285ab9",
+    "modules/interface/labs/v3/tools/run_candidate_integrations.sh": "c5c9a5bd831c08f7cd736a710df807cb25290c48f5d1633d9c06980b69eb45e9"
+  }
+}
