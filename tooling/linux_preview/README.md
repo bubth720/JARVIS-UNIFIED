@@ -1,0 +1,49 @@
+# JARVIS Linux : aperçu local (texte)
+
+Ce premier prototype réutilise le moteur A02 existant, le même pont JNI à
+descripteur scellé et le verrou de provenance du candidat Android. Qwen3
+1,7B Q4_K_M effectue **une seule réponse par appel**, sur CPU, sans historique,
+outils, micro, interface Android, auto-amélioration ni port d'écoute. Le lanceur
+ne contient aucun appel réseau ; l'isolation réseau au niveau système n'a pas
+été mesurée. Aucun déploiement n'est effectué.
+
+Prérequis de compilation : Linux x86_64, JDK 17+ (avec `javac` ; définir
+`JAVA_HOME` au besoin), CMake 3.22.1+, compilateur C/C++ et make, Python 3,
+Bash, GNU coreutils et espace libre pour la compilation et le modèle.
+Prévoir une machine avec 4 Gio de mémoire **disponible comme point de départ**,
+à mesurer sur l'hôte cible : le budget A02 est fixé à 3 Gio, ce n'est pas une
+garantie du plafond système. La configuration reprend l'étude Linux de référence
+(contexte 768, un thread et 96 jetons de sortie).
+
+Depuis la racine du dépôt, étape de préparation connectée distincte :
+
+```sh
+bash modules/llm/tools/prepare-native.sh
+bash tooling/linux_preview/jarvis-linux build
+```
+
+Le fichier `Qwen3-1.7B-Q4_K_M.gguf` reste hors du dépôt. Obtenez-le depuis
+la révision épinglée et comparez la taille et le SHA-256 dans
+`modules/interface/labs/v3/sources.json` avant tout transfert. L'A02 revérifie
+ces deux valeurs au chargement ; l'application ne télécharge rien, ne
+substitue pas un autre modèle et ne journalise pas la question.
+
+Essai hors réseau, avec une phrase synthétique :
+
+```sh
+printf '%s\n' 'Quelle est la capitale de la France ? Réponds en un mot.' |
+  bash tooling/linux_preview/jarvis-linux ask /chemin/prive/Qwen3-1.7B-Q4_K_M.gguf
+```
+
+La sortie attendue mentionne Paris ; un fichier incorrect échoue avec un
+code non nul, sans réponse simulée. La commande est bornée à 180 s, ne gère
+qu'une requête à la fois et ne propose aucune exécution d'action. Sur un futur
+serveur privé, commencer en exécutant cette commande dans une session SSH
+administrée par le propriétaire, avec utilisateur sans privilège et accès
+réseau de l'inférence désactivé. Ne pas exposer ce prototype sur Internet.
+L'authentification applicative, une éventuelle intégration Android ↔ serveur,
+les quotas multi-utilisateurs et les tests ARM restent hors périmètre.
+
+Preuve antérieure distincte :
+[qualification Linux A02 1,7B](https://github.com/bubth720/JARVIS-LLM/actions/runs/45899288719/job/140180812356).
+Elle ne valide pas à elle seule ce nouvel exécutable ni un serveur réel.
