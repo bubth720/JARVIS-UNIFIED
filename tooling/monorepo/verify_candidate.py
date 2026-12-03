@@ -34,7 +34,36 @@ def verify(upstream):
     require(set(candidate['overlay']) == expected, 'candidate overlay allowlist mismatch')
     delta = git(ROOT, 'diff', '--name-only', '--no-renames', '-z', BASELINE, '--', 'modules').split(b'\0')
     untracked = git(ROOT, 'ls-files', '--others', '--exclude-standard', '-z', '--', 'modules').split(b'\0')
-    require({p.decode() for p in delta + untracked if p} == expected, 'unexpected module drift or missing overlay')
+    # FINAL-04B stays exact. The later Android branch carries a separate,
+    # content-locked overlay restricted to its own V3 Gradle/source/test files.
+    extension = monorepo / 'android-integrations.overlay.json'
+    extended = set()
+    if extension.exists():
+        require(extension.is_file() and not extension.is_symlink(), 'invalid Android overlay manifest')
+        lock = json.loads(extension.read_text())
+        anchor = '31ca515f414d71df9cdfec2f76dbd1190969c91b'
+        require(lock['schema'] == 'jarvis.android-integrations.overlay/1' and lock['baseline'] == anchor,
+                'invalid Android overlay schema or base')
+        git(ROOT, 'merge-base', '--is-ancestor', anchor, 'HEAD')
+        files = lock['files']
+        require(isinstance(files, dict) and 1 <= len(files) <= 64, 'invalid Android overlay length')
+        prefix = 'modules/interface/labs/v3/'
+        for path, digest in files.items():
+            require(re.fullmatch(r'[a-zA-Z0-9._/-]+', path) and not any(part in ('', '.', '..') for part in path.split('/')),
+                    'invalid Android overlay path')
+            require(path.startswith(prefix) and (path[len(prefix):] in (
+                        'app/build.gradle.kts', 'settings.gradle.kts', 'tools/run_candidate_integrations.sh')
+                    or (path.startswith(prefix + 'app/src/') and path.endswith('.kt'))),
+                    f'Android overlay out of scope: {path}')
+            require(path not in expected, f'Android overlay overlaps a historical pin: {path}')
+            local = ROOT / path
+            require(local.is_file() and not local.is_symlink() and local.resolve().is_relative_to(ROOT / prefix)
+                    and not local.stat().st_mode & 0o111, f'invalid Android overlay file: {path}')
+            require(re.fullmatch(r'[0-9a-f]{64}', digest) and hashlib.sha256(local.read_bytes()).hexdigest() == digest,
+                    f'Android overlay hash mismatch: {path}')
+        extended = set(files)
+        print(f'PASS: {len(extended)} Android overlay files match the isolated candidate lock')
+    require({p.decode() for p in delta + untracked if p} == expected | extended, 'unexpected module drift or missing overlay')
     for lock_path in ('sources.lock.json', 'import/IMPORT-MANIFEST.json', 'import/SOURCE-SNAPSHOT-REPORT.json'):
         require((monorepo / lock_path).read_bytes() == git(ROOT, 'show', BASELINE + ':tooling/monorepo/' + lock_path),
                 f'original lock/evidence changed: {lock_path}')
