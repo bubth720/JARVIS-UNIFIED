@@ -17,12 +17,20 @@ import fr.jarvis.v3.model.PaletteCommand
 /** Command Palette (Command Center V2 §8): search, then run a REAL command; unavailable ones say why. */
 @Composable
 fun PaletteSheet(app: ConvApp, ui: V3UiState, actions: SceneActions) {
+    var services by remember { mutableStateOf(false) }
+    if (services) {
+        ServicesPdfPanel { services = false }
+        return
+    }
     var q by remember { mutableStateOf("") }
     val s = ui.session?.takeIf { !it.closed }
     BasicTextField(q, { q = it }, singleLine = true, textStyle = Holo.body, cursorBrush = SolidColor(Holo.cyan),
         modifier = Modifier.fillMaxWidth().glass(active = true, corner = 12.dp).padding(12.dp).testTag("palette-input"),
         decorationBox = { inner -> Box { if (q.isEmpty()) Text("Rechercher une commande…", style = Holo.body.copy(color = Holo.muted)); inner() } })
     Spacer(Modifier.height(8.dp))
+    if (q.isBlank() || "services rechercher dans un pdf".contains(q.trim(), ignoreCase = true)) {
+        Pill("SERVICES : rechercher dans un PDF", "palette-services-pdf") { services = true }
+    }
     val latest = remember { runCatching { app.journal.latest() }.getOrNull() }
     for (c in PaletteCommand.search(q)) {
         val why: String? = when (c) {

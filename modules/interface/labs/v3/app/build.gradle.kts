@@ -6,6 +6,12 @@ plugins {
 // JARVIS V3 holographic cockpit. Engine = the qualified V1 sources compiled unchanged from labs/v1
 // (CORE/INTERFACE blobs via labSources, V1-B transport, A02 bridge, V1 session); only fr.jarvis.v3 is new.
 val a02Root = providers.gradleProperty("a02Root").get()
+val servicesAdapters = tasks.register<Sync>("syncServicesPdfAdapters") {
+    from(rootProject.file("../../../services/android/src/main/java"))
+    include("fr/jarvis/services/android/AndroidPdfText.java", "fr/jarvis/services/android/DocumentAccess.java")
+    into(layout.buildDirectory.dir("generated/servicesPdfAdapters"))
+}
+tasks.matching { it.name == "preBuild" }.configureEach { dependsOn(servicesAdapters) }
 android {
     namespace = "fr.jarvis.v3"
     compileSdk = 35
@@ -34,11 +40,19 @@ android {
         sourceSets.getByName("main").java.srcDir("$n/nexus-core/src/main/java")
         sourceSets.getByName("main").java.srcDir("$n/nexus-android-store/src/main/kotlin")
     }
+    sourceSets.getByName("main").java.srcDir(servicesAdapters)
     testOptions { unitTests.isReturnDefaultValues = true }
-    packaging { jniLibs { useLegacyPackaging = false }; resources { excludes += setOf("META-INF/*.md", "META-INF/LICENSE*", "META-INF/NOTICE*") } }
+    packaging { jniLibs { useLegacyPackaging = false }; resources { excludes += setOf("META-INF/*.md", "META-INF/LICENSE*", "META-INF/NOTICE*", "META-INF/DEPENDENCIES") } }
     lint { abortOnError = true; disable += setOf("MissingTranslation") }
 }
 dependencies {
+    implementation(project(":services-runtime"))
+    implementation("com.tom-roush:pdfbox-android:2.0.27.0")
+    constraints {
+        implementation("org.bouncycastle:bcpkix-jdk15to18:1.86")
+        implementation("org.bouncycastle:bcprov-jdk15to18:1.86")
+        implementation("org.bouncycastle:bcutil-jdk15to18:1.86")
+    }
     implementation(project(":stt"))
     implementation(project(":pocket"))
     implementation("com.microsoft.onnxruntime:onnxruntime-android:1.27.0")

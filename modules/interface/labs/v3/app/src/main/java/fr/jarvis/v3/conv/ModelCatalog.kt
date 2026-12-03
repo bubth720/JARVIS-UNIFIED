@@ -6,7 +6,7 @@ package fr.jarvis.v3.conv
  * Invariants (tested in ModelCatalogTest):
  *  - ONE model at a time: a Choice names exactly one model; ConvApp loads it only after the previous engine is released.
  *  - Never an automatic upgrade: the chosen profile is the requested one or a lighter one, never heavier.
- *  - ÉCO (Qwen3 0.6B) is always the fallback; the 1.7B is selectable only when qualified (allow1p7b) and verified.
+ *  - ÉCO (Qwen3 0.6B) is always the fallback; the 1.7B is selectable only when explicitly enabled and verified.
  *  - Profiles respect the protected native policy (0.6B: context 512/768, 1 thread; others: context 768..2048 step 256,
  *    threads ≤ 4) — nothing here relaxes a native, RAM or thermal limit; the native loader re-checks the memory budget.
  */
@@ -44,9 +44,16 @@ object ModelPolicy {
     /** PowerManager.THERMAL_STATUS_MODERATE: from here on only ÉCO is loaded. SEVERE refuses turns elsewhere (ConvSession.gate). */
     const val THERMAL_MODERATE = 2
 
-    fun choose(requested: Profile, s: DeviceState): Choice {
+    /** The beta never selects the slower 768/1 study profile: if 1536/2 is unsafe, go straight to ÉCO. */
+    fun chooseForAndroidBeta(s: DeviceState): Choice =
+        if (s.allow1p7b) chooseAmong(Profile.PERFORMANCE, s, listOf(Profile.PERFORMANCE, Profile.ECO))
+        else chooseAmong(Profile.ECO, s, listOf(Profile.ECO))
+
+    fun choose(requested: Profile, s: DeviceState): Choice =
+        chooseAmong(requested, s, Profile.entries.filter { it.ordinal <= requested.ordinal }.sortedByDescending { it.ordinal })
+
+    private fun chooseAmong(requested: Profile, s: DeviceState, candidates: List<Profile>): Choice {
         val reasons = mutableListOf<String>()
-        val candidates = Profile.entries.filter { it.ordinal <= requested.ordinal }.sortedByDescending { it.ordinal }   // never heavier
         for (p in candidates) {
             val why = when {
                 !p.model.small && !s.allow1p7b -> "${p.label} : modèle ${p.model.label} non qualifié (GO absent)"

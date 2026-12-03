@@ -15,6 +15,28 @@ import java.io.File
 class LocalDiagnostic(private val dir: File, private val clock: () -> Long = System::currentTimeMillis) {
     val store = TelemetryStore(dir, clock)
     private val lastRunFile get() = File(dir, "last-analysis")
+    @Volatile private var aggregation = DiagnosticAggregation.BASELINE
+
+    val optimizationActive: Boolean get() = store.enabled && aggregation == DiagnosticAggregation.SINGLE_SORT
+
+    /** Fixed experiment only; never executes a diagnostic proposal or passes real telemetry to the test. */
+    @Synchronized
+    fun testAndApplyOptimization(ownerConfirmed: Boolean, charging: Boolean, batteryPct: Int?, thermal: Int?): DiagnosticOptimization.Result {
+        if (!ownerConfirmed) return DiagnosticOptimization.Result.Blocked("accord explicite requis")
+        if (!store.enabled) return DiagnosticOptimization.Result.Blocked("diagnostic local désactivé")
+        DiagnosticGate.blockReason(clock(), null, charging, batteryPct, thermal)?.let {
+            return DiagnosticOptimization.Result.Blocked(it)
+        }
+        if (optimizationActive) return DiagnosticOptimization.Result.Blocked("déjà appliquée pour cette session")
+        val verified = DiagnosticOptimization.evaluate()
+        if (verified is DiagnosticOptimization.Result.Applied) aggregation = DiagnosticAggregation.SINGLE_SORT
+        return verified
+    }
+
+    @Synchronized
+    fun rollbackOptimization() {
+        aggregation = DiagnosticAggregation.BASELINE
+    }
 
     data class Status(val enabled: Boolean, val events: Int, val rejectedLines: Int, val bytes: Long, val lastAnalysisMs: Long?) {
         val noData: Boolean get() = events == 0
@@ -44,7 +66,9 @@ class LocalDiagnostic(private val dir: File, private val clock: () -> Long = Sys
     }
 
     /** Stops recording and erases every diagnostic file; Ok only if nothing remains on disk. */
+    @Synchronized
     fun disableAndErase(): Outcome = runCatching {
+        rollbackOptimization()
         store.disable()
         lastRunFile.delete()
         File(dir, "telemetry.jsonl.part").delete()
@@ -61,7 +85,12 @@ class LocalDiagnostic(private val dir: File, private val clock: () -> Long = Sys
         val now = clock()
         DiagnosticGate.blockReason(now, status().lastAnalysisMs, charging, batteryPct, thermal)?.let { return Analysis.Blocked(it) }
         val events = runCatching { store.read().first }.getOrDefault(emptyList())
-        val summary = Diagnostics.summarize(events)
+        val summary = if (!optimizationActive) Diagnostics.summarize(events) else try {
+            Diagnostics.summarize(events, DiagnosticAggregation.SINGLE_SORT)
+        } catch (_: RuntimeException) {
+            rollbackOptimization()
+            Diagnostics.summarize(events)
+        }
         val anomalies = Diagnostics.detect(summary)
         val proposals = Diagnostics.propose(anomalies)
         runCatching { lastRunFile.writeText(now.toString()) }

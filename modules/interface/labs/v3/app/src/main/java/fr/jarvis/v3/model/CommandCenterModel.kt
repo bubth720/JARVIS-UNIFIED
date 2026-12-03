@@ -31,9 +31,9 @@ object Blueprint {
         BlueprintNode("STT", "whisper.cpp", "v1.8.4", "Reconnaissance vocale locale (ggml-base-q5_1)", true),
         BlueprintNode("NEXUS", "JARVIS-NEXUS", "06ccf98", "Connaissances locales, FTS5, citations", true),
         BlueprintNode("INTERFACE", "JARVIS-INTERFACE", "labs/v3", "Cockpit V3, conversation CONVERSATION-01", true),
-        BlueprintNode("SERVICES", "JARVIS-SERVICES", "—", "Actions encadrées : non connecté", false),
+        BlueprintNode("SERVICES", "JARVIS-SERVICES", "d16dd84", "Partiel : recherche PDF locale depuis Commandes ; autres outils et chat non raccordés", true),
         BlueprintNode("EVOLUTION", "JARVIS-VOLUTION-", "—", "Désactivé par décision du propriétaire", false),
     )
     /** Dependencies actually used at runtime (from → to). */
-    val EDGES = listOf("INTERFACE" to "CORE", "CORE" to "LLM A02", "INTERFACE" to "STT", "INTERFACE" to "VOICE", "INTERFACE" to "NEXUS")
+    val EDGES = listOf("INTERFACE" to "CORE", "CORE" to "LLM A02", "INTERFACE" to "STT", "INTERFACE" to "VOICE", "INTERFACE" to "NEXUS", "INTERFACE" to "SERVICES")
 }

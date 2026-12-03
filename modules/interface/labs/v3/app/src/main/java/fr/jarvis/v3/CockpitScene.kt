@@ -433,6 +433,7 @@ private fun SettingsPanel(app: ConvApp, gov: PerformanceGovernor, ui: V3UiState,
         Pill("Rechercher", "settings-search") { actions.searchImportFolder() }
     }
     if (ui.message.isNotBlank()) Text(ui.message, style = Holo.small.copy(color = Holo.text))
+    Spacer(Modifier.height(8.dp)); ExperimentalModelSection(app)
     Spacer(Modifier.height(8.dp)); Text("PROTOTYPE", style = Holo.label)
     Pill("Galerie des états (exemple, sans données réelles)", "open-gallery") { actions.openGallery() }
     ui.session?.let { cs ->
