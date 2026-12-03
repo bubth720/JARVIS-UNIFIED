@@ -16,14 +16,20 @@ if [[ "$#" -eq 1 && "$1" == build ]]; then
     cmake --build "$build/native" --target jarvis_llm_a02 --parallel 2
     mkdir -p "$build/classes"
     "${JAVA_HOME:+$JAVA_HOME/bin/}javac" -encoding UTF-8 -d "$build/classes" \
-      "$llm/a02/tests/jni/SealedNativeBridge.java" "$llm/a02/tests/jni/legacy/LegacyPathProbe.java" "$here/LinuxPreview.java"
+      "$llm/a02/tests/jni/SealedNativeBridge.java" "$llm/a02/tests/jni/legacy/LegacyPathProbe.java" "$here/LinuxPreview.java" "$here/LinuxConversation.java"
     exit
 fi
-if [[ "$#" -ne 2 || "$1" != ask ]]; then
-    echo 'Usage : bash tooling/linux_preview/jarvis-linux build | ask CHEMIN_GGUF (question UTF-8 sur stdin)' >&2
+if [[ "$#" -ne 2 || ( "$1" != ask && "$1" != chat ) ]]; then
+    echo 'Usage : bash tooling/linux_preview/jarvis-linux build | ask CHEMIN_GGUF | chat CHEMIN_GGUF (stdin UTF-8)' >&2
     exit 2
 fi
-if [[ ! -f "$build/native/libjarvis_llm_a02.so" || ! -f "$build/classes/fr/jarvis/llm/a02/LinuxPreview.class" ]]; then
+entry=LinuxPreview
+duration=180s
+if [[ "$1" == chat ]]; then
+    entry=LinuxConversation
+    duration=900s
+fi
+if [[ ! -f "$build/native/libjarvis_llm_a02.so" || ! -f "$build/classes/fr/jarvis/llm/a02/$entry.class" ]]; then
     echo 'Compilation absente : exécutez d’abord la commande build.' >&2
     exit 1
 fi
@@ -44,6 +50,6 @@ print(f"{model['bytes']} {model['sha256']}")
 PY
 )"
 read -r bytes sha <<< "$meta"
-exec timeout --kill-after=5s 180s "${JAVA_HOME:+$JAVA_HOME/bin/}java" \
+exec timeout --kill-after=5s "$duration" "${JAVA_HOME:+$JAVA_HOME/bin/}java" \
   --add-opens java.base/java.io=ALL-UNNAMED -Djava.library.path="$build/native" -cp "$build/classes" \
-  fr.jarvis.llm.a02.LinuxPreview "$2" "$bytes" "$sha"
+  "fr.jarvis.llm.a02.$entry" "$2" "$bytes" "$sha"

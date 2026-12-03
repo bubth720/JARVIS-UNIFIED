@@ -1,8 +1,6 @@
 package fr.jarvis.llm.a02;
 
-import java.io.FileDescriptor;
 import java.io.FileInputStream;
-import java.lang.reflect.Field;
 import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -10,12 +8,12 @@ import java.nio.file.Path;
 
 /** One offline turn using the same sealed-descriptor JNI bridge as the A02 host qualification. */
 public final class LinuxPreview {
-    private static final int MAX_INPUT_BYTES = 4096;
-    private static final int CONTEXT = 768;
-    private static final int THREADS = 1;
-    private static final int OUTPUT = 96;
-    private static final long MODEL_BUDGET = 3L << 30;
-    private static final String SYSTEM =
+    static final int MAX_INPUT_BYTES = 4096;
+    static final int CONTEXT = 768;
+    static final int THREADS = 1;
+    static final int OUTPUT = 96;
+    static final long MODEL_BUDGET = 3L << 30;
+    static final String SYSTEM =
         "Tu es JARVIS, un assistant local. Réponds clairement en français. Si tu ne sais pas, dis-le. /no_think";
 
     public static void main(String[] args) {
@@ -50,20 +48,21 @@ public final class LinuxPreview {
         }
     }
 
-    private static byte[] utf8(String value) { return value.getBytes(StandardCharsets.UTF_8); }
+    static byte[] utf8(String value) { return value.getBytes(StandardCharsets.UTF_8); }
+
+    static void load(SealedNativeBridge bridge, long handle, Path model, long size, String sha) throws Exception {
+        try (FileInputStream source = new FileInputStream(model.toFile())) {
+            bridge.begin(handle);
+            bridge.loadSealedFd(handle, SealedNativeBridge.fd(source), size, utf8(sha), MODEL_BUDGET, CONTEXT, THREADS, false);
+        }
+    }
 
     private static byte[] infer(Path model, long expectedSize, String sha, String prompt) throws Exception {
         SealedNativeBridge bridge = new SealedNativeBridge();
         long handle = bridge.create();
         if (handle <= 0) throw new IllegalStateException("A02 init");
         try {
-            try (FileInputStream source = new FileInputStream(model.toFile())) {
-                Field field = FileDescriptor.class.getDeclaredField("fd");
-                field.setAccessible(true);
-                int fd = field.getInt(source.getFD());
-                bridge.begin(handle);
-                bridge.loadSealedFd(handle, fd, expectedSize, utf8(sha), MODEL_BUDGET, CONTEXT, THREADS, false);
-            }
+            load(bridge, handle, model, expectedSize, sha);
             bridge.begin(handle);
             byte[][] roles = {utf8("user")};
             byte[][] turns = {utf8(prompt)};

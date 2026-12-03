@@ -2,8 +2,9 @@
 
 Ce premier prototype réutilise le moteur A02 existant, le même pont JNI à
 descripteur scellé et le verrou de provenance du candidat Android. Qwen3
-1,7B Q4_K_M effectue **une seule réponse par appel**, sur CPU, sans historique,
-outils, micro, interface Android, auto-amélioration ni port d'écoute. Le lanceur
+1,7B Q4_K_M fonctionne sur CPU, en question unique ou en conversation à
+mémoire volatile, sans outils, micro, interface Android, auto-amélioration ni
+port d'écoute. Le lanceur
 ne contient aucun appel réseau ; l'isolation réseau au niveau système n'a pas
 été mesurée. Aucun déploiement n'est effectué.
 
@@ -36,7 +37,7 @@ printf '%s\n' 'Quelle est la capitale de la France ? Réponds en un mot.' |
 ```
 
 La sortie attendue mentionne Paris ; un fichier incorrect échoue avec un
-code non nul, sans réponse simulée. La commande est bornée à 180 s, ne gère
+code non nul, sans réponse simulée. La commande `ask` est bornée à 180 s, ne gère
 qu'une requête à la fois et ne propose aucune exécution d'action. Sur un futur
 serveur privé, commencer en exécutant cette commande dans une session SSH
 administrée par le propriétaire, avec utilisateur sans privilège et accès
@@ -47,3 +48,20 @@ les quotas multi-utilisateurs et les tests ARM restent hors périmètre.
 Preuve antérieure distincte :
 [qualification Linux A02 1,7B](https://github.com/bubth720/JARVIS-LLM/actions/runs/45899288719/job/140180812356).
 Elle ne valide pas à elle seule ce nouvel exécutable ni un serveur réel.
+
+## Conversation locale
+
+```sh
+bash tooling/linux_preview/jarvis-linux chat /chemin/prive/Qwen3-1.7B-Q4_K_M.gguf
+```
+
+Saisir une question UTF-8 par ligne. Le modèle est chargé une fois par
+processus et reste en mémoire. Seuls les trois derniers échanges sont
+conservés en RAM, et seuls ceux qui tiennent dans le contexte du modèle
+sont retransmis. `/reset` vide le contexte sans recharger le modèle ;
+`/quit` ou la fin du flux ferme la session. Plafonds : 4096 octets par
+ligne, 32 lignes et 15 min pour la session. Les réponses vont sur stdout
+et trois marqueurs techniques sans contenu vont sur stderr : chargement,
+effacement demandé et fermeture normale. Aucun historique n'est écrit ;
+l'affichage terminal, les redirections ou la journalisation administrateur
+ne sont pas effacés par `/reset`.
