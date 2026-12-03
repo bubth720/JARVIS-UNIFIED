@@ -2,7 +2,7 @@
   "schema": "jarvis.android-integrations.overlay/1",
   "baseline": "31ca515f414d71df9cdfec2f76dbd1190969c91b",
   "files": {
-    "modules/interface/labs/v3/app/build.gradle.kts": "2f63fc29193be181660d6649b44d35540072f1c982ab8180666abb9758db3855",
+    "modules/interface/labs/v3/app/build.gradle.kts": "20fc64a49822c9441e07ee3c087d10124d93829f18013eb6b5d74fe0a1f6604d",
     "modules/interface/labs/v3/app/src/androidTest/java/fr/jarvis/v3/ExperimentalModelRuntimeTest.kt": "bf475a06e6fd386725459dfedcb21ea9027879d3698c94bb1d9e5feb1889d7cd",
     "modules/interface/labs/v3/app/src/androidTest/java/fr/jarvis/v3/LocalDiagnosticConsentTest.kt": "81fc5d2cb1b70b4e603386c0680c8abecb3504b6989dbb5b35bf0984d8ed9b7f",
     "modules/interface/labs/v3/app/src/androidTest/java/fr/jarvis/v3/ServicesPdfTest.kt": "a6d7eafb0b8928b23b52269c1ef35264a1b6d1858c6aab0090f46fd12e66a627",

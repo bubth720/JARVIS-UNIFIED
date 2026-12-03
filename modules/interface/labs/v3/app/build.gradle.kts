@@ -6,10 +6,11 @@ plugins {
 // JARVIS V3 holographic cockpit. Engine = the qualified V1 sources compiled unchanged from labs/v1
 // (CORE/INTERFACE blobs via labSources, V1-B transport, A02 bridge, V1 session); only fr.jarvis.v3 is new.
 val a02Root = providers.gradleProperty("a02Root").get()
+val servicesAdapterSources = layout.buildDirectory.dir("generated/servicesPdfAdapters")
 val servicesAdapters = tasks.register<Sync>("syncServicesPdfAdapters") {
     from(rootProject.file("../../../services/android/src/main/java"))
     include("fr/jarvis/services/android/AndroidPdfText.java", "fr/jarvis/services/android/DocumentAccess.java")
-    into(layout.buildDirectory.dir("generated/servicesPdfAdapters"))
+    into(servicesAdapterSources)
 }
 tasks.matching { it.name == "preBuild" }.configureEach { dependsOn(servicesAdapters) }
 android {
@@ -40,7 +41,7 @@ android {
         sourceSets.getByName("main").java.srcDir("$n/nexus-core/src/main/java")
         sourceSets.getByName("main").java.srcDir("$n/nexus-android-store/src/main/kotlin")
     }
-    sourceSets.getByName("main").java.srcDir(servicesAdapters)
+    sourceSets.getByName("main").java.srcDir(servicesAdapterSources.get().asFile)
     testOptions { unitTests.isReturnDefaultValues = true }
     packaging { jniLibs { useLegacyPackaging = false }; resources { excludes += setOf("META-INF/*.md", "META-INF/LICENSE*", "META-INF/NOTICE*", "META-INF/DEPENDENCIES") } }
     lint { abortOnError = true; disable += setOf("MissingTranslation") }
