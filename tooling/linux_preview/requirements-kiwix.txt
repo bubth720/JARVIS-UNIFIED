@@ -1,0 +1,2 @@
+# Optional; install separately. No dependency is downloaded by the search command.
+libzim==4.1.0
