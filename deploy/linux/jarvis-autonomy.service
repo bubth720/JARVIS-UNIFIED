@@ -1,0 +1,22 @@
+[Unit]
+Description=JARVIS autonomie : un cycle borné de missions locales
+Documentation=file:%h/.local/share/jarvis/current/autonomy/README.md
+
+[Service]
+Type=oneshot
+Environment=JARVIS_ROOT=%h/.local/share/jarvis
+ExecStart=%h/.local/share/jarvis/bin/jarvis-autonomy-cycle
+TimeoutStartSec=330
+Nice=10
+IOSchedulingClass=idle
+MemoryMax=512M
+CPUQuota=50%
+# Offline by construction: the cycle only reads a local ZIM and writes the private state.
+PrivateNetwork=yes
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=%h/.local/share/jarvis/state
+PrivateTmp=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes

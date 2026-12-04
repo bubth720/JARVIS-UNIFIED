@@ -41,6 +41,31 @@ périphérique et inode sont comparés, pas un hachage du ZIM complet.
 La base est locale et privée, mais non chiffrée : elle conserve chemin
 d'archive, requête et fiche. Utiliser uniquement des données autorisées
 pour ce pilote. N'utiliser ni emplacement partagé ni dossier synchronisé,
-et ne pas lancer sous un autre compte. Taille maximale de la file :
-1 000 missions. Ne pas supprimer la base en cours de traitement.
+et ne pas lancer sous un autre compte. Plafond : 1 000 missions **actives**
+(en file, en cours ou en attente de validation) ; les missions terminées ne
+bloquent plus les nouvelles. Ne pas supprimer la base en cours de traitement.
 Les tests utilisent une archive ZIM synthétique.
+
+## Moteur de missions GENESIS (Lot B)
+
+`missions.py` fait évoluer cette file : c'est le même fichier SQLite, migré
+automatiquement du schéma 0 au schéma 2, avec une sauvegarde privée
+`*.schema0.bak` prise et vérifiée avant la migration. Ce n'est pas un second
+système. Commandes réservées au propriétaire, sur la même CLI :
+
+| Commande | Effet |
+|---|---|
+| `overview` / `journal` | tableau de bord (missions par état, validations en attente, objectifs, déclencheurs, autorisations, anomalies, RAM/charge) et journal sans contenu |
+| `pause` / `stop` / `resume` | suspension, arrêt d'urgence, reprise ; plus rien n'est réclamé ni créé automatiquement tant que ce n'est pas levé |
+| `grant --days N` / `revoke` | autorisation limitée (1 à 90 jours, révocable) pour qu'un **déclencheur** crée ce type de mission ; sans elle, refus |
+| `approve ID` / `refuse ID` | validation par mission des types de niveau 3 ; sans réponse, la mission **expire** et ne s'exécute jamais |
+| `objective-add` / `objective ID [--set …]` | objectifs hiérarchiques : priorité, budget de missions, critère de réussite, condition d'arrêt |
+| `schedule --every-hours H` / `unschedule` / `tick` | déclencheurs récurrents : intervalle ≥ 1 h, 20 au plus, une mission par période (idempotent même après redémarrage), quota quotidien de 50, saut si la mémoire libre est < 256 Mio |
+| `retention --older-than-days D [--confirm JETON]` | aperçu, puis archivage confirmé des seules missions terminées ; leur identifiant reste mémorisé pour la déduplication ; **rien n'est supprimé par défaut** |
+| `backup --to F` / `restore --from F` | sauvegarde en ligne vérifiée ; restauration refusée si la sauvegarde est corrompue, plus récente ou si un traitement tourne ; la base remplacée est conservée |
+
+Niveaux d'autorisation : 0 local, 1 Internet en lecture, 2 actions déléguées
+réversibles, 3 actions sensibles (validation humaine à chaque mission, jamais
+couverte par une autorisation globale). La décision est du code déterministe,
+indépendant de tout modèle de langage. Seul le type `extractive_fiche_v1`
+(niveau 0) est enregistré. Pour l'exécution permanente, voir `deploy/linux/`.
