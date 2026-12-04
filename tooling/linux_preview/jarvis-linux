@@ -4,7 +4,16 @@ set -euo pipefail
 here="$(cd -- "$(dirname -- "$0")" && pwd)"
 repo="$(cd -- "$here/../.." && pwd)"
 llm="$repo/modules/llm"
-build="${JARVIS_LINUX_BUILD_DIR:-${XDG_CACHE_HOME:-$HOME/.cache}/jarvis-linux-preview}"
+profile="${JARVIS_LINUX_CPU_PROFILE:-standard}"
+case "$profile" in
+    standard) default_build="${XDG_CACHE_HOME:-$HOME/.cache}/jarvis-linux-preview"; cpu_flags=() ;;
+    portable)
+        default_build="${XDG_CACHE_HOME:-$HOME/.cache}/jarvis-linux-preview-portable"
+        cpu_flags=(-DGGML_SSE42=OFF -DGGML_AVX=OFF -DGGML_AVX2=OFF -DGGML_FMA=OFF -DGGML_F16C=OFF -DGGML_BMI2=OFF)
+        ;;
+    *) echo 'Profil CPU invalide : standard ou portable.' >&2; exit 2 ;;
+esac
+build="${JARVIS_LINUX_BUILD_DIR:-$default_build}"
 if [[ "$#" -eq 1 && "$1" == build ]]; then
     if [[ ! -d "$llm/.deps/llama.cpp/.git" ]]; then
         echo 'Préparez d’abord la révision native verrouillée : bash modules/llm/tools/prepare-native.sh' >&2
@@ -12,7 +21,7 @@ if [[ "$#" -eq 1 && "$1" == build ]]; then
     fi
     # In the existing-checkout case the trusted preparation checks the exact clean revision, without fetching.
     bash "$llm/tools/prepare-native.sh" >&2
-    cmake -S "$llm/a02/native" -B "$build/native" -DCMAKE_BUILD_TYPE=Release -DLLAMA_SOURCE_DIR="$llm/.deps/llama.cpp"
+    cmake -S "$llm/a02/native" -B "$build/native" -DCMAKE_BUILD_TYPE=Release -DLLAMA_SOURCE_DIR="$llm/.deps/llama.cpp" "${cpu_flags[@]}"
     cmake --build "$build/native" --target jarvis_llm_a02 --parallel 2
     mkdir -p "$build/classes"
     "${JAVA_HOME:+$JAVA_HOME/bin/}javac" -encoding UTF-8 -d "$build/classes" \
@@ -27,6 +36,11 @@ if [[ "$#" -ne 2 || ( "$1" != ask && "$1" != chat ) ]]; then
     echo 'Usage : bash tooling/linux_preview/jarvis-linux build | ask CHEMIN_GGUF | chat CHEMIN_GGUF | knowledge-search --zim ARCHIVE.zim [--limit N] (stdin UTF-8)' >&2
     exit 2
 fi
+case "${JARVIS_LINUX_MODEL:-1.7b}" in
+    0.6b) model_id=qwen3-0.6b-q4_k_m-unsloth ;;
+    1.7b) model_id=qwen3-1.7b-q4_k_m-unsloth ;;
+    *) echo 'Modèle invalide : 0.6b ou 1.7b.' >&2; exit 2 ;;
+esac
 entry=LinuxPreview
 duration=180s
 if [[ "$1" == chat ]]; then
@@ -37,16 +51,16 @@ if [[ ! -f "$build/native/libjarvis_llm_a02.so" || ! -f "$build/classes/fr/jarvi
     echo 'Compilation absente : exécutez d’abord la commande build.' >&2
     exit 1
 fi
-meta="$(python3 - "$repo/modules/interface/labs/v3/sources.json" <<'PY'
+meta="$(python3 - "$repo/modules/interface/labs/v3/sources.json" "$model_id" <<'PY'
 import json
 import re
 import sys
 
 with open(sys.argv[1], encoding="utf-8") as file:
     models = json.load(file)["models"]
-matches = [entry for entry in models if entry["id"] == "qwen3-1.7b-q4_k_m-unsloth"]
+matches = [entry for entry in models if entry["id"] == sys.argv[2]]
 if len(matches) != 1:
-    raise SystemExit("Entrée 1,7B manquante ou ambiguë")
+    raise SystemExit("Entrée du modèle manquante ou ambiguë")
 model = matches[0]
 if not isinstance(model["bytes"], int) or model["bytes"] <= 0 or not re.fullmatch(r"[a-f0-9]{64}", model["sha256"]):
     raise SystemExit("Taille ou empreinte du modèle invalide")
