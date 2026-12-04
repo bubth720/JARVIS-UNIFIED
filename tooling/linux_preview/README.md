@@ -65,3 +65,26 @@ et trois marqueurs techniques sans contenu vont sur stderr : chargement,
 effacement demandé et fermeture normale. Aucun historique n'est écrit ;
 l'affichage terminal, les redirections ou la journalisation administrateur
 ne sont pas effacés par `/reset`.
+
+## Pilote pour tour ancienne (expérimental)
+
+Le sélecteur explicite `JARVIS_LINUX_MODEL=0.6b` réutilise la version Qwen3
+0,6B du catalogue Android sans changer le réglage Linux par défaut. Le modèle
+doit déjà être présent sur le disque ; son empreinte et sa taille restent
+contrôlées comme pour le 1,7B. Le profil de compilation `portable` retire
+plusieurs optimisations x86 modernes (AVX/AVX2, SSE4.2, FMA, F16C, BMI2)
+et utilise un dossier de compilation séparé par défaut. Ce n'est pas une
+garantie de compatibilité ni de performance. Ne pas partager le même dossier
+explicite entre profils. Premier essai, après préparation native :
+
+```sh
+JARVIS_LINUX_CPU_PROFILE=portable bash tooling/linux_preview/jarvis-linux build
+printf '%s\n' 'Quelle est la capitale de la France ? Réponds en un mot.' |
+  JARVIS_LINUX_CPU_PROFILE=portable JARVIS_LINUX_MODEL=0.6b \
+  bash tooling/linux_preview/jarvis-linux ask /chemin/prive/Qwen3-0.6B-Q4_K_M.gguf
+```
+
+D'abord valider la recherche ZIM et le redémarrage depuis le mobile, sans
+modèle. Ensuite seulement qualifier le texte léger et mesurer durée, mémoire
+disponible et swap avant d'activer des tâches de fond. Pas de service permanent
+ni de preuve sur une machine ancienne dans le cadre de ce changement.
