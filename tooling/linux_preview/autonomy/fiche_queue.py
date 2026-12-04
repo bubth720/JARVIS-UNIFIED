@@ -1,10 +1,6 @@
 """One-purpose private JARVIS queue: generate an extractive fiche from a local ZIM."""
 import argparse
-from contextlib import contextmanager, closing
-import hashlib
-import fcntl
 import json
-import os
 from pathlib import Path
 import sqlite3
 import stat
@@ -12,72 +8,18 @@ import subprocess
 import sys
 import time
 import unicodedata
-import uuid
+
+from missions import (  # noqa: F401  (re-exported: the queue API is the mission engine)
+    MAX_ACTIVE, MAX_ATTEMPTS, LEASE_SECONDS, QueueError, add_mission, backup_to, claim, connect, create_objective,
+    decide_approval, details, disable_trigger, emergency_stop, encode, finish, grant, journal, mission_id,
+    objective_status, open_private, overview, pause, restore, resume, retention_apply, retention_preview, revoke,
+    set_objective_state, status, tick, transaction, worker_lock, add_trigger, verify_backup,
+)
 
 CLI = Path(__file__).resolve().parents[1] / "kiwix_search.py"
-MAX_ATTEMPTS = 3
-LEASE_SECONDS = 60
 CHILD_SECONDS = 25
-MAX_JOBS = 1000
-SCHEMA = """
-CREATE TABLE IF NOT EXISTS jobs (
- id TEXT PRIMARY KEY, source TEXT NOT NULL, identity TEXT NOT NULL, query TEXT NOT NULL,
- state TEXT NOT NULL DEFAULT 'queued' CHECK(state IN ('queued','running','done','failed')),
- attempts INTEGER NOT NULL DEFAULT 0, lease_seconds INTEGER, token TEXT,
- result TEXT, error TEXT
-)
-"""
-
-
-class QueueError(Exception):
-    pass
-
-
-@contextmanager
-def connect(path):
-    # This database stores the volunteered query, archive path and excerpts.
-    if path.parent.stat().st_mode & 0o077:
-        raise QueueError("Le dossier de la base doit être privé (0700).")
-    fd = open_private(path)
-    os.close(fd)
-    with closing(sqlite3.connect(path, timeout=5, isolation_level=None)) as db:
-        db.row_factory = sqlite3.Row
-        db.execute(SCHEMA)
-        yield db
-
-
-def open_private(path):
-    fd = os.open(path, os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW | os.O_NONBLOCK, 0o600)
-    info = os.fstat(fd)
-    if not stat.S_ISREG(info.st_mode) or info.st_uid != os.getuid() or info.st_mode & 0o077:
-        os.close(fd)
-        raise QueueError("Le fichier d'état doit être privé (0600) et appartenir à l'opérateur.")
-    return fd
-
-
-@contextmanager
-def worker_lock(path):
-    fd = open_private(path.with_name(path.name + ".worker.lock"))
-    try:
-        try:
-            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        except BlockingIOError:
-            yield None
-        else:
-            yield fd
-    finally:
-        os.close(fd)
-
-
-@contextmanager
-def transaction(db):
-    db.execute("BEGIN IMMEDIATE")
-    try:
-        yield
-        db.execute("COMMIT")
-    except BaseException:
-        db.execute("ROLLBACK")
-        raise
+KIND = "extractive_fiche_v1"
+MAX_JOBS = MAX_ACTIVE
 
 
 def identity(path):
@@ -87,58 +29,25 @@ def identity(path):
     return encode([data.st_dev, data.st_ino, data.st_size, data.st_mtime_ns])
 
 
-def encode(value):
-    return json.dumps(value, ensure_ascii=False, separators=(",", ":"), sort_keys=True)
-
-
-def enqueue(db, path, raw):
+def parse_query(raw):
     if not raw or len(raw) > 512:
         raise QueueError("La requête est vide ou dépasse 512 octets.")
     query = raw.decode("utf-8").strip()
     if not query or any(unicodedata.category(c).startswith("C") for c in query):
         raise QueueError("La requête doit tenir sur une ligne UTF-8.")
+    return query
+
+
+def enqueue(db, path, raw, priority=50, objective=None, deadline=None):
+    query = parse_query(raw)
     path = path.resolve(strict=True)
-    file_identity = identity(path)
-    job = hashlib.sha256(encode(["extractive_fiche_v1", str(path), file_identity, query]).encode()).hexdigest()
-    with transaction(db):
-        existing = db.execute("SELECT id FROM jobs WHERE id=?", (job,)).fetchone()
-        if existing:
-            return job
-        if db.execute("SELECT count(*) FROM jobs").fetchone()[0] >= MAX_JOBS:
-            raise QueueError("File pleine (1 000 missions maximum par base).")
-        db.execute("INSERT INTO jobs(id,source,identity,query) VALUES(?,?,?,?)", (job, str(path), file_identity, query))
-    return job
+    return add_mission(db, KIND, str(path), identity(path), query, priority=priority, objective=objective,
+                       deadline=deadline)
 
 
-def claim(db, now=None):
-    now = int(time.time()) if now is None else now
-    with transaction(db):
-        db.execute(
-            """UPDATE jobs SET state=CASE WHEN attempts >= ? THEN 'failed' ELSE 'queued' END,
-               token=NULL,lease_seconds=NULL,error='interrupted' WHERE state='running' AND lease_seconds<=?""",
-            (MAX_ATTEMPTS, now),
-        )
-        row = db.execute("SELECT * FROM jobs WHERE state='queued' ORDER BY rowid LIMIT 1").fetchone()
-        if row is None:
-            return None
-        token = uuid.uuid4().hex
-        db.execute(
-            """UPDATE jobs SET state='running',attempts=attempts+1,token=?,lease_seconds=?
-               WHERE id=?""", (token, now + LEASE_SECONDS, row["id"]),
-        )
-    return dict(row, token=token, attempts=row["attempts"] + 1)
-
-
-def finish(db, row, result=None, error=None, retry=True, now=None):
-    now = int(time.time()) if now is None else now
-    state = "done" if error is None else ("queued" if retry and row["attempts"] < MAX_ATTEMPTS else "failed")
-    with transaction(db):
-        saved = db.execute(
-            """UPDATE jobs SET state=?,result=?,error=?,token=NULL,lease_seconds=NULL
-               WHERE id=? AND state='running' AND token=? AND lease_seconds>?""",
-            (state, encode(result) if result is not None else None, error, row["id"], row["token"], now),
-        )
-    return state if saved.rowcount == 1 else "lease_lost"
+def schedule(db, path, raw, interval_seconds, objective=None):
+    path = path.resolve(strict=True)
+    return add_trigger(db, KIND, str(path), identity(path), parse_query(raw), interval_seconds, objective)
 
 
 def validate_sources(data):
@@ -177,6 +86,8 @@ def execute_one(db, lock_fd):
     row = claim(db)
     if row is None:
         return {"state": "idle"}
+    if row["kind"] != KIND:
+        return {"id": row["id"], "attempt": row["attempts"], "state": finish(db, row, error="no_handler", retry=False)}
     path = Path(row["source"])
     try:
         changed = identity(path) != row["identity"]
@@ -218,40 +129,114 @@ def run_bounded(db, path, seconds):
     return {"state": "stopped", "missions": handled}
 
 
-def status(db, job):
-    row = db.execute("SELECT id,state,attempts,result,error FROM jobs WHERE id=?", (job,)).fetchone()
-    if row is None:
-        raise QueueError("Mission introuvable.")
-    value = dict(row)
-    if value["result"] is not None:
-        value["result"] = json.loads(value["result"])
-    return value
-
-
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--db", type=Path, required=True)
     subs = parser.add_subparsers(dest="action", required=True)
-    enqueue_cmd = subs.add_parser("enqueue")
-    enqueue_cmd.add_argument("--zim", type=Path, required=True)
+    cmd = subs.add_parser("enqueue")
+    cmd.add_argument("--zim", type=Path, required=True)
+    cmd.add_argument("--priority", type=int, default=50, choices=range(0, 101), metavar="0..100")
+    cmd.add_argument("--objective")
+    cmd.add_argument("--deadline-seconds", type=int, metavar="SECONDS")
     subs.add_parser("once")
-    loop_cmd = subs.add_parser("run")
-    loop_cmd.add_argument("--seconds", type=int, default=60, metavar="1..300")
-    status_cmd = subs.add_parser("status")
-    status_cmd.add_argument("id")
+    cmd = subs.add_parser("run")
+    cmd.add_argument("--seconds", type=int, default=60, metavar="1..300")
+    cmd = subs.add_parser("status")
+    cmd.add_argument("id")
+    # Supervision (GENESIS §4, §15): everything below is an owner command; no mission handler can call it.
+    subs.add_parser("overview")
+    cmd = subs.add_parser("journal")
+    cmd.add_argument("--limit", type=int, default=50, choices=range(1, 501), metavar="1..500")
+    subs.add_parser("pause")
+    subs.add_parser("stop")
+    subs.add_parser("resume")
+    cmd = subs.add_parser("grant")
+    cmd.add_argument("--kind", default=KIND)
+    cmd.add_argument("--level", type=int, default=0)
+    cmd.add_argument("--days", type=int, required=True)
+    cmd = subs.add_parser("revoke")
+    cmd.add_argument("--kind", default=KIND)
+    for name in ("approve", "refuse"):
+        subs.add_parser(name).add_argument("id")
+    cmd = subs.add_parser("objective-add")
+    cmd.add_argument("description")
+    cmd.add_argument("--priority", type=int, default=50, choices=range(0, 101), metavar="0..100")
+    cmd.add_argument("--budget", type=int, default=20, choices=range(1, 1001), metavar="1..1000")
+    cmd.add_argument("--success-done", type=int)
+    cmd.add_argument("--stop-failed", type=int)
+    cmd.add_argument("--parent")
+    cmd = subs.add_parser("objective")
+    cmd.add_argument("id")
+    cmd.add_argument("--set", choices=("active", "paused", "achieved", "stopped"))
+    cmd = subs.add_parser("schedule")
+    cmd.add_argument("--zim", type=Path, required=True)
+    cmd.add_argument("--every-hours", type=int, required=True, choices=range(1, 24 * 31 + 1), metavar="1..744")
+    cmd.add_argument("--objective")
+    cmd = subs.add_parser("unschedule")
+    cmd.add_argument("id")
+    subs.add_parser("tick")
+    cmd = subs.add_parser("retention")
+    cmd.add_argument("--older-than-days", type=int, required=True)
+    cmd.add_argument("--confirm")
+    cmd = subs.add_parser("backup")
+    cmd.add_argument("--to", type=Path, required=True)
+    cmd = subs.add_parser("restore")
+    cmd.add_argument("--from", dest="source", type=Path, required=True)
     args = parser.parse_args()
     if args.action == "run" and not 1 <= args.seconds <= 300:
         parser.error("--seconds doit être compris entre 1 et 300")
     try:
+        if args.action == "restore":
+            print(encode(restore(args.db, args.source)))
+            return 0
         with connect(args.db) as db:
-            if args.action == "enqueue":
-                result = {"id": enqueue(db, args.zim, sys.stdin.buffer.read(513))}
-            elif args.action == "once":
+            a = args.action
+            if a == "enqueue":
+                deadline = int(time.time()) + args.deadline_seconds if args.deadline_seconds else None
+                result = {"id": enqueue(db, args.zim, sys.stdin.buffer.read(513), args.priority, args.objective, deadline)}
+            elif a == "once":
                 result = once(db, args.db)
-            elif args.action == "run":
+            elif a == "run":
                 result = run_bounded(db, args.db, args.seconds)
+            elif a == "status":
+                result = details(db, args.id)
+            elif a == "overview":
+                result = overview(db)
+            elif a == "journal":
+                result = journal(db, args.limit)
+            elif a in ("pause", "stop", "resume"):
+                {"pause": pause, "stop": emergency_stop, "resume": resume}[a](db)
+                result = {"autonomy": overview(db)["autonomy"]}
+            elif a == "grant":
+                grant(db, args.kind, args.level, args.days)
+                result = {"granted": args.kind, "level": args.level, "days": args.days}
+            elif a == "revoke":
+                revoke(db, args.kind)
+                result = {"revoked": args.kind}
+            elif a in ("approve", "refuse"):
+                decide_approval(db, args.id, a == "approve")
+                result = details(db, args.id)
+            elif a == "objective-add":
+                result = {"objective": create_objective(db, args.description, args.priority, args.budget,
+                                                        success_done=args.success_done, stop_failed=args.stop_failed,
+                                                        parent=args.parent)}
+            elif a == "objective":
+                if args.set:
+                    set_objective_state(db, args.id, args.set)
+                result = objective_status(db, args.id)
+            elif a == "schedule":
+                result = {"trigger": schedule(db, args.zim, sys.stdin.buffer.read(513), args.every_hours * 3600, args.objective)}
+            elif a == "unschedule":
+                disable_trigger(db, args.id)
+                result = {"disabled": args.id}
+            elif a == "tick":
+                result = tick(db)
+            elif a == "retention":
+                result = retention_preview(db, args.older_than_days)
+                if args.confirm:
+                    result = retention_apply(db, args.older_than_days, args.confirm)
             else:
-                result = status(db, args.id)
+                result = backup_to(db, args.to)
         print(encode(result))
         return 0
     except QueueError as error:
