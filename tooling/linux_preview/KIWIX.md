@@ -49,3 +49,34 @@ Test de recette avec deux petites archives ZIM créées à la volée :
 ```sh
 ~/.venvs/jarvis-kiwix/bin/python tooling/linux_preview/test_kiwix_search.py
 ```
+
+## Poser une question en français
+
+Le mode `knowledge-ask` retire les mots de liaison, essaie jusqu'à trois
+requêtes bornées sur l'index existant et filtre les extraits trop éloignés de
+la question. Il affiche un passage cité, avec le chemin de l'article et
+l'identité de l'archive. Une question trop vague demande une précision.
+Aucune source plausible donne un refus explicite plutôt qu'une réponse
+inventée. Le rapprochement des mots n'est pas une preuve que le passage
+répond entièrement à la question.
+
+```sh
+. ~/.venvs/jarvis-kiwix/bin/activate
+printf '%s\n' 'En quelle année a-t-on construit la tour Eiffel ?' |
+  bash tooling/linux_preview/jarvis-linux knowledge-ask --zim /chemin/prive/wikipedia_fr.zim
+```
+
+Le mode ci-dessus ne compile ni ne charge de modèle. Ajouter
+`--model /chemin/prive/Qwen3-1.7B-Q4_K_M.gguf` si le moteur natif est
+déjà construit. Le 1,7B ne choisit alors qu'un numéro parmi trois passages
+au plus ; un choix invalide ou un problème moteur revient à l'ordre de la
+recherche. Il n'écrit pas la réponse ni la citation et n'a aucun outil.
+`--json` expose la méthode retenue et les sources à une future interface.
+Rien n'est entraîné, importé dans les poids, ni envoyé hors de la machine.
+Ce mode explicite ne change ni le chat général ni Android.
+
+Recette : `python3 -B tooling/linux_preview/test_knowledge_ask.py` dans
+l'environnement qui contient libzim. Archives synthétiques réellement
+écrites/lues ; sélection par le modèle simulée dans cette recette. La
+couverture sur le Wikipédia complet, la mesure de pertinence, la sélection
+du vrai 1,7B et l'accès depuis le téléphone restent à qualifier.
