@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# One bounded autonomy cycle: due triggers -> missions, then at most 240 s of work. Never loops forever.
+set -euo pipefail
+root="${JARVIS_ROOT:-$HOME/.local/share/jarvis}"
+code="$root/current/autonomy/fiche_queue.py"
+db="$root/state/missions.sqlite3"
+[[ -f "$code" ]] || { echo "JARVIS : aucune version installée dans $root" >&2; exit 1; }
+[[ -d "$root/state" && "$(stat -c %a "$root/state")" == 700 ]] || { echo "JARVIS : dossier d'état absent ou non privé" >&2; exit 1; }
+umask 077
+python3 -B "$code" --db "$db" tick
+exec python3 -B "$code" --db "$db" run --seconds "${JARVIS_CYCLE_SECONDS:-240}"
