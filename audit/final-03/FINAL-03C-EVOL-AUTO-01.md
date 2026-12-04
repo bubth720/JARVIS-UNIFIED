@@ -25,8 +25,8 @@
 | `EvolutionAuto01Test` : OFF par défaut, consentement et suppression, absence de texte libre, analyseur strict, lignes corrompues, quotas et rétention, anomalies sur des données de type FINAL-02, NO_DATA, centiles, fréquence, sandbox et retour arrière, propositions non exécutables, conversion d'un tour | JVM | **13/13 PASS** |
 | Tests unitaires de l'application (Gradle `testDebugUnitTest`) | JVM | **85/85 PASS** (72 existants + 13) |
 | Compilation des tests instrumentés | build | PASS |
-| Campagne V3 API 29/35, run [46315357610](https://github.com/bubth720/JARVIS-UNIFIED/actions/runs/46315357610) (`fc7e515`) | émulateur | **API 29 : 11/11 + 27/27 ; API 35 : 11/11 + 27/27** |
-| Campagne V3 + `TelemetryDefaultTest` sur l'APK installée, run [46322335274](https://github.com/bubth720/JARVIS-UNIFIED/actions/runs/46322335274) (`0b1f071`) | émulateur | **API 29 et API 35 : 11/11 + `telemetryDefaultOffNoNetworkBounded` PASS + 27/27.** La télémétrie de l'application est restée OFF : aucun fichier ni consentement écrit pendant toute la campagne. Aucune permission réseau. Le cycle ON/OFF sur un dossier isolé reste borné et supprime tout. |
+| Campagne V3 API 29/35, run [46315357610](https://github.com/bubth720/JARVIS-UNIFIED/actions/runs/46315357610) (`fc7e515`) | émulateur | **API 29 : 11/11 + 26/26 ; API 35 : 11/11 + 26/26** |
+| Campagne V3 + `TelemetryDefaultTest` sur l'APK installée, run [46322335274](https://github.com/bubth720/JARVIS-UNIFIED/actions/runs/46322335274) (`0b1f071`) | émulateur | **API 29 et API 35 : 11/11 + `telemetryDefaultOffNoNetworkBounded` PASS + 26/26.** La télémétrie de l'application est restée OFF : aucun fichier ni consentement écrit pendant toute la campagne. Aucune permission réseau. Le cycle ON/OFF sur un dossier isolé reste borné et supprime tout. |
 | Télémétrie **ON** dans l'application réelle, sur un téléphone | appareil | **NOT_RUN** : aucune interface d'activation (décision du propriétaire) |
 
 ## Impact sur les performances (télémétrie OFF)
