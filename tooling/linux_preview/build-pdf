@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# Explicit offline build using the pinned dependencies; never downloads anything.
+set -euo pipefail
+if [[ $# != 3 ]]; then
+    echo 'Usage : jarvis-linux build-pdf pdfbox-app-2.0.33.jar gson-2.11.0.jar' >&2
+    exit 2
+fi
+here="$(cd -- "$(dirname -- "$0")" && pwd)"
+services="$here/../../modules/services"
+dest="$1"
+umask 077
+mkdir -p -- "$dest"
+work="$(mktemp -d "$dest/.build.XXXXXXXX")"
+trap 'rm -rf -- "$work"' EXIT
+cp -- "$2" "$work/pdfbox.jar"
+cp -- "$3" "$work/gson.jar"
+(cd -- "$work"; sha256sum --strict --check "$here/pdf-dependencies.sha256")
+mkdir -- "$work/classes"
+"${JAVA_HOME:+$JAVA_HOME/bin/}javac" --release 11 -encoding UTF-8 \
+    -cp "$work/pdfbox.jar:$work/gson.jar" \
+    -sourcepath "$services/shared-runtime/src/main/java:$services/desktop/src/main/java" \
+    -d "$work/classes" "$here/PdfFind.java"
+"${JAVA_HOME:+$JAVA_HOME/bin/}jar" --create --file "$work/pilot.jar" -C "$work/classes" .
+mv -- "$work/pdfbox.jar" "$work/gson.jar" "$work/pilot.jar" "$dest/"

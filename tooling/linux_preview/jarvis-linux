@@ -28,6 +28,24 @@ if [[ "$#" -eq 1 && "$1" == build ]]; then
       "$llm/a02/tests/jni/SealedNativeBridge.java" "$llm/a02/tests/jni/legacy/LegacyPathProbe.java" "$here/LinuxPreview.java" "$here/LinuxConversation.java"
     exit
 fi
+if [[ "${1:-}" == build-pdf ]]; then
+    shift
+    exec bash "$here/build-pdf" "$build/pdf" "$@"
+fi
+if [[ "${1:-}" == pdf-find ]]; then
+    shift
+    pdf_lib="$build/pdf"
+    if [[ ! -f "$pdf_lib/pilot.jar" ]]; then
+        echo 'Préparez le pilote PDF avec jarvis-linux build-pdf.' >&2
+        exit 1
+    fi
+    scratch="$(mktemp -d)"
+    trap 'rm -f -- "$scratch/.pdfbox.cache"; rmdir -- "$scratch" 2>/dev/null || true' EXIT
+    timeout --kill-after=3s 30s "${JAVA_HOME:+$JAVA_HOME/bin/}java" \
+      -Xmx192m -Dpdfbox.fontcache="$scratch" \
+      -cp "$pdf_lib/pilot.jar:$pdf_lib/pdfbox.jar:$pdf_lib/gson.jar" fr.jarvis.services.pilot.PdfFind "$@"
+    exit
+fi
 if [[ "${1:-}" == knowledge-ask ]]; then
     shift
     exec timeout --kill-after=3s 270s python3 "$here/knowledge_ask.py" "$@"
@@ -37,7 +55,7 @@ if [[ "${1:-}" == knowledge-search ]]; then
     exec timeout --kill-after=3s 30s python3 "$here/kiwix_search.py" "$@"
 fi
 if [[ "$#" -ne 2 || ( "$1" != ask && "$1" != chat ) ]]; then
-    echo 'Usage : bash tooling/linux_preview/jarvis-linux build | ask CHEMIN_GGUF | chat CHEMIN_GGUF | knowledge-search --zim ARCHIVE.zim | knowledge-ask --zim ARCHIVE.zim [--model CHEMIN_GGUF] (stdin UTF-8)' >&2
+    echo 'Usage : bash tooling/linux_preview/jarvis-linux build | build-pdf PDFBOX.jar GSON.jar | ask CHEMIN_GGUF | chat CHEMIN_GGUF | pdf-find DOSSIER FICHIER.pdf [FICHIER.pdf] | knowledge-search --zim ARCHIVE.zim | knowledge-ask --zim ARCHIVE.zim [--model CHEMIN_GGUF] (stdin UTF-8)' >&2
     exit 2
 fi
 case "${JARVIS_LINUX_MODEL:-1.7b}" in
