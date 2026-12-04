@@ -50,10 +50,19 @@ public final class LinuxPreview {
 
     static byte[] utf8(String value) { return value.getBytes(StandardCharsets.UTF_8); }
 
+    // Declared size class of the pinned model ("small" = 0.6B, "standard" = 1.7B). The native engine still
+    // validates the weights against that class; an unknown value is refused, never guessed.
+    static boolean smallProfile() {
+        String value = System.getProperty("jarvis.model.profile", "standard");
+        if (value.equals("small")) return true;
+        if (value.equals("standard")) return false;
+        throw new IllegalArgumentException("Profil de modèle inconnu");
+    }
+
     static void load(SealedNativeBridge bridge, long handle, Path model, long size, String sha) throws Exception {
         try (FileInputStream source = new FileInputStream(model.toFile())) {
             bridge.begin(handle);
-            bridge.loadSealedFd(handle, SealedNativeBridge.fd(source), size, utf8(sha), MODEL_BUDGET, CONTEXT, THREADS, false);
+            bridge.loadSealedFd(handle, SealedNativeBridge.fd(source), size, utf8(sha), MODEL_BUDGET, CONTEXT, THREADS, smallProfile());
         }
     }
 

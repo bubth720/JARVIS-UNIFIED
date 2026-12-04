@@ -37,8 +37,8 @@ if [[ "$#" -ne 2 || ( "$1" != ask && "$1" != chat ) ]]; then
     exit 2
 fi
 case "${JARVIS_LINUX_MODEL:-1.7b}" in
-    0.6b) model_id=qwen3-0.6b-q4_k_m-unsloth ;;
-    1.7b) model_id=qwen3-1.7b-q4_k_m-unsloth ;;
+    0.6b) model_id=qwen3-0.6b-q4_k_m-unsloth; size_class=small ;;
+    1.7b) model_id=qwen3-1.7b-q4_k_m-unsloth; size_class=standard ;;
     *) echo 'Modèle invalide : 0.6b ou 1.7b.' >&2; exit 2 ;;
 esac
 entry=LinuxPreview
@@ -69,5 +69,5 @@ PY
 )"
 read -r bytes sha <<< "$meta"
 exec timeout --kill-after=5s "$duration" "${JAVA_HOME:+$JAVA_HOME/bin/}java" \
-  --add-opens java.base/java.io=ALL-UNNAMED -Djava.library.path="$build/native" -cp "$build/classes" \
+  --add-opens java.base/java.io=ALL-UNNAMED -Djarvis.model.profile="$size_class" -Djava.library.path="$build/native" -cp "$build/classes" \
   "fr.jarvis.llm.a02.$entry" "$2" "$bytes" "$sha"

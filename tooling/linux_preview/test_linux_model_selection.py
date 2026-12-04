@@ -48,6 +48,8 @@ class LaunchTest(unittest.TestCase):
         pinned = MODELS[f"qwen3-{model}-q4_k_m-unsloth"]
         self.assertIn(f"/{profile}/native", result.stdout)
         self.assertEqual(args[-4:], [entry, "model.gguf", str(pinned["bytes"]), pinned["sha256"]])
+        # The engine must be told the size class of the pinned model (0.6B was refused before this declaration).
+        self.assertIn("-Djarvis.model.profile=" + ("small" if model == "0.6b" else "standard"), args)
 
     def test_default_preserves_1p7b(self):
         self.assertModel(self.launch("ask"), "jarvis-linux-preview", "1.7b", "fr.jarvis.llm.a02.LinuxPreview")
