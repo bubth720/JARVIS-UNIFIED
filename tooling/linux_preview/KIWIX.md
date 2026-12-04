@@ -23,8 +23,9 @@ l'édition locale. Pour vérifier ou redistribuer un contenu, suivre ses règles
 de licence et d'attribution ; les extraits ici ne sont pas un substitut à l'article.
 
 ```sh
+. ~/.venvs/jarvis-kiwix/bin/activate
 printf '%s\n' 'Tour Eiffel' |
-  ~/.venvs/jarvis-kiwix/bin/bash tooling/linux_preview/jarvis-linux knowledge-search \
+  bash tooling/linux_preview/jarvis-linux knowledge-search \
     --zim /chemin/prive/wikipedia_fr.zim --limit 3
 ```
 
