@@ -34,9 +34,16 @@ if [[ "${1:-}" == build-pdf ]]; then
 fi
 if [[ "${1:-}" == pdf-find ]]; then
     shift
-    pdf_lib="$build/pdf"
-    if [[ ! -f "$pdf_lib/pilot.jar" ]]; then
+    pdf_root="$build/pdf"
+    if [[ ! -f "$pdf_root/.build.lock" ]]; then
         echo 'Préparez le pilote PDF avec jarvis-linux build-pdf.' >&2
+        exit 1
+    fi
+    exec 9<"$pdf_root/.build.lock"
+    flock -s -w 30 9
+    pdf_lib="$pdf_root/current"
+    if [[ ! -f "$pdf_lib/pilot.jar" ]]; then
+        echo 'Aucun pilote PDF compilé ; exécutez jarvis-linux build-pdf.' >&2
         exit 1
     fi
     scratch="$(mktemp -d)"
