@@ -28,22 +28,21 @@ if [[ "$#" -eq 1 && "$1" == build ]]; then
       "$llm/a02/tests/jni/SealedNativeBridge.java" "$llm/a02/tests/jni/legacy/LegacyPathProbe.java" "$here/LinuxPreview.java" "$here/LinuxConversation.java"
     exit
 fi
-if [[ "${1:-}" == build-pdf ]]; then
+if [[ "${1:-}" == build-pdf || "${1:-}" == build-services ]]; then
     shift
-    exec bash "$here/build-pdf" "$build/pdf" "$@"
+    exec bash "$here/build-pdf" "$build/services" "$@"
 fi
-if [[ "${1:-}" == pdf-find ]]; then
-    shift
-    pdf_root="$build/pdf"
+if [[ "${1:-}" == pdf-find || "${1:-}" == quote-compare || "${1:-}" == table-analyze ]]; then
+    pdf_root="$build/services"
     if [[ ! -f "$pdf_root/.build.lock" ]]; then
-        echo 'Préparez le pilote PDF avec jarvis-linux build-pdf.' >&2
+        echo 'Préparez le pilote SERVICES avec jarvis-linux build-services.' >&2
         exit 1
     fi
     exec 9<"$pdf_root/.build.lock"
     flock -s -w 30 9
     pdf_lib="$pdf_root/current"
     if [[ ! -f "$pdf_lib/pilot.jar" ]]; then
-        echo 'Aucun pilote PDF compilé ; exécutez jarvis-linux build-pdf.' >&2
+        echo 'Aucun pilote SERVICES compilé ; exécutez jarvis-linux build-services.' >&2
         exit 1
     fi
     scratch="$(mktemp -d)"
@@ -62,7 +61,7 @@ if [[ "${1:-}" == knowledge-search ]]; then
     exec timeout --kill-after=3s 30s python3 "$here/kiwix_search.py" "$@"
 fi
 if [[ "$#" -ne 2 || ( "$1" != ask && "$1" != chat ) ]]; then
-    echo 'Usage : bash tooling/linux_preview/jarvis-linux build | build-pdf PDFBOX.jar GSON.jar | ask CHEMIN_GGUF | chat CHEMIN_GGUF | pdf-find DOSSIER FICHIER.pdf [FICHIER.pdf] | knowledge-search --zim ARCHIVE.zim | knowledge-ask --zim ARCHIVE.zim [--model CHEMIN_GGUF] (stdin UTF-8)' >&2
+    echo 'Usage : bash tooling/linux_preview/jarvis-linux build | build-services PDFBOX.jar GSON.jar | ask CHEMIN_GGUF | chat CHEMIN_GGUF | pdf-find DOSSIER FICHIER.pdf [FICHIER.pdf] | quote-compare DOSSIER A.pdf B.pdf | table-analyze DOSSIER FICHIER {stats COLONNE|group-sum COLONNE GROUPE} | knowledge-search --zim ARCHIVE.zim | knowledge-ask --zim ARCHIVE.zim [--model CHEMIN_GGUF] (stdin UTF-8)' >&2
     exit 2
 fi
 case "${JARVIS_LINUX_MODEL:-1.7b}" in
