@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+# Explicit offline build using the pinned dependencies; never downloads anything.
+set -euo pipefail
+if [[ $# != 3 ]]; then
+    echo 'Usage : jarvis-linux build-services pdfbox-app-2.0.33.jar gson-2.11.0.jar' >&2
+    exit 2
+fi
+here="$(cd -- "$(dirname -- "$0")" && pwd)"
+services="$here/../../modules/services"
+dest="$1"
+umask 077
+mkdir -p -- "$dest"
+# Hold the lock through atomic publication and removal of the preceding generation.
+exec 9>>"$dest/.build.lock"
+flock -x -w 30 9
+work="$(mktemp -d "$dest/.generation.XXXXXXXX")"
+link="$work/current"
+trap 'if [[ "$(readlink -- "$dest/current" || true)" != "${work##*/}" ]]; then rm -rf -- "$work"; fi' EXIT
+cp -- "$2" "$work/pdfbox.jar"
+cp -- "$3" "$work/gson.jar"
+(cd -- "$work"; sha256sum --strict --check "$here/pdf-dependencies.sha256")
+mkdir -- "$work/classes"
+"${JAVA_HOME:+$JAVA_HOME/bin/}javac" --release 11 -encoding UTF-8 \
+    -cp "$work/pdfbox.jar:$work/gson.jar" \
+    -sourcepath "$services/shared-runtime/src/main/java:$services/desktop/src/main/java" \
+    -d "$work/classes" "$here/PdfFind.java" "$here/TableAnalyze.java" "$here/DocumentPilot.java"
+"${JAVA_HOME:+$JAVA_HOME/bin/}jar" --create --file "$work/pilot.jar" -C "$work/classes" .
+rm -r -- "$work/classes"
+previous="$(readlink -- "$dest/current" || true)"
+ln -s -- "${work##*/}" "$link"
+mv -Tf -- "$link" "$dest/current"
+if [[ "$previous" =~ ^\.generation\.[a-zA-Z0-9]{8}$ && "$previous" != "${work##*/}" ]]; then
+    rm -rf -- "$dest/$previous"
+fi

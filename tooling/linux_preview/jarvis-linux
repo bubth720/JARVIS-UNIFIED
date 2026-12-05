@@ -4,6 +4,41 @@ set -euo pipefail
 here="$(cd -- "$(dirname -- "$0")" && pwd)"
 repo="$(cd -- "$here/../.." && pwd)"
 llm="$repo/modules/llm"
+module_profile="${JARVIS_MODULE_PROFILE:-full}"
+case "$module_profile" in
+    light) module_level=0 ;;
+    standard) module_level=1 ;;
+    full) module_level=2 ;;
+    *) echo 'Profil de modules invalide : light, standard ou full.' >&2; exit 2 ;;
+esac
+require_module() {
+    if (( module_level < $1 )); then
+        printf 'Module %s désactivé par le profil %s.\n' "$2" "$module_profile" >&2
+        exit 3
+    fi
+}
+status_line() {
+    if (( module_level >= $2 )); then state=autorise; else state=desactive; fi
+    printf '%s=%s\n' "$1" "$state"
+}
+case "${1:-}" in
+    modules)
+        if [[ "$#" != 1 ]]; then echo 'Usage : jarvis-linux modules' >&2; exit 2; fi
+        printf 'profil=%s\n' "$module_profile"
+        status_line wikipedia 0
+        status_line documents_pdf_devis_tableaux 1
+        status_line modele_local 2
+        printf '%s\n' 'missions=commande_separee' 'service_linux=installation_separee' \
+          'memoire_serveur=non_raccordee' 'voix_serveur=non_raccordee' \
+          'android_distant=non_raccorde' 'actions_externes=non_raccordees'
+        exit ;;
+    doctor)
+        shift
+        exec timeout --kill-after=3s 30s python3 -B "$here/tower_check.py" "$@" ;;
+    build|ask|chat) require_module 2 "$1" ;;
+    build-services|build-pdf|pdf-find|quote-compare|table-analyze|document-read)
+        require_module 1 "$1" ;;
+esac
 profile="${JARVIS_LINUX_CPU_PROFILE:-standard}"
 case "$profile" in
     standard) default_build="${XDG_CACHE_HOME:-$HOME/.cache}/jarvis-linux-preview"; cpu_flags=() ;;
@@ -28,16 +63,41 @@ if [[ "$#" -eq 1 && "$1" == build ]]; then
       "$llm/a02/tests/jni/SealedNativeBridge.java" "$llm/a02/tests/jni/legacy/LegacyPathProbe.java" "$here/LinuxPreview.java" "$here/LinuxConversation.java"
     exit
 fi
+if [[ "${1:-}" == build-pdf || "${1:-}" == build-services ]]; then
+    shift
+    exec bash "$here/build-pdf" "$build/services-v2" "$@"
+fi
+if [[ "${1:-}" == pdf-find || "${1:-}" == quote-compare || "${1:-}" == table-analyze || "${1:-}" == document-read ]]; then
+    pdf_root="$build/services-v2"
+    if [[ ! -f "$pdf_root/.build.lock" ]]; then
+        echo 'Préparez le pilote SERVICES avec jarvis-linux build-services.' >&2
+        exit 1
+    fi
+    exec 9<"$pdf_root/.build.lock"
+    flock -s -w 30 9
+    pdf_lib="$pdf_root/current"
+    if [[ ! -f "$pdf_lib/pilot.jar" ]]; then
+        echo 'Aucun pilote SERVICES compilé ; exécutez jarvis-linux build-services.' >&2
+        exit 1
+    fi
+    scratch="$(mktemp -d)"
+    trap 'rm -f -- "$scratch/.pdfbox.cache"; rmdir -- "$scratch" 2>/dev/null || true' EXIT
+    timeout --kill-after=3s 30s "${JAVA_HOME:+$JAVA_HOME/bin/}java" \
+      -Xmx192m -Dpdfbox.fontcache="$scratch" \
+      -cp "$pdf_lib/pilot.jar:$pdf_lib/pdfbox.jar:$pdf_lib/gson.jar" fr.jarvis.services.pilot.PdfFind "$@"
+    exit
+fi
 if [[ "${1:-}" == knowledge-ask ]]; then
     shift
-    exec timeout --kill-after=3s 270s python3 "$here/knowledge_ask.py" "$@"
+    export JARVIS_KNOWLEDGE_ALLOW_MODEL="$((module_level >= 2))"
+    exec timeout --kill-after=3s 270s python3 -B "$here/knowledge_ask.py" "$@"
 fi
 if [[ "${1:-}" == knowledge-search ]]; then
     shift
-    exec timeout --kill-after=3s 30s python3 "$here/kiwix_search.py" "$@"
+    exec timeout --kill-after=3s 30s python3 -B "$here/kiwix_search.py" "$@"
 fi
 if [[ "$#" -ne 2 || ( "$1" != ask && "$1" != chat ) ]]; then
-    echo 'Usage : bash tooling/linux_preview/jarvis-linux build | ask CHEMIN_GGUF | chat CHEMIN_GGUF | knowledge-search --zim ARCHIVE.zim | knowledge-ask --zim ARCHIVE.zim [--model CHEMIN_GGUF] (stdin UTF-8)' >&2
+    echo 'Usage : bash tooling/linux_preview/jarvis-linux modules | doctor [--zim ARCHIVE.zim] | build | build-services PDFBOX.jar GSON.jar | ask CHEMIN_GGUF | chat CHEMIN_GGUF | pdf-find DOSSIER FICHIER.pdf [FICHIER.pdf] | document-read DOSSIER FICHIER | quote-compare DOSSIER A.pdf B.pdf | table-analyze DOSSIER FICHIER {stats COLONNE|group-sum COLONNE GROUPE} | knowledge-search --zim ARCHIVE.zim | knowledge-ask --zim ARCHIVE.zim [--model CHEMIN_GGUF] (stdin UTF-8)' >&2
     exit 2
 fi
 case "${JARVIS_LINUX_MODEL:-1.7b}" in
