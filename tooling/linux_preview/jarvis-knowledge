@@ -10,4 +10,4 @@ case "$command" in
     *) echo "Usage : bash tooling/linux_preview/jarvis-knowledge {knowledge-search|knowledge-ask|doctor} [--zim ARCHIVE.zim]" >&2; exit 2 ;;
 esac
 shift
-exec timeout --kill-after=3s 30s python3 "$here/$script" "$@"
+exec timeout --kill-after=3s 30s python3 -B "$here/$script" "$@"
