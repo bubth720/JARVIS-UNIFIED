@@ -5,8 +5,9 @@ here="$(cd -- "$(dirname -- "$0")" && pwd)"
 command="${1:-}"
 case "$command" in
     knowledge-search) script=kiwix_search.py ;;
+    doctor) script=tower_check.py ;;
     knowledge-ask) script=knowledge_ask.py ;;
-    *) echo "Usage : bash tooling/linux_preview/jarvis-knowledge {knowledge-search|knowledge-ask} --zim ARCHIVE.zim" >&2; exit 2 ;;
+    *) echo "Usage : bash tooling/linux_preview/jarvis-knowledge {knowledge-search|knowledge-ask|doctor} [--zim ARCHIVE.zim]" >&2; exit 2 ;;
 esac
 shift
 exec timeout --kill-after=3s 30s python3 "$here/$script" "$@"

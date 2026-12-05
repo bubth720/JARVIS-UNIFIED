@@ -31,3 +31,15 @@ partie de cet aperçu.
 ```bash
 python3 -m unittest discover -s tooling/linux_preview -v
 ```
+
+## Contrôle de la tour avant l'essai
+
+```bash
+bash tooling/linux_preview/jarvis-knowledge doctor
+bash tooling/linux_preview/jarvis-knowledge doctor --zim '/chemin/wikipedia.zim'
+```
+
+Le contrôle affiche l'architecture, la mémoire mesurée sous Linux, quelques
+capacités CPU, la version de libzim et, si une archive est choisie, l'état de
+son index. Il ne rend pas de verdict sur le modèle, le démarrage au boot ou
+Android. Aucun port n'est ouvert et rien n'est installé ou modifié.
