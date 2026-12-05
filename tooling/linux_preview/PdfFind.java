@@ -155,6 +155,9 @@ public final class PdfFind {
       if ("table-analyze".equals(command)) {
         if (args.length != 5 && args.length != 6) throw new Failure("USAGE");
         result = TableAnalyze.run(root, args[2], args[3], args[4], args.length == 6 ? args[5] : null);
+      } else if ("document-read".equals(command)) {
+        if (args.length != 3) throw new Failure("USAGE");
+        result = DocumentPilot.run(root, args[2]);
       } else {
         if (args.length > 4) throw new Failure("USAGE");
         List<String> names = Arrays.asList(args).subList(2, args.length);
@@ -167,7 +170,8 @@ public final class PdfFind {
       System.out.write((new Gson().toJson(result) + "\n").getBytes(StandardCharsets.UTF_8));
       System.out.flush();
     } catch (Failure e) {
-      String tag = args.length > 0 && args[0].equals("table-analyze") ? "TABLE" : "PDF";
+      String tag = args.length == 0 ? "SERVICES" : args[0].equals("table-analyze") ? "TABLE"
+          : args[0].equals("document-read") ? "DOCUMENT" : "PDF";
       System.err.println("JARVIS " + tag + " : " + e.code);
       System.exit(2);
     } catch (Exception e) {

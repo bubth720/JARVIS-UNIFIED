@@ -1,7 +1,7 @@
 # Pilote SERVICES Linux : PDF, devis et tableaux locaux
 
 Le même lanceur sert à chercher dans Wikipédia (`knowledge-ask`) et à lancer
-ces trois commandes sur des fichiers choisis. Aucun réseau, aucun routage par
+les commandes SERVICES sur des fichiers choisis. Aucun réseau, aucun routage par
 le modèle et aucune modification des fichiers d'origine. Les résultats sont
 imprimés en JSON ; aucun rapport n'est enregistré automatiquement.
 
@@ -15,11 +15,13 @@ Le lanceur vérifie leurs empreintes à la compilation et ne les télécharge pa
 bash tooling/linux_preview/jarvis-linux build-services /chemin/pdfbox-app-2.0.33.jar /chemin/gson-2.11.0.jar
 printf '%s\n' 'garantie' |
   bash tooling/linux_preview/jarvis-linux pdf-find /chemin/dossier Devis-A.pdf Devis-B.pdf
+bash tooling/linux_preview/jarvis-linux document-read /chemin/dossier Notice.docx
 bash tooling/linux_preview/jarvis-linux quote-compare /chemin/dossier Devis-A.pdf Devis-B.pdf
 bash tooling/linux_preview/jarvis-linux table-analyze /chemin/dossier budget.csv stats montant
 bash tooling/linux_preview/jarvis-linux table-analyze /chemin/dossier budget.csv group-sum montant categorie
 ```
 
+- **Aperçu de documents :** extraits bornés en lecture seule pour PDF textuel, DOCX, TXT, Markdown et CSV. Seuls les PDF sont paginés. Un DOCX avec révisions, champs ou marques complexes est refusé ; l’extrait n’est pas un rendu Word.
 - **PDF :** recherche par expression littérale, résultat avec fichier, page,
   extrait et empreinte. Un PDF sans texte exploitable nécessite un OCR (non fourni).
 - **Devis :** compare les deux totaux TTC, pas les prestations. Chaque PDF doit

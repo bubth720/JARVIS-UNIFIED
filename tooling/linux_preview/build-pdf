@@ -23,7 +23,7 @@ mkdir -- "$work/classes"
 "${JAVA_HOME:+$JAVA_HOME/bin/}javac" --release 11 -encoding UTF-8 \
     -cp "$work/pdfbox.jar:$work/gson.jar" \
     -sourcepath "$services/shared-runtime/src/main/java:$services/desktop/src/main/java" \
-    -d "$work/classes" "$here/PdfFind.java" "$here/TableAnalyze.java"
+    -d "$work/classes" "$here/PdfFind.java" "$here/TableAnalyze.java" "$here/DocumentPilot.java"
 "${JAVA_HOME:+$JAVA_HOME/bin/}jar" --create --file "$work/pilot.jar" -C "$work/classes" .
 rm -r -- "$work/classes"
 previous="$(readlink -- "$dest/current" || true)"

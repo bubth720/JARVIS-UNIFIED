@@ -112,11 +112,14 @@ def answer(zim, question, model=None):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("--zim", required=True, type=Path)
     parser.add_argument("--model", type=Path, help="fichier GGUF vérifié du 1,7B ; sélection facultative")
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args()
+    if args.model is not None and os.environ.get("JARVIS_KNOWLEDGE_ALLOW_MODEL") == "0":
+        print("Module modele_local désactivé par le profil choisi.", file=sys.stderr)
+        return 3
     try:
         raw = sys.stdin.buffer.read(MAX_QUERY_BYTES + 1)
         if not raw or len(raw) > MAX_QUERY_BYTES:
