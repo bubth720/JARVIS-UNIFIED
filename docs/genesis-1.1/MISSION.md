@@ -2,7 +2,7 @@
 
 14 décembre 2026 · mission rédigée avec le propriétaire
 
-> Cette branche `genesis/1.1-mise-en-service` existe déjà : elle a été créée depuis `genesis/lot-ab-autonomy-20261204` (`dbd1e9f`) avec ce seul fichier. Continuer dessus. Version vivante de la mission : https://claude.ai/artifact/VFcc7Yb7rFdgzLa4nB6S1E
+> Cette branche `genesis/1.1-mise-en-service` existe déjà : elle a été créée depuis `genesis/lot-ab-autonomy-20261204` (`dbd1e9f`) avec cette mission. Continuer dessus. Version vivante de la mission : https://claude.ai/artifact/VFcc7Yb7rFdgzLa4nB6S1E
 
 ## Objectif et état de départ
 
@@ -172,10 +172,17 @@ Un adaptateur rejeté ne change rien au service ; une dérive constatée après 
 
 1. **Collecte** : échanges marqués « utilisable pour l'apprentissage » (lot 4), notes et corrections du propriétaire (bonne réponse, à revoir, réponse corrigée), exécutions de skills réussies. La provenance de chaque exemple est enregistrée.
 2. **Curation** : déduplication, exclusion des données sensibles, notation par le modèle principal (juge local), mélange avec un échantillon fixe de données générales pour éviter l'oubli. Le jeu est figé et épinglé par SHA-256.
-3. **Entraînement** : fenêtre de nuit réglée au lot 1, gros modèle déchargé si besoin, arrêt propre sur surchauffe, pause ou arrêt d'urgence. Outil de référence : PyTorch + PEFT (CPU ou ROCm, choisi au lot 1). L'entraînement natif de llama.cpp reste [décrit comme expérimental](https://sources.debian.org/src/llama.cpp/8064%2Bdfsg-1/examples/training/README.md) ; il est évalué, pas imposé.
+3. **Entraînement** : sessions courtes toutes les 2 heures quand la tour est inactive, session longue la nuit (durées réglées au lot 1), gros modèle déchargé si besoin, arrêt propre sur surchauffe, pause ou arrêt d'urgence. Outil de référence : PyTorch + PEFT (CPU ou ROCm, choisi au lot 1). L'entraînement natif de llama.cpp reste [décrit comme expérimental](https://sources.debian.org/src/llama.cpp/8064%2Bdfsg-1/examples/training/README.md) ; il est évalué, pas imposé.
 4. **Évaluation** : banc figé, jamais vu à l'entraînement, en quatre parties : tâches du propriétaire, connaissances générales, sécurité et refus, format des appels d'outils. Comparaison avec la version en service.
 5. **Promotion** par `release.py` : gain au-dessus du seuil sur les tâches du propriétaire, aucune régression au-delà du seuil en connaissances générales, 100 % en sécurité et en format d'outils, latence inchangée. Si tout passe, JARVIS demande l'approbation du propriétaire ; sans réponse, rien ne change. Sinon : rejet et rapport.
 6. **Surveillance en service** : si la part de réponses « à revoir » dépasse celle de la version précédente sur 48 h, retour arrière automatique et notification.
+
+**Rythme d'apprentissage, demandé par le propriétaire**
+
+- **Toutes les 2 heures, cycle court.** Collecte et curation des nouveaux échanges ; mémoire et skills mis à jour aussitôt, donc ce qui vient d'être appris sert tout de suite. Si la tour est inactive depuis 30 minutes (réglable) et que la mémoire le permet, une courte session reprend l'entraînement de l'adaptateur candidat. Rien n'est mis en service. Si JARVIS est occupé, le cycle est sauté, sans rattrapage.
+- **Chaque soir à 21 h (réglable), grande mise à jour.** Évaluation complète du candidat de la journée contre la version en service, rapport, puis une seule demande d'approbation sur le téléphone si les portes passent. Dès l'accord : installation par `release.py` (sauvegarde, contrôle, retour arrière automatique), application des skills approuvés, réindexation de la mémoire.
+- **Chaque nuit, consolidation.** Entraînement long sur l'ensemble des données retenues, mêlées aux données générales ; il sert de point de départ au candidat du lendemain.
+- **Pas de mise en service toutes les 2 heures.** Deux heures d'échanges donnent trop peu d'exemples pour un gain mesurable, l'entraînement ralentit JARVIS sur cette machine, et la validation au niveau 3 ferait jusqu'à 12 demandes par jour.
 
 **Permissions des nouveaux types de mission**
 
@@ -191,7 +198,7 @@ Un adaptateur rejeté ne change rien au service ; une dérive constatée après 
 
 - [ ] Module `tooling/linux_preview/learning/` : collecte, curation, entraînement, évaluation, promotion, chacun derrière son type de mission.
 - [ ] Chargement d'un adaptateur LoRA par A02 (llama.cpp le permet), ou fusion de l'adaptateur puis requantification. Choisir et justifier.
-- [ ] Unité `deploy/linux/jarvis-learning.timer` pour la fenêtre de nuit.
+- [ ] Unité `deploy/linux/jarvis-learning.timer` pour le cycle de 2 heures et la nuit, plus une unité jarvis-update.timer pour la grande mise à jour du soir.
 - [ ] Boucle complète prouvée en conteneur avant la tour, sur le 0,6B et un jeu synthétique : une promotion, un rejet et un retour arrière, chacun par un test.
 - [ ] `docs/genesis-1.1/PROTOCOLE-ENTRAINEMENT.md` et mise à jour du tableau de `EVOLUTION-LEARNING-PLAN.md`.
 
