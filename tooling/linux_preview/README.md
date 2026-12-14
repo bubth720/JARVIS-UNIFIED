@@ -1,5 +1,7 @@
 # JARVIS Linux : aperçu local (texte)
 
+Pour une vieille tour, commencer par le [profil léger et le diagnostic local](MODULES.md).
+
 Ce premier prototype réutilise le moteur A02 existant, le même pont JNI à
 descripteur scellé et le verrou de provenance du candidat Android. Qwen3
 1,7B Q4_K_M fonctionne sur CPU, en question unique ou en conversation à
