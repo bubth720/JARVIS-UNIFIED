@@ -8,6 +8,8 @@ import unittest
 from libzim.writer import Creator, Hint, Item, StringProvider
 
 CLI = Path(__file__).with_name("jarvis-linux")
+# The standalone launcher from main (#57/#59) runs the same command and must give the same answer.
+CLI_STANDALONE = Path(__file__).with_name("jarvis-knowledge")
 
 
 class Article(Item):
@@ -63,10 +65,12 @@ class RealZimTest(unittest.TestCase):
         cls.tmp.cleanup()
 
     def cli(self, query, archive=None, limit="1"):
-        return subprocess.run(
-            ["bash", str(CLI), "knowledge-search", "--zim", str(archive or self.archive), "--limit", limit],
+        runs = [subprocess.run(
+            ["bash", str(launcher), "knowledge-search", "--zim", str(archive or self.archive), "--limit", limit],
             input=query, capture_output=True, timeout=15, check=False,
-        )
+        ) for launcher in (CLI, CLI_STANDALONE)]
+        self.assertEqual((runs[1].returncode, runs[1].stdout), (runs[0].returncode, runs[0].stdout))
+        return runs[0]
 
     def test_real_full_text_match_with_article_citation(self):
         run = self.cli("Tour Eiffel\n".encode())

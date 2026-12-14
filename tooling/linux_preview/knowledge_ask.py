@@ -131,7 +131,8 @@ def main():
         if args.json:
             print(json.dumps(value, ensure_ascii=False))
         else:
-            print(value["answer"])
+            # Wording kept from main (#57): an excerpt is shown as such, never as an authored answer.
+            print(("Extrait trouvé : " if value["sources"] else "") + value["answer"])
             if value["sources"]:
                 print(f'\nSource locale : {value["archive"]} ({value["archive_uuid"]})')
                 for item in value["sources"]:

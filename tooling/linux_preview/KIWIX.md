@@ -80,3 +80,11 @@ l'environnement qui contient libzim. Archives synthétiques réellement
 écrites/lues ; sélection par le modèle simulée dans cette recette. La
 couverture sur le Wikipédia complet, la mesure de pertinence, la sélection
 du vrai 1,7B et l'accès depuis le téléphone restent à qualifier.
+
+## Lanceur autonome `jarvis-knowledge` (repris de `main`, #57 et #59)
+
+`bash tooling/linux_preview/jarvis-knowledge {knowledge-search|knowledge-ask|doctor}` exécute
+les mêmes scripts sans dépendre du moteur natif ni de `jarvis-linux` : utile pour qualifier
+une archive et la tour avant toute compilation. `doctor` (`tower_check.py`) fait un contrôle
+en lecture seule de la machine et de l'archive. Les deux lanceurs donnent des résultats
+identiques, et les tests le vérifient.

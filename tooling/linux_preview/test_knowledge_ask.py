@@ -22,12 +22,18 @@ class AskTest(unittest.TestCase):
         CREATE(cls.zim, True)
         CREATE(cls.unindexed, False)
 
+    # Both launchers must keep working: jarvis-linux (pilot) and the standalone jarvis-knowledge (main, #57/#59).
+    LAUNCHERS = ("jarvis-linux", "jarvis-knowledge")
+
     def cli(self, query, archive=None):
-        return subprocess.run(
-            ["bash", str(HERE / "jarvis-linux"), "knowledge-ask", "--json",
-             "--zim", str(archive or self.zim)],
+        results = [subprocess.run(
+            ["bash", str(HERE / launcher), "knowledge-ask", "--json", "--zim", str(archive or self.zim)],
             input=query, capture_output=True, timeout=15, check=False,
-        )
+        ) for launcher in self.LAUNCHERS]
+        first = results[0]
+        for other in results[1:]:
+            self.assertEqual((other.returncode, other.stdout), (first.returncode, first.stdout))
+        return first
 
     def test_natural_question_gets_verbatim_source(self):
         for question in ("En quelle année a-t-on construit la tour Eiffel ?",
