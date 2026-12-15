@@ -236,7 +236,7 @@ Détails : `SMOKE-20261215.md`, `preuves/`.
 | Dépôt | `bubth720/JARVIS-UNIFIED` |
 | Branche | `genesis/1.1-mise-en-service` |
 | SHA | Dernier commit de la branche (§13) |
-| PR | Brouillon vers `genesis/lot-ab-autonomy-20261204` (numéro donné dans le message de livraison) |
+| PR | Brouillon vers `genesis/lot-ab-autonomy-20261204` : #60, https://github.com/bubth720/JARVIS-UNIFIED/pull/60 (ouverte le 2026-12-15) |
 | Intégrations confirmées | `main` (#59), pilote PDF SERVICES, `integration/kiwix-offline`, `integration/kiwix-tower-preflight`, #43, #41 |
 | État de `main` | `3c29d65`, non modifié |
 | Prochaine mission | Phase « sur la tour » : lot 1 (qualification), puis lots 2 et 3 selon les décisions du §19 ; promotion réelle sur le 1,7B ; lot 7 après le choix de l'accès distant |
