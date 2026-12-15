@@ -77,15 +77,27 @@ def validate_sources(data):
     }
 
 
+# Other mission kinds are handled by their own module (GENESIS 1.1): (folder, module, function).
+HANDLERS = {"skill_run_v1": ("skills", "skills", "execute")}
+
+
+def dispatch(db, row, state_dir):
+    folder, module, function = HANDLERS[row["kind"]]
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / folder))
+    return getattr(__import__(module), function)(db, row, state_dir)
+
+
 def once(db, path):
     with worker_lock(path) as fd:
-        return {"state": "worker_busy"} if fd is None else execute_one(db, fd)
+        return {"state": "worker_busy"} if fd is None else execute_one(db, fd, Path(path).parent)
 
 
-def execute_one(db, lock_fd):
+def execute_one(db, lock_fd, state_dir=None):
     row = claim(db)
     if row is None:
         return {"state": "idle"}
+    if row["kind"] in HANDLERS and state_dir is not None:
+        return {"id": row["id"], "attempt": row["attempts"], "state": dispatch(db, row, state_dir)}
     if row["kind"] != KIND:
         return {"id": row["id"], "attempt": row["attempts"], "state": finish(db, row, error="no_handler", retry=False)}
     path = Path(row["source"])
