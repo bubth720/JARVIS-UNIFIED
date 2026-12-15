@@ -63,11 +63,12 @@ case "${JARVIS_LINUX_GPU:-none}" in
     *) echo 'Accélération invalide : JARVIS_LINUX_GPU=none ou vulkan.' >&2; exit 2 ;;
 esac
 # GENESIS 1.2 lot M: engine profile. "phone" (default) = the A02 phone bounds; "tower" = A02 built with
-# JARVIS_A02_TOWER (Qwen3/Qwen3 MoE/Gemma 4 Q4_K_M up to 24 GiB, context <= 8192, 1-16 threads), Linux only.
+# a02/native/tower (Qwen3/Qwen3 MoE/Gemma 4 Q4_K_M up to 24 GiB, context <= 8192, 1-16 threads), Linux only.
+# The tower library is a separate CMake project: the phone A02 sources stay byte-identical.
 engine="${JARVIS_LINUX_ENGINE:-phone}"
 case "$engine" in
-    phone) engine_flags=() ;;
-    tower) default_build="${default_build}-tower"; engine_flags=(-DJARVIS_A02_TOWER=ON) ;;
+    phone) native_dir="$llm/a02/native" ;;
+    tower) default_build="${default_build}-tower"; native_dir="$llm/a02/native/tower" ;;
     *) echo 'Profil moteur invalide : JARVIS_LINUX_ENGINE=phone ou tower.' >&2; exit 2 ;;
 esac
 build="${JARVIS_LINUX_BUILD_DIR:-$default_build}"
@@ -78,7 +79,7 @@ if [[ "$#" -eq 1 && "$1" == build ]]; then
     fi
     # In the existing-checkout case the trusted preparation checks the exact clean revision, without fetching.
     bash "$llm/tools/prepare-native.sh" >&2
-    cmake -S "$llm/a02/native" -B "$build/native" -DCMAKE_BUILD_TYPE=Release -DLLAMA_SOURCE_DIR="$llm/.deps/llama.cpp" "${cpu_flags[@]}" "${engine_flags[@]}"
+    cmake -S "$native_dir" -B "$build/native" -DCMAKE_BUILD_TYPE=Release -DLLAMA_SOURCE_DIR="$llm/.deps/llama.cpp" "${cpu_flags[@]}"
     cmake --build "$build/native" --target jarvis_llm_a02 --parallel "${JARVIS_LINUX_BUILD_JOBS:-2}"
     mkdir -p "$build/classes"
     "${JAVA_HOME:+$JAVA_HOME/bin/}javac" -encoding UTF-8 -d "$build/classes" \

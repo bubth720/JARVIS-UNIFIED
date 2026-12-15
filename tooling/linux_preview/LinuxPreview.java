@@ -95,7 +95,8 @@ public final class LinuxPreview {
         if (!tower()) return bridge.generateP2(handle, roles, turns, max, system);
         var sink = new Collector();
         byte[] binding = utf8("0".repeat(64));
-        int terminal = bridge.generateStreamTurns(handle, system, roles, turns, max, context(), binding, sink);
+        int terminal = tower() ? bridge.generateStreamTurnsTower(handle, system, roles, turns, max, context(), binding, sink)
+            : bridge.generateStreamTurns(handle, system, roles, turns, max, context(), binding, sink);
         if (terminal != 2) throw new IllegalStateException("A02 tower generation");
         return utf8(sink.text.toString());
     }
@@ -127,7 +128,8 @@ public final class LinuxPreview {
             if (tokens <= 0 || tokens + output() + 32 > context()) throw new IllegalArgumentException("Entrée trop longue pour le contexte");
             return complete(bridge, handle, roles, turns, output(), system);
         } finally {
-            try { bridge.unload(handle); } finally { bridge.destroy(handle); }
+            if (tower()) { try { bridge.unloadTower(handle); } finally { bridge.destroyTower(handle); } }
+            else { try { bridge.unload(handle); } finally { bridge.destroy(handle); } }
         }
     }
 }

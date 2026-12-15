@@ -43,7 +43,7 @@ public final class TowerProfileTest {
             check(refusal(() -> n.loadSealedFd(h, src, (2L << 30) + 1, b(sha), 3L << 30, 768, 1, false)).equals("A02_SIZE_REFUSED"), "phone-entry-keeps-2GiB-cap");
         }
         if (args.length == 2) real(n, h, new File(args[0]), args[1]);
-        n.unload(h); n.destroy(h);
+        n.unloadTower(h); n.destroyTower(h);
         System.out.println("{\"suite\":\"a02-tower-jni\",\"platform\":\"linux-host-x86_64\",\"passed\":" + passed
             + ",\"realModel\":" + (args.length == 2) + ",\"towerHardware\":false}");
     }
@@ -62,7 +62,7 @@ public final class TowerProfileTest {
             var sink = new SealedNativeBridge.Sink();
             n.beginTower(h, 120_000);
             long start = System.nanoTime();
-            int term = n.generateStreamTurns(h, system, new byte[][]{b("user")}, new byte[][]{b(questions[i])}, 48, 2048, b("e".repeat(64)), sink);
+            int term = n.generateStreamTurnsTower(h, system, new byte[][]{b("user")}, new byte[][]{b(questions[i])}, 48, 2048, b("e".repeat(64)), sink);
             check(term == 2 && !sink.text.toString().isBlank(), "real-tower-stream-" + i);
             first[i] = (sink.firstNanos - start) / 1_000_000;
             answers[i] = sink.text.toString().strip();

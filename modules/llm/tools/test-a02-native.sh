@@ -10,7 +10,7 @@ ctest --test-dir "$root/build/a02-native" --output-on-failure
 if nm -D --defined-only "$root/build/a02-native/libjarvis_llm_a02.so" | grep -q 'Java_fr_jarvis_llm_engine_NativeBridge_load$'; then
     echo 'A02_PATH_LOADER_EXPORTED' >&2; exit 1
 fi
-# GENESIS 1.2: the phone/default library never contains the tower profile (JARVIS_A02_TOWER is opt-in, Linux only).
+# GENESIS 1.2: the phone library never contains the tower entry points (separate project a02/native/tower, Linux only).
 if nm -D --defined-only "$root/build/a02-native/libjarvis_llm_a02.so" | grep -q 'SealedNativeBridge_loadSealedFdTower$'; then
     echo 'A02_TOWER_IN_DEFAULT_BUILD' >&2; exit 1
 fi

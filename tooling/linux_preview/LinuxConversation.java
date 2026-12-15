@@ -82,7 +82,8 @@ public final class LinuxConversation {
             }
         } finally {
             history.clear();
-            try { bridge.unload(handle); } finally { bridge.destroy(handle); }
+            if (LinuxPreview.tower()) { try { bridge.unloadTower(handle); } finally { bridge.destroyTower(handle); } }
+            else { try { bridge.unload(handle); } finally { bridge.destroy(handle); } }
         }
         System.err.println("JARVIS_SESSION_CLOSED");
     }
@@ -192,7 +193,9 @@ public final class LinuxConversation {
         var sink = new LineSink(stream, start);
         byte[] binding = utf8(HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(utf8(prompt))));
         LinuxPreview.begin(bridge, handle);
-        int terminal = bridge.generateStreamTurns(handle, sysBytes, roles, texts, max.intValue(), context(), binding, sink);
+        int terminal = LinuxPreview.tower()
+            ? bridge.generateStreamTurnsTower(handle, sysBytes, roles, texts, max.intValue(), context(), binding, sink)
+            : bridge.generateStreamTurns(handle, sysBytes, roles, texts, max.intValue(), context(), binding, sink);
         if (terminal != 2 || sink.text.toString().isBlank()) { reply("{\"error\":\"generation_failed\"}"); return; }
         int cached = LinuxPreview.tower() ? bridge.cachedTokens(handle) : 0;
         reply("{\"answer\":" + json(sink.text.toString().strip()) + ",\"first_token_ms\":" + (sink.firstNanos - start) / 1_000_000

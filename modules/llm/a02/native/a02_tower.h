@@ -1,12 +1,14 @@
 #pragma once
 // GENESIS 1.2 lot M: "tower" profile of the Linux A02 library (owner decision of 2026-12-15).
 //
-// Compiled ONLY with -DJARVIS_A02_TOWER=ON, which CMake refuses for Android and for any non-Linux system.
-// The protected engine (app/src/main/cpp/bridge.cpp, native_configuration.h, model_check.h) is NOT modified:
-// this header is included by a02_bridge.cpp after it and reuses its functions (format, validate_p2,
+// Compiled ONLY into the tower library (a02/native/tower/CMakeLists.txt), which CMake refuses for Android and
+// for any non-Linux system. The protected engine (app/src/main/cpp/bridge.cpp, native_configuration.h,
+// model_check.h) and the phone A02 files pinned by the frozen V1 lock are NOT modified: this header is included
+// by a02_tower_bridge.cpp after the unchanged a02_bridge.cpp and reuses its functions (format, validate_p2,
 // SynchronousStream, EngineCallPin, the 90 s/explicit deadlines, cancellation).
 //
-// What the tower profile changes, and only for an engine loaded through loadSealedFdTower():
+// What the tower profile changes, and only for an engine loaded through loadSealedFdTower() and driven through
+// the *Tower entry points:
 //   - admitted weights: Qwen3, Qwen3 MoE or Gemma 4, Q4_K_M only, 0.4 to 40 billion parameters, <= 24 GiB
 //     (still the sealed, re-hashed memfd copy of a02_snapshot.h; same identity check);
 //   - context 512..8192 (multiple of 256), 1..16 threads, decode batches of 512, output ceiling 1024 tokens;

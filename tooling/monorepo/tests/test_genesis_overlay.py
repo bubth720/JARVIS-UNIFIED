@@ -52,6 +52,20 @@ class GenesisOverlay(unittest.TestCase):
                      'modules/llm/app/src/main/cpp/model_check.h'):
             self.assertFalse(path.startswith(v.GENESIS_SCOPE), path)
 
+    def test_frozen_phone_inputs_still_verify(self):
+        """The phone build inputs (frozen V1 / core-memory locks, blob ids) are untouched by GENESIS 1.2: the tower
+        profile lives in separate files and the renames avoid every pinned file."""
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            out = subprocess.run([sys.executable, str(ROOT / 'modules/interface/labs/v3/tools/prepare_monorepo_sources.py'),
+                                  '--monorepo', str(ROOT), '--output', str(Path(tmp) / 'inputs')],
+                                 capture_output=True, text=True)
+        self.assertEqual(out.returncode, 0, out.stdout + out.stderr)
+        self.assertIn('PASS', out.stdout)
+        for pinned in ('modules/llm/a02/native/CMakeLists.txt', 'modules/llm/a02/native/a02_bridge.cpp',
+                       'modules/llm/a02/native/a02_snapshot.h'):
+            self.assertNotIn(pinned, json.loads(MANIFEST.read_text())['files'], pinned)
+
 
 if __name__ == '__main__':
     unittest.main()

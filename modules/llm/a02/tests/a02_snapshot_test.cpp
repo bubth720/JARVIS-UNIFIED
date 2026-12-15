@@ -90,15 +90,6 @@ int main() {
     EXPECT(refusal(bad) == "A02_SIZE_REFUSED", "size-zero");
     bad = ok; bad.exactSize = jarvis_a02::kMaxModelBytes + 1;
     EXPECT(refusal(bad) == "A02_SIZE_REFUSED", "size-over-max");
-    // GENESIS 1.2 tower cap: only an explicit maxBytes (tower entry point) raises the 2 GiB phone cap, never past 24 GiB.
-    EXPECT(ok.maxBytes == jarvis_a02::kMaxModelBytes, "phone-cap-is-default");
-    bad = ok; bad.exactSize = jarvis_a02::kMaxModelBytes + 1; bad.maxBytes = jarvis_a02::kMaxTowerModelBytes;
-    EXPECT(refusal(bad) == "A02_MEMORY_BUDGET_REFUSED", "tower-cap-admits-size-then-budget-decides");
-    bad = ok; bad.exactSize = jarvis_a02::kMaxTowerModelBytes + 1; bad.maxBytes = jarvis_a02::kMaxTowerModelBytes;
-    bad.memoryBudgetBytes = jarvis_a02::kMaxTowerModelBytes * 2;
-    EXPECT(refusal(bad) == "A02_SIZE_REFUSED", "size-over-tower-max");
-    bad = ok; bad.maxBytes = jarvis_a02::kMaxTowerModelBytes + 1;
-    EXPECT(refusal(bad) == "A02_SIZE_REFUSED", "cap-over-tower-max-refused");
     bad = ok; bad.memoryBudgetBytes = ok.exactSize; // no margin
     EXPECT(refusal(bad) == "A02_MEMORY_BUDGET_REFUSED", "budget-insufficient");
     bad = ok; bad.sourceFd = -1;

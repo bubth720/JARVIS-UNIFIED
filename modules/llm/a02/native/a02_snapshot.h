@@ -28,8 +28,6 @@
 namespace jarvis_a02 {
 
 constexpr std::int64_t kMaxModelBytes = 2LL * 1024 * 1024 * 1024;  // Qwen3 1.7B Q4_K_M < 1.3 GB
-// GENESIS 1.2 tower profile (Linux A02 built with JARVIS_A02_TOWER only): Gemma 4 26B A4B Q4_K_M ~ 17 GB.
-constexpr std::int64_t kMaxTowerModelBytes = 24LL * 1024 * 1024 * 1024;
 constexpr std::int64_t kBudgetMarginBytes = 64LL * 1024 * 1024;     // copy buffer + bookkeeping
 constexpr const char * kMemfdName = "jarvis-a02-model";
 
@@ -38,7 +36,6 @@ struct SnapshotRequest {
     std::int64_t exactSize = 0;     // trusted size from the verified catalogue
     std::string expectedSha256;     // trusted lowercase hex digest
     std::int64_t memoryBudgetBytes = 0; // bytes the host reserves for the sealed copy
-    std::int64_t maxBytes = kMaxModelBytes; // phone cap; only the tower entry point raises it (<= 24 GiB)
 };
 
 struct SnapshotTrace {
@@ -63,9 +60,8 @@ inline bool is_lower_hex64(const std::string & s) {
 }
 
 /** Reserve-before-allocate: refuse before any memfd page exists. */
-inline void require_budget(std::int64_t size, std::int64_t budget, std::int64_t maxBytes = kMaxModelBytes) {
-    if (maxBytes <= 0 || maxBytes > kMaxTowerModelBytes) throw std::runtime_error("A02_SIZE_REFUSED");
-    if (size <= 0 || size > maxBytes) throw std::runtime_error("A02_SIZE_REFUSED");
+inline void require_budget(std::int64_t size, std::int64_t budget) {
+    if (size <= 0 || size > kMaxModelBytes) throw std::runtime_error("A02_SIZE_REFUSED");
     if (budget < size + kBudgetMarginBytes) throw std::runtime_error("A02_MEMORY_BUDGET_REFUSED");
 }
 
@@ -76,7 +72,7 @@ inline void require_budget(std::int64_t size, std::int64_t budget, std::int64_t 
 inline int sealed_snapshot(const SnapshotRequest & r, const std::function<bool()> & stopped, SnapshotTrace * trace) {
     if (r.sourceFd < 0) throw std::runtime_error("A02_INVALID_FD");
     if (!is_lower_hex64(r.expectedSha256)) throw std::runtime_error("A02_DIGEST_FORMAT_REFUSED");
-    require_budget(r.exactSize, r.memoryBudgetBytes, r.maxBytes);
+    require_budget(r.exactSize, r.memoryBudgetBytes);
     struct stat source {};
     if (fstat(r.sourceFd, &source) != 0) throw std::runtime_error("A02_INVALID_FD");
     if (!S_ISREG(source.st_mode)) throw std::runtime_error("A02_SOURCE_TYPE_REFUSED");

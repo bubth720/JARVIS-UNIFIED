@@ -11,7 +11,6 @@
 
 #include "a02_snapshot.h"
 #include "a02_output_policy.h"
-#include "a02_tower.h"   // GENESIS 1.2 tower profile; empty unless JARVIS_A02_TOWER
 #include <cstdio>
 #include <cstring>
 #include <sys/mman.h>
@@ -168,12 +167,7 @@ A02_FWD(jint, countP2Tokens, (JNIEnv * env, jobject o, jlong h, jbyteArray s, jb
 A02_FWD(jlongArray, allocations, (JNIEnv * env, jobject o, jlong h), (env, o, h))
 // Real token streaming through the protected SynchronousStream (callback: onNativePrepared/onNativeEvent).
 A02_FWD(jint, generateStream, (JNIEnv * env, jobject o, jlong h, jbyteArray s, jbyteArray q, jint m, jint c, jbyteArray b, jobject cb), (env, o, h, s, q, m, c, b, cb))
-extern "C" JNIEXPORT void JNICALL Java_fr_jarvis_llm_a02_SealedNativeBridge_unload(JNIEnv * env, jobject o, jlong h) {
-#ifdef JARVIS_A02_TOWER
-    jarvis_tower::forget(h);
-#endif
-    Java_fr_jarvis_llm_engine_NativeBridge_unload(env, o, h);
-}
+A02_FWD(void, unload, (JNIEnv * env, jobject o, jlong h), (env, o, h))
 namespace {
 // Per-handle protected output ceiling recorded at the last successful sealed load (V1-B policy).
 std::mutex g_output_mutex;
@@ -182,9 +176,6 @@ void forget_output_policy(jlong h) { std::lock_guard<std::mutex> lock(g_output_m
 }
 extern "C" JNIEXPORT void JNICALL Java_fr_jarvis_llm_a02_SealedNativeBridge_destroy(JNIEnv * env, jobject o, jlong h) {
     forget_output_policy(h);
-#ifdef JARVIS_A02_TOWER
-    jarvis_tower::forget(h);
-#endif
     Java_fr_jarvis_llm_engine_NativeBridge_destroy(env, o, h);
 }
 
@@ -193,13 +184,13 @@ extern "C" JNIEXPORT void JNICALL Java_fr_jarvis_llm_a02_SealedNativeBridge_dest
  * Returns a non-sensitive JSON trace (no pathname, no content). Throws IllegalStateException
  * with an A02_* code on every refusal; the caller's source descriptor is never closed here.
  */
-template <typename Loader>
-static jbyteArray load_sealed(JNIEnv * env, jlong h, jint sourceFd, jlong exactSize, jbyteArray expectedSha,
-    jlong memoryBudgetBytes, std::int64_t maxBytes, Loader protectedLoad) {
+extern "C" JNIEXPORT jbyteArray JNICALL Java_fr_jarvis_llm_a02_SealedNativeBridge_loadSealedFd(
+    JNIEnv * env, jobject receiver, jlong h, jint sourceFd, jlong exactSize, jbyteArray expectedSha,
+    jlong memoryBudgetBytes, jint context, jint threads, jboolean small) {
     int owned = -1;
     try {
         jarvis_a02::SnapshotRequest request;
-        request.sourceFd = sourceFd; request.exactSize = exactSize; request.maxBytes = maxBytes;
+        request.sourceFd = sourceFd; request.exactSize = exactSize;
         request.expectedSha256 = bytes(env, expectedSha); request.memoryBudgetBytes = memoryBudgetBytes;
         struct stat source {};
         if (sourceFd < 0 || fstat(sourceFd, &source) != 0) throw std::runtime_error("A02_INVALID_FD");
@@ -220,7 +211,7 @@ static jbyteArray load_sealed(JNIEnv * env, jlong h, jint sourceFd, jlong exactS
         {
             SealedOpenScope scope(owned, procPath, trace.inode, trace.device);
             LlamaLogCapture capture;
-            protectedLoad(path);
+            jarvis_a02_protected_path_load_not_exported_to_java(env, receiver, h, path, context, threads, small);
             sealedOpens = t_sealed_opens; privateMaps = t_private_maps;
             if (env->ExceptionCheck()) rethrow_with_llama_tail(env);
         }
@@ -258,47 +249,6 @@ static jbyteArray load_sealed(JNIEnv * env, jlong h, jint sourceFd, jlong exactS
         return nullptr;
     }
 }
-
-extern "C" JNIEXPORT jbyteArray JNICALL Java_fr_jarvis_llm_a02_SealedNativeBridge_loadSealedFd(
-    JNIEnv * env, jobject receiver, jlong h, jint sourceFd, jlong exactSize, jbyteArray expectedSha,
-    jlong memoryBudgetBytes, jint context, jint threads, jboolean small) {
-#ifdef JARVIS_A02_TOWER
-    jarvis_tower::forget(h);
-#endif
-    return load_sealed(env, h, sourceFd, exactSize, expectedSha, memoryBudgetBytes, jarvis_a02::kMaxModelBytes,
-        [&](jbyteArray path) { jarvis_a02_protected_path_load_not_exported_to_java(env, receiver, h, path, context, threads, small); });
-}
-
-#ifdef JARVIS_A02_TOWER
-/**
- * GENESIS 1.2 tower profile (Linux A02 built with -DJARVIS_A02_TOWER=ON only; CMake refuses it for Android).
- * Same snapshot -> seal -> re-hash -> identity check, with the tower cap (<= 24 GiB) and the tower loader
- * (Qwen3 / Qwen3 MoE / Gemma 4, Q4_K_M, context <= 8192, threads <= 16). A long load gets its own deadline.
- */
-extern "C" JNIEXPORT jbyteArray JNICALL Java_fr_jarvis_llm_a02_SealedNativeBridge_loadSealedFdTower(
-    JNIEnv * env, jobject, jlong h, jint sourceFd, jlong exactSize, jbyteArray expectedSha,
-    jlong memoryBudgetBytes, jint context, jint threads) {
-    return load_sealed(env, h, sourceFd, exactSize, expectedSha, memoryBudgetBytes, jarvis_a02::kMaxTowerModelBytes,
-        [&](jbyteArray path) { tower_path_load(env, h, path, context, threads); });
-}
-
-/** Tower only: per-request deadline in [1 s, 15 min] (long Gemma 4 answers, multi-GB loads). */
-extern "C" JNIEXPORT void JNICALL Java_fr_jarvis_llm_a02_SealedNativeBridge_beginTower(JNIEnv * env, jobject, jlong h, jlong timeoutMs) {
-    try {
-        if (timeoutMs < 1000 || timeoutMs > 900'000) throw std::runtime_error("Délai refusé");
-        std::lock_guard<std::mutex> lock(stream_registry_mutex);
-        auto found = stream_registry.find(h);
-        if (found == stream_registry.end() || found->second.busy) throw std::runtime_error("STALE_OR_BUSY_ENGINE");
-        found->second.value->cancel.begin(timeoutMs);
-    } catch (const std::exception & ex) { error(env, ex); }
-}
-
-/** Tower only: number of prompt tokens whose KV entries are currently kept for the next request. */
-extern "C" JNIEXPORT jint JNICALL Java_fr_jarvis_llm_a02_SealedNativeBridge_cachedTokens(JNIEnv * env, jobject, jlong h) {
-    try { EngineCallPin pin(h); return static_cast<jint>(jarvis_tower::snapshot(h).cached.size()); }
-    catch (const std::exception & ex) { error(env, ex); return -1; }
-}
-#endif
 
 // ---------------------------------------------------------------------------------------------
 // V1-B additions (A02 library only; the protected bridge.cpp and native_configuration.h are
@@ -384,14 +334,6 @@ extern "C" JNIEXPORT jint JNICALL Java_fr_jarvis_llm_a02_SealedNativeBridge_gene
             if (env->ExceptionCheck()) throw JavaCallbackPending();
             validate_p2(custom, true);
             if (custom.size() > 8192) throw std::runtime_error("Système hors limites");
-#ifdef JARVIS_A02_TOWER
-            if (jarvis_tower::is_tower(h)) {
-                std::vector<std::string> roleTexts, turnTexts;
-                read_turns(env, roles, texts, roleTexts, turnTexts);
-                tower_generate(h, roleTexts, turnTexts, maxTokens, custom, contextLimit, stream);
-                return stream.terminal();
-            }
-#endif
             generate(env, h, roles, texts, maxTokens, &custom, contextLimit, &stream);
         } catch (const std::exception &) { stream.failed(); }
         return stream.terminal();
