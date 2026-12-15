@@ -81,3 +81,14 @@ Campagne initiale de 24 h, puis 72 h, puis pilote de 7 jours.
 
 - **Accès privé authentifié depuis Android** : aucun service réseau n'est livré. Il faut d'abord choisir l'option : réseau privé de type WireGuard, ou SSH avec clé matérielle.
 - **Voix sur le serveur.**
+
+## GENESIS 1.1 : service complet (non installé)
+
+En plus du cycle d'autonomie, `deploy/linux/` fournit :
+- `jarvis-llm.service`, le modèle résident sur socket Unix ;
+- `jarvis-learning` et `jarvis-update`, la boucle d'apprentissage ;
+- `jarvis-health`, la santé et les gardes ;
+- `jarvis-backup`, la sauvegarde quotidienne vérifiée ;
+- `campaign/campaign.py` : kill -9, coupure électrique et endurance de 24 h, 72 h ou 7 jours.
+
+Toutes les unités sont hors réseau (`PrivateNetwork=yes`) et bornées en mémoire. Aucune n'ouvre de port. Ordre, gardes, installation et listes de contrôle : `docs/genesis-1.1/CAMPAGNE-ENDURANCE.md`. Préparation de la tour : `docs/genesis-1.1/QUALIFICATION-TOUR.md`.
