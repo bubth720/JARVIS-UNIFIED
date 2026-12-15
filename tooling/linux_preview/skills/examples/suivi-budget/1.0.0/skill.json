@@ -1,0 +1,68 @@
+{
+ "id": "suivi-budget",
+ "version": "1.0.0",
+ "level": 1,
+ "description": "Lit un relevé CSV, totalise par catégorie au centime et signale les dépassements de limites.",
+ "inputs": {
+  "dossier": {
+   "type": "string",
+   "max": 1024
+  },
+  "fichier": {
+   "type": "string",
+   "max": 255
+  },
+  "colonne_montant": {
+   "type": "string",
+   "max": 64
+  },
+  "colonne_categorie": {
+   "type": "string",
+   "max": 64
+  },
+  "limites": {
+   "type": "string",
+   "max": 1000
+  }
+ },
+ "tools": [
+  "table.analyze",
+  "budget.check",
+  "outbox.write"
+ ],
+ "success": {
+  "step": 2,
+  "status_in": [
+   "written",
+   "exists"
+  ]
+ },
+ "steps": [
+  {
+   "tool": "table.analyze",
+   "args": {
+    "folder": "${input.dossier}",
+    "file": "${input.fichier}",
+    "operation": "group-sum",
+    "column": "${input.colonne_montant}",
+    "group": "${input.colonne_categorie}"
+   }
+  },
+  {
+   "tool": "budget.check",
+   "args": {
+    "groups": "${steps.0}",
+    "limits": "${input.limites}"
+   }
+  },
+  {
+   "tool": "outbox.write",
+   "args": {
+    "name": "${run.date}-budget",
+    "title": "Suivi du budget",
+    "content": "${steps.1}"
+   }
+  }
+ ],
+ "sha256": "55dbc25a7552e017195f296cc01b162cc35a680ba1929c4299864c52bb70b4f5"
+}

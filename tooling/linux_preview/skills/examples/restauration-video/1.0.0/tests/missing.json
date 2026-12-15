@@ -1,0 +1,8 @@
+{
+ "inputs": {
+  "dossier": "/srv/videos",
+  "fichier": "mariage.mp4",
+  "destination": "/srv/restaurees"
+ },
+ "valid": false
+}

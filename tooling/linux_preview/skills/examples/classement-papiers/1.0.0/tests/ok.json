@@ -1,0 +1,7 @@
+{
+ "inputs": {
+  "dossier": "/srv/arrivee",
+  "destination": "/srv/classes"
+ },
+ "valid": true
+}

@@ -1,0 +1,10 @@
+{
+ "inputs": {
+  "dossier": "/srv/banque",
+  "fichier": "releve.csv",
+  "colonne_montant": "montant",
+  "colonne_categorie": "categorie",
+  "limites": "courses=400;loisirs=150"
+ },
+ "valid": true
+}

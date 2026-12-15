@@ -117,7 +117,7 @@ class Orchestration(unittest.TestCase):
     def test_missing_inputs_are_asked(self):
         self.skill("compare-devis", 0)
         plan = pd.propose(self.db, "Compare les devis du plombier", {}, now=T0)
-        self.assertEqual((plan["status"], plan["missing"]), ("need_inputs", ["dossier"]))
+        self.assertEqual((plan["status"], plan["missing"]), ("need_inputs", ["dossier", "fichiers"]))
 
     def test_level0_owner_runs_through_missions(self):
         self.skill("bilan-semaine", 0)
@@ -137,6 +137,11 @@ class Orchestration(unittest.TestCase):
         plan = pd.act(self.db, "bilan hebdo", {"theme": "x", "zim": "/z.zim"}, origin="trigger", now=T0)
         self.assertTrue(plan["status"].startswith("deny:"))
         self.assertEqual(self.db.execute("SELECT COUNT(*) FROM jobs").fetchone()[0], 0)
+
+    def test_intents_match_the_real_skill_inputs(self):
+        for skill, needed, _ in pd.INTENTS:
+            man = sk.validate(LINUX / "skills" / "examples" / skill / "1.0.0")
+            self.assertEqual(set(needed), set(man["inputs"]), skill)
 
 
 if __name__ == "__main__":

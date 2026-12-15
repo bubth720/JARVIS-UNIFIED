@@ -1,0 +1,56 @@
+{
+ "id": "restauration-video",
+ "version": "1.0.0",
+ "level": 2,
+ "description": "Lance une restauration STUDIO PERSONA décrite par une phrase, par processus et fichier JSON.",
+ "inputs": {
+  "dossier": {
+   "type": "string",
+   "max": 1024
+  },
+  "fichier": {
+   "type": "string",
+   "max": 255
+  },
+  "destination": {
+   "type": "string",
+   "max": 1024
+  },
+  "phrase": {
+   "type": "string",
+   "max": 300
+  }
+ },
+ "tools": [
+  "studio.restore",
+  "outbox.write"
+ ],
+ "success": {
+  "step": 1,
+  "status_in": [
+   "written",
+   "exists"
+  ],
+  "empty_is_done": true
+ },
+ "steps": [
+  {
+   "tool": "studio.restore",
+   "args": {
+    "folder": "${input.dossier}",
+    "file": "${input.fichier}",
+    "destination": "${input.destination}",
+    "phrase": "${input.phrase}"
+   }
+  },
+  {
+   "tool": "outbox.write",
+   "args": {
+    "name": "${run.date}-restauration",
+    "title": "Restauration vidéo",
+    "content": "${steps.0}"
+   }
+  }
+ ],
+ "sha256": "a711dbfe0fc4f900544d4eaa445b0b70ed1d85e29c9f6ada154645fc9a16c8b4"
+}

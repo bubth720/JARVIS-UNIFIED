@@ -1,0 +1,9 @@
+{
+ "inputs": {
+  "dossier": "/srv/videos",
+  "fichier": "mariage.mp4",
+  "destination": "/srv/restaurees",
+  "phrase": "enlève le bruit et rends l'image plus nette"
+ },
+ "valid": true
+}

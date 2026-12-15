@@ -175,14 +175,14 @@ def load_profile(state):
 # ---------------------------------------------------------------- orchestration (through missions and skills only)
 INTENTS = (  # (skill, inputs needed, words) — a closed table; an unknown request is answered, never improvised
     ("briefing-matin", (), ("briefing", "resume de ma journee", "programme du jour", "quoi de neuf ce matin")),
-    ("compare-devis", ("dossier",), ("compare les devis", "comparer les devis", "quel devis")),
+    ("compare-devis", ("dossier", "fichiers"), ("compare les devis", "comparer les devis", "quel devis")),
     ("resume-contrat", ("dossier", "fichier"), ("resume ce contrat", "resume le contrat", "preavis de mon contrat")),
-    ("suivi-budget", ("dossier", "fichier"), ("mon budget", "mes depenses", "releve bancaire")),
-    ("rappels-echeances", ("dossier",), ("echeances", "garanties", "abonnements a renouveler")),
+    ("suivi-budget", ("dossier", "fichier", "colonne_montant", "colonne_categorie", "limites"), ("mon budget", "mes depenses", "releve bancaire")),
+    ("rappels-echeances", ("dossier", "jours"), ("echeances", "garanties", "abonnements a renouveler")),
     ("classement-papiers", ("dossier", "destination"), ("range mes papiers", "classe mes papiers", "classer mes papiers")),
     ("bilan-semaine", (), ("bilan de la semaine", "qu'as-tu appris", "bilan hebdo")),
     ("dictee-compte-rendu", ("dossier", "fichier"), ("compte rendu de ma dictee", "transcris ma dictee")),
-    ("restauration-video", ("source", "preset"), ("restaure la video", "restaurer la video")),
+    ("restauration-video", ("dossier", "fichier", "destination", "phrase"), ("restaure la video", "restaurer la video")),
 )
 
 

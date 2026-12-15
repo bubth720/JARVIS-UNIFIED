@@ -1,0 +1,54 @@
+{
+ "id": "classement-papiers",
+ "version": "1.0.0",
+ "level": 2,
+ "description": "Range un dossier d'arrivée par type et par année ; déplace sans jamais supprimer ni écraser, avec journal d'annulation.",
+ "inputs": {
+  "dossier": {
+   "type": "string",
+   "max": 1024
+  },
+  "destination": {
+   "type": "string",
+   "max": 1024
+  }
+ },
+ "tools": [
+  "files.plan",
+  "files.move",
+  "outbox.write"
+ ],
+ "success": {
+  "step": 2,
+  "status_in": [
+   "written",
+   "exists"
+  ],
+  "empty_is_done": true
+ },
+ "steps": [
+  {
+   "tool": "files.plan",
+   "args": {
+    "folder": "${input.dossier}"
+   }
+  },
+  {
+   "tool": "files.move",
+   "args": {
+    "folder": "${input.dossier}",
+    "destination": "${input.destination}",
+    "plan": "${steps.0}"
+   }
+  },
+  {
+   "tool": "outbox.write",
+   "args": {
+    "name": "${run.date}-classement",
+    "title": "Classement des papiers",
+    "content": "${steps.1}"
+   }
+  }
+ ],
+ "sha256": "ba2b967fce0e20abcf0edc81c3ee18e3a5037ab17ce296cbcd8a80bc01b5b62e"
+}
