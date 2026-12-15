@@ -15,7 +15,7 @@ import stat
 import time
 import uuid
 
-SCHEMA_VERSION = 2
+SCHEMA_VERSION = 3
 MAX_ATTEMPTS = 3
 LEASE_SECONDS = 60
 MAX_ACTIVE = 1000          # queued + running + awaiting approval; finished missions never block new work
@@ -29,7 +29,11 @@ FINISHED = ("done", "failed", "expired", "cancelled")
 
 # Mission kinds JARVIS may run. Level: 0 local, 1 Internet read, 2 delegated reversible, 3 sensitive.
 # A level-3 kind always needs a per-mission owner approval, whatever grant exists.
-KINDS = {"extractive_fiche_v1": {"level": 0}}
+# skill_run_v1 (GENESIS 1.1 lot 5): its effective level is the approved skill's level, read from the skills table.
+# Learning kinds (lot 6): curation is local (1 = owner-bounded), training uses resources (2), promotion changes
+# the answering model and always needs the owner's approval for that very mission (3, decided by the owner).
+KINDS = {"extractive_fiche_v1": {"level": 0}, "skill_run_v1": {"level": 0},
+         "dataset_curate_v1": {"level": 1}, "train_adapter_v1": {"level": 2}, "promote_adapter_v1": {"level": 3}}
 
 JOBS_V2 = """
 CREATE TABLE IF NOT EXISTS jobs (
@@ -92,6 +96,7 @@ def connect(path):
     os.close(open_private(path))
     with closing(sqlite3.connect(path, timeout=5, isolation_level=None)) as db:
         db.row_factory = sqlite3.Row
+        db.execute("PRAGMA secure_delete=ON")   # forgotten memories are overwritten on disk
         migrate(db, path)
         yield db
 
@@ -127,31 +132,75 @@ def log(db, event, job=None, detail=None, now=None):
                (now_s(now), event, job, encode(detail) if detail is not None else None))
 
 
+# Schema 3 (GENESIS 1.1 lots 4-6): consented memory, skills and learning, in the same database so backups, restores,
+# updates and rollbacks cover it. See tooling/linux_preview/memory/consented_memory.py.
+TABLES_V3 = """
+CREATE TABLE IF NOT EXISTS memories (
+ id TEXT PRIMARY KEY, revision INTEGER NOT NULL, content TEXT NOT NULL, digest TEXT NOT NULL,
+ scope TEXT NOT NULL CHECK(scope IN ('GENERAL','PREFERENCE','SENSITIVE')), preference_key TEXT,
+ created_at INTEGER NOT NULL, expires_at INTEGER, suspended INTEGER NOT NULL DEFAULT 0,
+ consent_session TEXT NOT NULL, consent_at INTEGER NOT NULL,
+ learnable INTEGER NOT NULL DEFAULT 0 CHECK(learnable IN (0,1)), learnable_at INTEGER, learnable_digest TEXT);
+CREATE UNIQUE INDEX IF NOT EXISTS memories_pref ON memories(preference_key) WHERE preference_key IS NOT NULL;
+CREATE TABLE IF NOT EXISTS memory_pending (
+ id TEXT PRIMARY KEY, session TEXT NOT NULL, content TEXT NOT NULL, digest TEXT NOT NULL, scope TEXT NOT NULL,
+ preference_key TEXT, replaces TEXT, replaces_revision INTEGER, created_at INTEGER NOT NULL,
+ consent_deadline INTEGER NOT NULL, expires_at INTEGER);
+CREATE TABLE IF NOT EXISTS memory_sessions (session TEXT PRIMARY KEY, opened_at INTEGER NOT NULL, excluded TEXT NOT NULL DEFAULT '[]');
+CREATE TABLE IF NOT EXISTS skills (
+ name TEXT NOT NULL, version TEXT NOT NULL, sha256 TEXT NOT NULL, level INTEGER NOT NULL CHECK(level BETWEEN 0 AND 3),
+ state TEXT NOT NULL CHECK(state IN ('draft','approved','refused','retired')), active INTEGER NOT NULL DEFAULT 0,
+ learnable INTEGER NOT NULL DEFAULT 0, registered_at INTEGER NOT NULL, decided_at INTEGER, PRIMARY KEY(name, version));
+CREATE UNIQUE INDEX IF NOT EXISTS skills_active ON skills(name) WHERE active=1;
+CREATE TABLE IF NOT EXISTS skill_steps (
+ job TEXT NOT NULL, step INTEGER NOT NULL, tool TEXT NOT NULL, state TEXT NOT NULL CHECK(state IN ('done','failed')),
+ output TEXT, ts INTEGER NOT NULL, PRIMARY KEY(job, step));
+CREATE TABLE IF NOT EXISTS adapters (
+ id TEXT PRIMARY KEY, student TEXT NOT NULL, dataset_sha256 TEXT NOT NULL, adapter_sha256 TEXT,
+ state TEXT NOT NULL CHECK(state IN ('trained','evaluated','rejected','awaiting_owner','promoted','retired','rolled_back')),
+ metrics TEXT, previous TEXT, created_at INTEGER NOT NULL, promoted_at INTEGER, decided_at INTEGER);
+CREATE TABLE IF NOT EXISTS feedback (
+ seq INTEGER PRIMARY KEY AUTOINCREMENT, ts INTEGER NOT NULL, adapter TEXT, verdict TEXT NOT NULL CHECK(verdict IN ('ok','a_revoir')));
+"""
+
+
+def _create(db, script):
+    for statement in script.split(";"):
+        if statement.strip():
+            db.execute(statement)
+
+
 # ---------------------------------------------------------------- migrations
 def migrate(db, path=None):
+    """Stepwise, versioned migration (0 -> 2 -> 3); a verified private backup is taken before touching data."""
     version = db.execute("PRAGMA user_version").fetchone()[0]
     if version > SCHEMA_VERSION:
         raise QueueError(f"Base créée par une version plus récente (schéma {version}) : mise à jour requise.")
     if version == SCHEMA_VERSION:
         return
-    legacy = db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='jobs'").fetchone()
-    if legacy and path is not None:
+    existing = db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='jobs'").fetchone()
+    if existing and path is not None:
         # Versioned migration with a verified private backup taken first (GENESIS §17.5).
         backup = Path(path).with_name(Path(path).name + f".schema{version}.bak")
         if not backup.exists():
             backup_to(db, backup)
     with transaction(db):
-        if legacy:
-            db.execute("ALTER TABLE jobs RENAME TO jobs_v1")
-        db.execute(JOBS_V2)
-        for statement in TABLES_V2.split(";"):
-            if statement.strip():
-                db.execute(statement)
-        if legacy:
-            db.execute("""INSERT INTO jobs(id,source,identity,query,state,attempts,lease_seconds,token,result,error)
-                          SELECT id,source,identity,query,state,attempts,lease_seconds,token,result,error FROM jobs_v1""")
-            moved = db.execute("SELECT count(*) FROM jobs_v1").fetchone()[0]
-            db.execute("DROP TABLE jobs_v1")
+        moved = None
+        if version < 2:
+            if existing:
+                db.execute("ALTER TABLE jobs RENAME TO jobs_v1")
+            db.execute(JOBS_V2)
+            _create(db, TABLES_V2)
+            if existing:
+                db.execute("""INSERT INTO jobs(id,source,identity,query,state,attempts,lease_seconds,token,result,error)
+                              SELECT id,source,identity,query,state,attempts,lease_seconds,token,result,error FROM jobs_v1""")
+                moved = db.execute("SELECT count(*) FROM jobs_v1").fetchone()[0]
+                db.execute("DROP TABLE jobs_v1")
+        if version < 3:
+            _create(db, TABLES_V3)
+        if existing:
+            if moved is None:
+                moved = db.execute("SELECT count(*) FROM jobs").fetchone()[0]
             log(db, "schema_migrated", detail={"from": version, "to": SCHEMA_VERSION, "missions": moved})
         db.execute(f"PRAGMA user_version={SCHEMA_VERSION}")
 
@@ -213,12 +262,28 @@ def revoke(db, kind, now=None):
         log(db, "revoke", detail={"kind": kind}, now=now)
 
 
-def decide(db, kind, origin, now=None):
+def approved_skill(db, source, identity):
+    """The approved skill a skill_run_v1 mission names: source 'skill:<name>', identity 'active' or a version."""
+    if not isinstance(source, str) or not source.startswith("skill:"):
+        return None
+    name = source[6:]
+    if identity == "active":
+        return db.execute("SELECT * FROM skills WHERE name=? AND active=1 AND state='approved'", (name,)).fetchone()
+    return db.execute("SELECT * FROM skills WHERE name=? AND version=? AND state='approved'", (name, identity)).fetchone()
+
+
+def decide(db, kind, origin, now=None, source=None, identity=None):
     """Return 'allow', 'approval' or 'deny:<reason>'. Silence is never an authorization."""
     spec = KINDS.get(kind)
     if spec is None:
         return "deny:unknown_kind"
-    if spec["level"] >= 3:
+    level = spec["level"]
+    if kind == "skill_run_v1":
+        skill = approved_skill(db, source, identity)
+        if skill is None:
+            return "deny:skill_not_approved"          # drafts, refused and retired skills never run
+        level = max(level, skill["level"])
+    if level >= 3:
         return "approval"
     if origin == "owner":
         return "allow"
@@ -229,7 +294,7 @@ def decide(db, kind, origin, now=None):
         return "deny:grant_revoked"
     if row["expires_at"] <= now_s(now):
         return "deny:grant_expired"
-    if row["level"] < spec["level"]:
+    if row["level"] < level:
         return "deny:grant_level"
     return "allow"
 
@@ -315,7 +380,7 @@ def add_mission(db, kind, source, identity, query, origin="owner", priority=50, 
         if db.execute("SELECT 1 FROM jobs WHERE id=?", (job,)).fetchone() or \
                 db.execute("SELECT 1 FROM dedup WHERE id=?", (job,)).fetchone():
             return job
-        verdict = decide(db, kind, origin, t)
+        verdict = decide(db, kind, origin, t, source, identity)
         if verdict.startswith("deny"):
             log(db, "mission_denied", job, {"reason": verdict[5:], "origin": origin}, now=t)
             raise QueueError(f"Mission refusée par le moteur de permissions ({verdict[5:]}).")
@@ -344,7 +409,11 @@ def add_mission(db, kind, source, identity, query, origin="owner", priority=50, 
     return job
 
 
-def claim(db, now=None):
+LEARNING_KINDS = ("dataset_curate_v1", "train_adapter_v1", "promote_adapter_v1")
+
+
+def claim(db, now=None, kinds=None, lease=LEASE_SECONDS):
+    """Take the next queued mission, optionally restricted to some kinds (each service runs its own kinds)."""
     t = now_s(now)
     with transaction(db):
         db.execute(
@@ -359,14 +428,16 @@ def claim(db, now=None):
             log(db, "mission_expired", row["id"], now=t)
         if halted(db):
             return None
-        row = db.execute("""SELECT j.* FROM jobs j LEFT JOIN objectives o ON o.id=j.objective
-                            WHERE j.state='queued' AND (j.objective IS NULL OR o.state='active')
-                            ORDER BY j.priority DESC, COALESCE(o.priority,50) DESC, j.rowid LIMIT 1""").fetchone()
+        only = "" if kinds is None else f" AND j.kind IN ({','.join('?' * len(kinds))})"
+        row = db.execute(f"""SELECT j.* FROM jobs j LEFT JOIN objectives o ON o.id=j.objective
+                            WHERE j.state='queued' AND (j.objective IS NULL OR o.state='active'){only}
+                            ORDER BY j.priority DESC, COALESCE(o.priority,50) DESC, j.rowid LIMIT 1""",
+                         tuple(kinds or ())).fetchone()
         if row is None:
             return None
         token = uuid.uuid4().hex
         db.execute("UPDATE jobs SET state='running',attempts=attempts+1,token=?,lease_seconds=? WHERE id=?",
-                   (token, t + LEASE_SECONDS, row["id"]))
+                   (token, t + lease, row["id"]))
         log(db, "mission_claimed", row["id"], {"attempt": row["attempts"] + 1}, now=t)
     return dict(row, token=token, attempts=row["attempts"] + 1)
 
@@ -387,6 +458,13 @@ def finish(db, row, result=None, error=None, retry=True, now=None):
         log(db, "mission_" + state, row["id"], {"error": error} if error else None, now=t)
         _evaluate_objective(db, row.get("objective"), t)
     return state
+
+
+def renew(db, row, now=None):
+    """Extend the lease of a running multi-step mission; False if the lease was lost meanwhile."""
+    t = now_s(now)
+    return db.execute("UPDATE jobs SET lease_seconds=? WHERE id=? AND state='running' AND token=? AND lease_seconds>?",
+                      (t + LEASE_SECONDS, row["id"], row["token"], t)).rowcount == 1
 
 
 def status(db, job):

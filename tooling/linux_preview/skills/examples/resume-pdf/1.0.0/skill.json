@@ -1,0 +1,61 @@
+{
+ "id": "resume-pdf",
+ "version": "1.0.0",
+ "level": 0,
+ "description": "Résumé extractif cité du dernier PDF déposé dans un dossier autorisé.",
+ "inputs": {
+  "dossier": {
+   "type": "string",
+   "max": 1024
+  }
+ },
+ "tools": [
+  "files.latest",
+  "document.read",
+  "summary.extractive",
+  "outbox.write"
+ ],
+ "trigger": {
+  "interval_seconds": 3600
+ },
+ "success": {
+  "step": 3,
+  "status_in": [
+   "written",
+   "exists"
+  ],
+  "empty_is_done": true
+ },
+ "steps": [
+  {
+   "tool": "files.latest",
+   "args": {
+    "folder": "${input.dossier}",
+    "suffix": ".pdf"
+   }
+  },
+  {
+   "tool": "document.read",
+   "args": {
+    "folder": "${input.dossier}",
+    "file": "${steps.0.file}"
+   }
+  },
+  {
+   "tool": "summary.extractive",
+   "args": {
+    "pages": "${steps.1.pages}",
+    "max_chars": 600
+   }
+  },
+  {
+   "tool": "outbox.write",
+   "args": {
+    "name": "resume-${steps.0.sha256}",
+    "title": "Résumé : ${steps.0.file}",
+    "content": "${steps.2}"
+   }
+  }
+ ],
+ "sha256": "ae8e61f614822f90c050cc4c6ff362ae08248b7178bcf55ba57c020b47d9c7ba"
+}

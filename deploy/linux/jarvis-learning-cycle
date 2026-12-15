@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# One learning cycle: "short" every 2 h, "night" inside the night window, "update" at 21:00 (argument).
+# Never deploys on its own: a promotion only runs after the owner approved that very mission.
+set -euo pipefail
+root="${JARVIS_ROOT:-$HOME/.local/share/jarvis}"
+code="$root/current/learning/loop.py"
+db="$root/state/missions.sqlite3"
+mode="${1:-auto}"
+[[ -f "$code" ]] || { echo "JARVIS : aucune version installée dans $root" >&2; exit 1; }
+[[ -d "$root/state" && "$(stat -c %a "$root/state")" == 700 ]] || { echo "JARVIS : dossier d'état absent ou non privé" >&2; exit 1; }
+umask 077
+exec python3 -B "$code" --db "$db" cycle "$mode"

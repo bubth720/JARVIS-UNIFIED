@@ -17,6 +17,8 @@ import static fr.jarvis.llm.a02.LinuxPreview.*;
 public final class LinuxConversation {
     private static final int MAX_PAIRS = 3;
     private static final int MAX_LINES = 32;
+    // Service mode (jarvis-linux serve, GENESIS 1.1 lot 2): stateless requests, JSON-framed answers, no line cap.
+    private static final boolean SERVE = Boolean.getBoolean("jarvis.chat.serve");
     private record Exchange(String user, String assistant) {}
 
     public static void main(String[] args) {
@@ -44,7 +46,7 @@ public final class LinuxConversation {
         try {
             LinuxPreview.load(bridge, handle, model, size, sha);
             System.err.println("JARVIS_MODEL_LOADED");
-            for (int line = 0; line < MAX_LINES; line++) {
+            for (int line = 0; SERVE || line < MAX_LINES; line++) {
                 String prompt = readLine(input);
                 if (prompt == null || prompt.equals("/quit")) break;
                 if (prompt.equals("/reset")) {
@@ -54,9 +56,16 @@ public final class LinuxConversation {
                 }
                 if (prompt.isEmpty()) continue;
                 if (prompt.indexOf(0) >= 0) throw new IllegalArgumentException();
+                if (SERVE) history.clear();      // no conversation state shared between service requests
                 String answer = generate(bridge, handle, history, prompt);
                 if (answer == null) {
                     System.err.println("JARVIS : question trop longue pour le contexte.");
+                    if (SERVE) System.out.println("{\"error\":\"too_long\"}");
+                    continue;
+                }
+                if (SERVE) {
+                    System.out.println("{\"answer\":" + json(answer) + "}");
+                    System.out.flush();
                     continue;
                 }
                 System.out.println(answer);
@@ -68,6 +77,24 @@ public final class LinuxConversation {
             try { bridge.unload(handle); } finally { bridge.destroy(handle); }
         }
         System.err.println("JARVIS_SESSION_CLOSED");
+    }
+
+    static String json(String value) {
+        var out = new StringBuilder("\"");
+        for (char c : value.toCharArray()) {
+            switch (c) {
+                case '"' -> out.append("\\\"");
+                case '\\' -> out.append("\\\\");
+                case '\n' -> out.append("\\n");
+                case '\r' -> out.append("\\r");
+                case '\t' -> out.append("\\t");
+                default -> {
+                    if (c < 0x20) out.append(String.format("\\u%04x", (int) c));
+                    else out.append(c);
+                }
+            }
+        }
+        return out.append('"').toString();
     }
 
     private static String readLine(InputStream input) throws Exception {

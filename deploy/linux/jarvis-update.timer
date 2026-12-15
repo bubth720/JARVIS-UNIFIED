@@ -1,0 +1,10 @@
+[Unit]
+Description=JARVIS grande mise à jour quotidienne (21 h, modifiable par « systemctl --user edit jarvis-update.timer »)
+
+[Timer]
+OnCalendar=*-*-* 21:00:00
+# Missed (tower off at 21 h): skipped until the next evening. Without the owner's answer nothing changes.
+Persistent=false
+
+[Install]
+WantedBy=timers.target

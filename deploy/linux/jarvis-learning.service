@@ -1,0 +1,26 @@
+[Unit]
+Description=JARVIS apprentissage : collecte, curation et entraînement LoRA (jamais de déploiement)
+Documentation=file:%h/.local/share/jarvis/current/learning/loop.py
+# One heavy load at a time: the cycle itself skips when the arbiter is busy (no queueing, no catch-up).
+After=jarvis-llm.service
+
+[Service]
+Type=oneshot
+Environment=JARVIS_ROOT=%h/.local/share/jarvis
+Environment=JARVIS_LEARNING_BACKEND=peft
+ExecStart=%h/.local/share/jarvis/bin/jarvis-learning-cycle auto
+TimeoutStartSec=6h
+Nice=19
+IOSchedulingClass=idle
+CPUSchedulingPolicy=batch
+# Qwen3 1.7B LoRA in float32 on CPU needs ~9 GiB; 4B needs ~20 GiB and is not run unattended (see LOT-2).
+MemoryMax=12G
+CPUQuota=600%
+PrivateNetwork=yes
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=%h/.local/share/jarvis/state %h/.local/share/jarvis/run
+PrivateTmp=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes

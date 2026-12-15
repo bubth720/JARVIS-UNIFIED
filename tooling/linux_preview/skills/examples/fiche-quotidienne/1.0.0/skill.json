@@ -1,0 +1,48 @@
+{
+ "id": "fiche-quotidienne",
+ "version": "1.0.0",
+ "level": 0,
+ "description": "Fiche Wikipédia quotidienne citée sur un thème, depuis l'archive Kiwix locale.",
+ "inputs": {
+  "theme": {
+   "type": "string",
+   "max": 200
+  },
+  "zim": {
+   "type": "string",
+   "max": 1024
+  }
+ },
+ "tools": [
+  "kiwix.fiche",
+  "outbox.write"
+ ],
+ "trigger": {
+  "interval_seconds": 86400
+ },
+ "success": {
+  "step": 1,
+  "status_in": [
+   "written",
+   "exists"
+  ]
+ },
+ "steps": [
+  {
+   "tool": "kiwix.fiche",
+   "args": {
+    "zim": "${input.zim}",
+    "query": "${input.theme}"
+   }
+  },
+  {
+   "tool": "outbox.write",
+   "args": {
+    "name": "${run.date}-${input.theme}",
+    "title": "Fiche : ${input.theme}",
+    "content": "${steps.0}"
+   }
+  }
+ ],
+ "sha256": "24bbccfc8137421d6623b5ca331846baf515d242bc61e7ae8d6c32c1333cb3ed"
+}

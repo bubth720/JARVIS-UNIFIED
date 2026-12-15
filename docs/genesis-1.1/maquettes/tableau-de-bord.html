@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JARVIS tableau de bord — maquette</title>
+<style>
+/* MAQUETTE GENESIS 1.1 lot 7 : aucune donnée réelle, aucun bouton actif, aucun script, aucune ressource externe.
+   Palette reprise de l'interface Android (Command Center) : marine, panneau, cyan, texte clair. */
+:root { --bg:#101C2C; --panel:#162538; --line:#263B5A; --text:#E4EEF8; --muted:#9FB3C8; --cyan:#83E9E1;
+        --info:#80D5FF; --warn:#E5B69D; --danger:#D9928C; --danger-strong:#9F5F64; }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--text); font:15px/1.45 ui-monospace, "DejaVu Sans Mono", monospace; }
+header { position:sticky; top:0; z-index:2; background:var(--bg); border-bottom:1px solid var(--line);
+         display:flex; flex-wrap:wrap; gap:8px; align-items:center; padding:12px 16px; }
+header h1 { font-size:16px; margin:0 auto 0 0; letter-spacing:.08em; color:var(--cyan); }
+.badge { border:1px solid var(--line); border-radius:4px; padding:2px 8px; color:var(--muted); font-size:12px; }
+button { font:inherit; border-radius:6px; padding:8px 12px; border:1px solid var(--line); background:var(--panel);
+         color:var(--text); cursor:not-allowed; }
+.pause { border-color:var(--warn); color:var(--warn); }
+.stop { background:var(--danger-strong); border-color:var(--danger); color:#fff; font-weight:bold; }
+.mock { background:#302326; color:var(--warn); padding:8px 16px; font-size:13px; border-bottom:1px solid var(--line); }
+main { display:grid; grid-template-columns:repeat(auto-fit, minmax(300px, 1fr)); gap:12px; padding:16px; }
+section { background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:12px 14px; min-width:0; }
+h2 { font-size:13px; letter-spacing:.12em; color:var(--info); margin:0 0 10px; }
+table { width:100%; border-collapse:collapse; font-size:13px; }
+td, th { padding:4px 6px; border-bottom:1px solid var(--line); text-align:left; vertical-align:top; }
+th { color:var(--muted); font-weight:normal; }
+.ok { color:var(--cyan); } .deg { color:var(--warn); } .bad { color:var(--danger); }
+.cmd { display:block; color:var(--muted); font-size:11px; margin-top:4px; word-break:break-all; }
+.row { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+footer { padding:0 16px 24px; color:var(--muted); font-size:12px; }
+</style>
+</head>
+<body>
+<div class="mock">MAQUETTE — valeurs fictives, boutons inactifs. Chaque action passe par une commande <code>missions.py</code> ou un module JARVIS, indiquée sous le bouton.</div>
+<header>
+  <h1>JARVIS · TOUR</h1>
+  <span class="badge">local · 127.0.0.1 / socket Unix</span>
+  <span class="badge">tunnel WireGuard ou SSH</span>
+  <button class="pause" disabled title="fiche_queue.py pause">⏸ PAUSE</button>
+  <button class="stop" disabled title="fiche_queue.py stop">■ ARRÊT D'URGENCE</button>
+</header>
+<main>
+  <section>
+    <h2>SANTÉ</h2>
+    <table>
+      <tr><th>module</th><th>état</th><th>code</th></tr>
+      <tr><td>unified</td><td class="ok">available</td><td>OK</td></tr>
+      <tr><td>llm (1,7B)</td><td class="ok">available</td><td>OK</td></tr>
+      <tr><td>disque</td><td class="ok">312 Gio libres</td><td>—</td></tr>
+      <tr><td>CPU</td><td class="deg">78 °C</td><td>garde à 85 °C</td></tr>
+    </table>
+    <span class="cmd">source : $R/run/health.json (health.py, contrat health-status 1.0.0)</span>
+  </section>
+  <section>
+    <h2>MISSIONS</h2>
+    <table>
+      <tr><th>type</th><th>état</th><th>niv.</th></tr>
+      <tr><td>skill fiche-quotidienne</td><td class="ok">done</td><td>0</td></tr>
+      <tr><td>skill resume-pdf</td><td>queued</td><td>0</td></tr>
+      <tr><td>promote_adapter_v1</td><td class="deg">awaiting_approval</td><td>3</td></tr>
+    </table>
+    <div class="row">
+      <button disabled>Valider</button><button disabled>Refuser</button>
+    </div>
+    <span class="cmd">fiche_queue.py approve|refuse &lt;mission&gt; · overview</span>
+  </section>
+  <section>
+    <h2>SKILLS</h2>
+    <table>
+      <tr><th>skill</th><th>version</th><th>état</th></tr>
+      <tr><td>fiche-quotidienne</td><td>1.0.0</td><td class="ok">approuvé · actif</td></tr>
+      <tr><td>resume-pdf</td><td>1.0.0</td><td class="ok">approuvé · actif</td></tr>
+      <tr><td>veille-meteo</td><td>0.1.0</td><td class="deg">brouillon (inactif)</td></tr>
+    </table>
+    <div class="row"><button disabled>Approuver l'empreinte</button><button disabled>Retour version précédente</button></div>
+    <span class="cmd">skills.py approve NOM VERSION SHA256 · rollback NOM</span>
+  </section>
+  <section>
+    <h2>APPRENTISSAGE</h2>
+    <table>
+      <tr><th>élève</th><td>1,7B (0,6B / 4B sélectionnables)</td></tr>
+      <tr><th>modèle actif</th><td>élève nu (aucun adaptateur promu)</td></tr>
+      <tr><th>dernier cycle</th><td>court · curation OK · entraînement sauté (propriétaire actif)</td></tr>
+      <tr><th>21 h</th><td class="deg">1 demande d'accord en attente</td></tr>
+    </table>
+    <div class="row"><button disabled>Lire le rapport</button><button disabled>Avis : à revoir</button><button disabled>Retour arrière</button></div>
+    <span class="cmd">loop.py overview · feedback a_revoir · rollback</span>
+  </section>
+  <section>
+    <h2>JOURNAL</h2>
+    <table>
+      <tr><td>21:00</td><td>adapter_evaluated</td></tr>
+      <tr><td>20:10</td><td>dataset_curated</td></tr>
+      <tr><td>18:42</td><td>skill_step_done</td></tr>
+      <tr><td>04:30</td><td>sauvegarde quotidienne vérifiée</td></tr>
+    </table>
+    <span class="cmd">fiche_queue.py journal (codes seulement, jamais de texte personnel)</span>
+  </section>
+  <section>
+    <h2>AUTORISATIONS</h2>
+    <table>
+      <tr><th>type</th><th>niveau</th><th>expire</th></tr>
+      <tr><td>skill_run_v1</td><td>0</td><td>dans 23 j</td></tr>
+      <tr><td>dataset_curate_v1</td><td>1</td><td>dans 23 j</td></tr>
+      <tr><td>train_adapter_v1</td><td>2</td><td>dans 6 j</td></tr>
+      <tr><td>promote_adapter_v1</td><td>3</td><td>validation à chaque fois</td></tr>
+    </table>
+    <div class="row"><button disabled>Accorder</button><button disabled>Révoquer</button></div>
+    <span class="cmd">fiche_queue.py grant --kind … --level … --days … · revoke</span>
+  </section>
+</main>
+<footer>Notifications téléphone : à décider (WireGuard + notification locale, ou SSH). Aucun service tiers. Voir docs/genesis-1.1/LOT-7-INTERFACE.md.</footer>
+</body>
+</html>
