@@ -14,6 +14,8 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
 LINUX = REPO / "tooling" / "linux_preview"
 LEGACY_COMMIT = "c06dff2"          # fiche queue before GENESIS (schema 0)
+# Expected schema read from the shipped source, so a schema bump does not need a test edit (was the literal 2).
+CURRENT_SCHEMA = r.schema_of({"autonomy/missions.py": (LINUX / "autonomy" / "missions.py").read_bytes()})
 CREATE_ZIM = runpy.run_path(str(LINUX / "test_kiwix_search.py"))["create"]
 
 
@@ -55,20 +57,20 @@ class Releases(unittest.TestCase):
     def test_update_keeps_data_then_rollback_restores_compatible_data(self):
         old = self.build(self.legacy_src(), "0.9.0")
         new = self.build(self.new_src, "1.0.0-rc.1", previous=old)
-        self.assertEqual(json.loads((new / "manifest.json").read_text())["data_schema"], 2)
+        self.assertEqual(json.loads((new / "manifest.json").read_text())["data_schema"], CURRENT_SCHEMA)
         self.assertEqual(r.install(old, self.root, True)["health"], "not_available")
         legacy_job = self.run_code(self.root / "current", "enqueue", "--zim", str(self.zim), data=b"Tour Eiffel")["id"]
         self.assertEqual(self.run_code(self.root / "current", "once")["state"], "done")
 
         up = r.install(new, self.root, True)
-        self.assertEqual((up["installed"], up["health"], up["schema"]), ("1.0.0-rc.1", "ok", 2))
+        self.assertEqual((up["installed"], up["health"], up["schema"]), ("1.0.0-rc.1", "ok", CURRENT_SCHEMA))
         kept = self.run_code(self.root / "current", "status", legacy_job)
         self.assertEqual(kept["result"]["sources"][0]["entry_path"], "Tour_Eiffel")       # data survived the migration
         after = self.run_code(self.root / "current", "enqueue", "--zim", str(self.zim), data=b"Notre-Dame")["id"]
 
         back = r.rollback(self.root)
         self.assertEqual((back["current"], back["from"]), ("0.9.0", "1.0.0-rc.1"))
-        self.assertIsNotNone(back["data_restored_from"])                                   # schema 2 -> 0 needs the copy
+        self.assertIsNotNone(back["data_restored_from"])                                   # schema 3 -> 0 needs the copy
         self.assertEqual(self.run_code(self.root / "current", "status", legacy_job)["state"], "done")
         self.assertIn("introuvable", self.run_code(self.root / "current", "status", after, expect=1))
         aside = list((self.root / "backups").glob("*-rolled-back-from-1.0.0-rc.1.sqlite3"))

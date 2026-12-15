@@ -15,7 +15,7 @@ import stat
 import time
 import uuid
 
-SCHEMA_VERSION = 2
+SCHEMA_VERSION = 3
 MAX_ATTEMPTS = 3
 LEASE_SECONDS = 60
 MAX_ACTIVE = 1000          # queued + running + awaiting approval; finished missions never block new work
@@ -92,6 +92,7 @@ def connect(path):
     os.close(open_private(path))
     with closing(sqlite3.connect(path, timeout=5, isolation_level=None)) as db:
         db.row_factory = sqlite3.Row
+        db.execute("PRAGMA secure_delete=ON")   # forgotten memories are overwritten on disk
         migrate(db, path)
         yield db
 
@@ -127,31 +128,61 @@ def log(db, event, job=None, detail=None, now=None):
                (now_s(now), event, job, encode(detail) if detail is not None else None))
 
 
+# Schema 3 (GENESIS 1.1 lot 4): consented memory, in the same database so backups, restores,
+# updates and rollbacks cover it. See tooling/linux_preview/memory/consented_memory.py.
+MEMORY_TABLES_V3 = """
+CREATE TABLE IF NOT EXISTS memories (
+ id TEXT PRIMARY KEY, revision INTEGER NOT NULL, content TEXT NOT NULL, digest TEXT NOT NULL,
+ scope TEXT NOT NULL CHECK(scope IN ('GENERAL','PREFERENCE','SENSITIVE')), preference_key TEXT,
+ created_at INTEGER NOT NULL, expires_at INTEGER, suspended INTEGER NOT NULL DEFAULT 0,
+ consent_session TEXT NOT NULL, consent_at INTEGER NOT NULL,
+ learnable INTEGER NOT NULL DEFAULT 0 CHECK(learnable IN (0,1)), learnable_at INTEGER, learnable_digest TEXT);
+CREATE UNIQUE INDEX IF NOT EXISTS memories_pref ON memories(preference_key) WHERE preference_key IS NOT NULL;
+CREATE TABLE IF NOT EXISTS memory_pending (
+ id TEXT PRIMARY KEY, session TEXT NOT NULL, content TEXT NOT NULL, digest TEXT NOT NULL, scope TEXT NOT NULL,
+ preference_key TEXT, replaces TEXT, replaces_revision INTEGER, created_at INTEGER NOT NULL,
+ consent_deadline INTEGER NOT NULL, expires_at INTEGER);
+CREATE TABLE IF NOT EXISTS memory_sessions (session TEXT PRIMARY KEY, opened_at INTEGER NOT NULL, excluded TEXT NOT NULL DEFAULT '[]');
+"""
+
+
+def _create(db, script):
+    for statement in script.split(";"):
+        if statement.strip():
+            db.execute(statement)
+
+
 # ---------------------------------------------------------------- migrations
 def migrate(db, path=None):
+    """Stepwise, versioned migration (0 -> 2 -> 3); a verified private backup is taken before touching data."""
     version = db.execute("PRAGMA user_version").fetchone()[0]
     if version > SCHEMA_VERSION:
         raise QueueError(f"Base créée par une version plus récente (schéma {version}) : mise à jour requise.")
     if version == SCHEMA_VERSION:
         return
-    legacy = db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='jobs'").fetchone()
-    if legacy and path is not None:
+    existing = db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='jobs'").fetchone()
+    if existing and path is not None:
         # Versioned migration with a verified private backup taken first (GENESIS §17.5).
         backup = Path(path).with_name(Path(path).name + f".schema{version}.bak")
         if not backup.exists():
             backup_to(db, backup)
     with transaction(db):
-        if legacy:
-            db.execute("ALTER TABLE jobs RENAME TO jobs_v1")
-        db.execute(JOBS_V2)
-        for statement in TABLES_V2.split(";"):
-            if statement.strip():
-                db.execute(statement)
-        if legacy:
-            db.execute("""INSERT INTO jobs(id,source,identity,query,state,attempts,lease_seconds,token,result,error)
-                          SELECT id,source,identity,query,state,attempts,lease_seconds,token,result,error FROM jobs_v1""")
-            moved = db.execute("SELECT count(*) FROM jobs_v1").fetchone()[0]
-            db.execute("DROP TABLE jobs_v1")
+        moved = None
+        if version < 2:
+            if existing:
+                db.execute("ALTER TABLE jobs RENAME TO jobs_v1")
+            db.execute(JOBS_V2)
+            _create(db, TABLES_V2)
+            if existing:
+                db.execute("""INSERT INTO jobs(id,source,identity,query,state,attempts,lease_seconds,token,result,error)
+                              SELECT id,source,identity,query,state,attempts,lease_seconds,token,result,error FROM jobs_v1""")
+                moved = db.execute("SELECT count(*) FROM jobs_v1").fetchone()[0]
+                db.execute("DROP TABLE jobs_v1")
+        if version < 3:
+            _create(db, MEMORY_TABLES_V3)
+        if existing:
+            if moved is None:
+                moved = db.execute("SELECT count(*) FROM jobs").fetchone()[0]
             log(db, "schema_migrated", detail={"from": version, "to": SCHEMA_VERSION, "missions": moved})
         db.execute(f"PRAGMA user_version={SCHEMA_VERSION}")
 
