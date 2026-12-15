@@ -21,41 +21,41 @@ class ExpressionStyleTests {
     private fun rendered(p: LocalProsodyPlan)=ExpressionRenderer.renderWith(p,CancellationToken()) { _,_,sink ->
         sink(FloatArray(240) { .12345678f });GenerationMetrics(1.0,1.0,1.0,.01,1,2,true)
     }
-    @Test fun neutralAndAthenaPlansDifferReproduciblyWithoutTextOrSamplingChange() {
-        val original=policy();val a=planned(original,ExpressionStyleProfiles.neutral());val b=planned(original,ExpressionStyleProfiles.athena())
+    @Test fun neutralAndPandorePlansDifferReproduciblyWithoutTextOrSamplingChange() {
+        val original=policy();val a=planned(original,ExpressionStyleProfiles.neutral());val b=planned(original,ExpressionStyleProfiles.pandore())
         assertEquals(1,a.segments.size);assertEquals(2,b.segments.size);assertEquals(500,b.pauseMs)
-        assertEquals(b,planned(original,ExpressionStyleProfiles.athena()))
+        assertEquals(b,planned(original,ExpressionStyleProfiles.pandore()))
         assertEquals(original.request.utteranceText,b.expression.request.utteranceText)
         assertEquals(original.sampling,b.expression.sampling);assertEquals(original.seed,b.expression.seed)
         assertNull(original.request.pauseMs)
     }
     @Test fun styleNeverGrantsPauseConsentOrOverridesExplicitValue() {
-        assertEquals(0,planned(policy(allow=false),ExpressionStyleProfiles.athena()).pauseMs)
-        assertEquals(250,planned(policy(pause=250),ExpressionStyleProfiles.athena()).pauseMs)
-        assertEquals(0,planned(policy(pause=0),ExpressionStyleProfiles.athena()).pauseMs)
+        assertEquals(0,planned(policy(allow=false),ExpressionStyleProfiles.pandore()).pauseMs)
+        assertEquals(250,planned(policy(pause=250),ExpressionStyleProfiles.pandore()).pauseMs)
+        assertEquals(0,planned(policy(pause=0),ExpressionStyleProfiles.pandore()).pauseMs)
     }
     @Test fun intensityRhythmAndRequiredNativeEmotionAreRefusedBeforePreparation() {
         var calls=0
-        val result=ProsodyPlannerAdapter.prepare(policy(intensity=.5,speed=1.2,intent="CURIOUS"),ExpressionStyleProfiles.athena(),{ calls++;prepare(it) },true)
+        val result=ProsodyPlannerAdapter.prepare(policy(intensity=.5,speed=1.2,intent="CURIOUS"),ExpressionStyleProfiles.pandore(),{ calls++;prepare(it) },true)
         assertEquals(setOf("intensity","rhythm","emotion"),(result as ProsodyPlanningResult.Unsupported).fields)
         assertEquals("STYLE_UNSUPPORTED",result.code);assertEquals(0,calls)
     }
     @Test fun publicPersonaMappingOnlyChangesSoftwareLabelsAndDoesNotRewriteTutoiement() {
         val elegant=PublicPersonaStyleIntent(ExpressionContext.WORK,PublicPersonaStyle.ELEGANT,true)
         assertEquals(250,ExpressionStyleProfiles.fromPublicIntent(elegant).pauseMs)
-        assertEquals(0,ExpressionStyleProfiles.athena(ExpressionContext.URGENT).pauseMs)
+        assertEquals(0,ExpressionStyleProfiles.pandore(ExpressionContext.URGENT).pauseMs)
         assertEquals(0,ExpressionStyleProfiles.fromPublicIntent(elegant.copy(style=PublicPersonaStyle.PLAIN)).pauseMs)
         assertEquals(ExpressionStyleProfiles.fromPublicIntent(elegant),ExpressionStyleProfiles.fromPublicIntent(elegant.copy(tutoiement=false)))
     }
     @Test fun existingTokenAndAmbiguousBoundaryRefusalsRemainEffective() {
         assertThrows(IllegalArgumentException::class.java) {
-            ProsodyPlannerAdapter.prepare(policy(),ExpressionStyleProfiles.athena(),{ p -> LocalProsodyPlanner.prepareWith(p) { PreparedText(it,LongArray(51),0) } })
+            ProsodyPlannerAdapter.prepare(policy(),ExpressionStyleProfiles.pandore(),{ p -> LocalProsodyPlanner.prepareWith(p) { PreparedText(it,LongArray(51),0) } })
         }
         val p=policy();val ambiguous=p.copy(request=p.request.copy(utteranceText="Bonjour (à vous).\nLe test est prêt."))
-        assertThrows(IllegalArgumentException::class.java) { planned(ambiguous,ExpressionStyleProfiles.athena()) }
+        assertThrows(IllegalArgumentException::class.java) { planned(ambiguous,ExpressionStyleProfiles.pandore()) }
     }
     @Test fun timelineUsesExactRenderedSampleOffsetsAndActualZeroPause() {
-        val p=planned(policy(),ExpressionStyleProfiles.athena());val rendered=rendered(p)
+        val p=planned(policy(),ExpressionStyleProfiles.pandore());val rendered=rendered(p)
         val timeline=ExpressionTimeline.fromRendered(UUID.randomUUID().toString(),p,rendered)
         assertEquals(12480,timeline.samples)
         assertEquals(listOf(ExpressionCueKind.SPEECH,ExpressionCueKind.PAUSE,ExpressionCueKind.SPEECH),timeline.cues.map { it.kind })
@@ -64,7 +64,7 @@ class ExpressionStyleTests {
         assertEquals("PCM_SAMPLE_OFFSET",timeline.clock);assertFalse(timeline.phonemesAvailable)
     }
     @Test fun inconsistentDurationOrIncompleteEosCannotProduceTimingProof() {
-        val p=planned(policy(),ExpressionStyleProfiles.athena());val result=rendered(p)
+        val p=planned(policy(),ExpressionStyleProfiles.pandore());val result=rendered(p)
         assertThrows(IllegalArgumentException::class.java) { ExpressionTimeline.fromRendered(UUID.randomUUID().toString(),p,result.copy(pcm=result.pcm.copyOf(12479))) }
         assertThrows(IllegalArgumentException::class.java) { ExpressionTimeline.fromRendered(UUID.randomUUID().toString(),p,result.copy(metrics=result.metrics.map { it.copy(eosReached=false) })) }
     }
@@ -75,7 +75,7 @@ class ExpressionStyleTests {
             val pid=vault.saveProfile(id,ref,SyntheticVault.profile(),CancellationToken());vault.activate(id,pid)
             val profile=vault.list().single().profiles.single();val c=CancellationToken()
             val base=ExpressionPolicy.plan(CoreVoiceRequestV1(text,id,allowSentencePauses=true),ExpressionVoiceBinding.from(profile),QualitySampling(),42)
-            val a=planned(base,ExpressionStyleProfiles.neutral());val b=planned(base,ExpressionStyleProfiles.athena())
+            val a=planned(base,ExpressionStyleProfiles.neutral());val b=planned(base,ExpressionStyleProfiles.pandore())
             val store=AudibleComparisonStore(File(root,"new-style-cache"));val old=ExpressionComparisonStore(File(root,"old-cache"))
             val raw=floatArrayOf(.12345678f,-.33333334f,Float.MIN_VALUE,-0f)
             old.save("A",id,profile,text,42,QualitySampling(),raw,c)
@@ -85,5 +85,17 @@ class ExpressionStyleTests {
             store.save("A",profile,a,raw,c);vault.deactivate(id,pid)
             assertThrows(IllegalArgumentException::class.java) { store.load("A",vault,c) }
         } finally { root.deleteRecursively() }
+    }
+    @Test fun legacyAthenaIdIsReadAsPandoreAndEmotionsOnlyAdjustPauses() {
+        assertEquals("pandore-v1",ExpressionStyleProfiles.fromId("athena-v1").id)
+        @Suppress("DEPRECATION") assertEquals(ExpressionStyleProfiles.pandore(),ExpressionStyleProfiles.athena())
+        assertThrows(IllegalArgumentException::class.java) { ExpressionStyleProfiles.fromId("unknown-v9") }
+        val calm=ExpressionStyleProfiles.pandoreFor(PandoreEmotion.CALME);val irony=ExpressionStyleProfiles.pandoreFor(PandoreEmotion.IRONIE)
+        assertEquals(ExpressionStyleProfiles.pandore().pauseMs,calm.pauseMs);assertTrue(irony.pauseMs>calm.pauseMs)
+        assertEquals(0,ExpressionStyleProfiles.pandoreFor(PandoreEmotion.IRONIE,ExpressionContext.URGENT).pauseMs)
+        assertEquals(PandoreEmotion.CALME,PandoreEmotion.fromLabel("colere"))
+        assertEquals(PandoreEmotion.INQUIETUDE,PandoreEmotion.fromLabel("inquietude"))
+        val original=policy();val a=planned(original,calm);val b=planned(original,irony)
+        assertEquals(a.segments,b.segments);assertTrue(b.pauseMs>a.pauseMs)
     }
 }

@@ -45,6 +45,17 @@ class ProfileRepository(context: Context) : Closeable {
         val previous = read(db, expected.id, targetRevision)
         insert(db, expected.id, expected.revision + 1, previous.draft, "RESTORE", targetRevision)
     }
+    /** GENESIS 1.2: rewrite every profile still stored under the former name; returns the migrated references. */
+    @Synchronized fun migrateLegacyNames(): List<ProfileReference> = transaction { db ->
+        val ids = db.rawQuery("SELECT id FROM profiles ORDER BY id", null).use { c -> buildList { while (c.moveToNext()) add(c.getString(0)) } }
+        ids.mapNotNull { id ->
+            val current = read(db, id, null)
+            val stored = db.rawQuery("SELECT payload FROM profile_revisions WHERE profile_id=? AND revision=?",
+                arrayOf(id, current.reference.revision.toString())).use { it.moveToFirst(); it.getBlob(0) }
+            if (!PandoreMigration.needed(stored)) null
+            else insert(db, id, current.reference.revision + 1, PandoreMigration.migrated(current.draft), "USER_EDIT", null).reference
+        }
+    }
     @Synchronized fun select(expected: ProfileReference) = transaction { db ->
         requireCurrent(db, expected)
         db.insertWithOnConflict("profile_selection", null, ContentValues().apply {

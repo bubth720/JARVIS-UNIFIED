@@ -19,7 +19,7 @@ internal fun AndroidComposeTestRule<*, MainActivity>.resetLayoutFixture() {
     }
     check(controller.state.value.home.layouts == defaultLayouts())
     check(controller.state.value.storage.phase == SavePhase.SAVED)
-    val pack=runBlocking {withTimeout(30_000) {(activity.application as JarvisApplication).athena.load()}}
-    if(pack!=null)waitUntil(30_000) {onAllNodesWithTag("athena-ready").fetchSemanticsNodes().isNotEmpty()}
+    val pack=runBlocking {withTimeout(30_000) {(activity.application as JarvisApplication).pandore.load()}}
+    if(pack!=null)waitUntil(30_000) {onAllNodesWithTag("pandore-ready").fetchSemanticsNodes().isNotEmpty()}
     waitForIdle()
 }

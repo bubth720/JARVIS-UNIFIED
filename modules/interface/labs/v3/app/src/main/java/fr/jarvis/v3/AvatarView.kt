@@ -29,7 +29,7 @@ import fr.jarvis.v3.model.HoloState
 fun AvatarView(state: HoloState, voiceLevel: Float, size: Dp, modifier: Modifier = Modifier) {
     val expression = AvatarExpression.of(state)
     val mouth = if (expression == "parle") (0.15f + 0.85f * voiceLevel.coerceIn(0f, 1f)) else 0f
-    Canvas(modifier.size(size).graphicsLayer().testTag("avatar").semantics { contentDescription = "Avatar d'Athéna, expression $expression" }) {
+    Canvas(modifier.size(size).graphicsLayer().testTag("avatar").semantics { contentDescription = "Avatar de Pandore, expression $expression" }) {
         AvatarStats.draws++          // consumption measurement (audit E7): 0 redraws expected at rest
         drawPortrait(expression, mouth)
     }
@@ -46,7 +46,7 @@ private fun DrawScope.drawPortrait(expression: String, mouth: Float) {
         lineTo(w * 0.44f, h * 0.62f); moveTo(w * 0.56f, h * 0.62f); lineTo(w * 0.58f, h * 0.70f)
         quadraticBezierTo(w * 0.78f, h * 0.74f, w * 0.84f, h * 0.98f) }
     drawPath(bust, dim, style = line)
-    // Face (oval) and hair: long side strands and a parting — a female figure, as the owner described Athéna.
+    // Face (oval) and hair: long side strands and a parting — a female figure, as the owner described Pandore (formerly Athéna).
     drawOval(soft, Offset(w * 0.33f, h * 0.18f), Size(w * 0.34f, h * 0.46f), style = line)
     val hair = Path().apply { moveTo(w * 0.50f, h * 0.14f); cubicTo(w * 0.24f, h * 0.10f, w * 0.20f, h * 0.40f, w * 0.26f, h * 0.70f)
         moveTo(w * 0.50f, h * 0.14f); cubicTo(w * 0.76f, h * 0.10f, w * 0.80f, h * 0.40f, w * 0.74f, h * 0.70f)

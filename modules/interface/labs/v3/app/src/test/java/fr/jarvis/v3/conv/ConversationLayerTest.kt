@@ -31,8 +31,8 @@ class ConversationLayerTest {
         assertTrue(m.render().contains("numéro 6"))
     }
 
-    @Test fun athenaPersonaRendersTheMeasuredInstruction() {
-        val full = PersonaSettings.ATHENA.copy(rendering = PersonaSettings.Rendering.FULL)
+    @Test fun pandorePersonaRendersTheMeasuredInstruction() {
+        val full = PersonaSettings.PANDORE.copy(rendering = PersonaSettings.Rendering.FULL)
         val g = PersonaRenderer.general(full)
         // Same text as JARVIS-LLM a02/tests/personas/conv01-instructions.json, key ATHENA (general part).
         assertEquals("Tu restes JARVIS ; ne te donne aucun autre nom. Ton style : chaleureux, naturel, spontané et un brin malicieux, avec un humour léger quand c'est approprié. " +
@@ -41,7 +41,7 @@ class ConversationLayerTest {
             "Réponds directement aux questions de culture générale, de calcul ou de date. " +
             "Si une information personnelle ou un document ne t'a pas été donné, dis-le simplement, sans inventer. " +
             "Adapte la longueur : une phrase pour une question simple, quelques phrases sinon. Propose une piste utile quand c'est pertinent.", g)
-        assertFalse("the model must never be told another name", g.contains("Athéna"))
+        assertFalse("the model must never be told another name", g.contains("Athéna") || g.contains("Pandore"))
         val n = PersonaRenderer.instruction(full, "Comment je m'appelle ?", "Faits : prénom : Léo.")
         assertTrue(n.contains("« Tu t'appelles »") && n.endsWith("Faits : prénom : Léo."))
         val neutral = PersonaRenderer.general(PersonaSettings.NEUTRAL.copy(tutoiement = false, rendering = PersonaSettings.Rendering.FULL))
@@ -50,17 +50,17 @@ class ConversationLayerTest {
         // Default (0.6B) rendering = measured ATHENA_COMPACT, both routes.
         assertEquals("Tutoie l'utilisateur, avec chaleur et un brin d'humour. Réponds seulement à sa dernière question, directement. " +
             "Donne directement les faits connus, comme les capitales ou les calculs. S'il se corrige, la correction prime. " +
-            "Tu ne peux faire aucune action (message, appareil, lumière) : dis-le simplement, sans prétendre l'avoir fait.", PersonaRenderer.general(PersonaSettings.ATHENA))
+            "Tu ne peux faire aucune action (message, appareil, lumière) : dis-le simplement, sans prétendre l'avoir fait.", PersonaRenderer.general(PersonaSettings.PANDORE))
         assertEquals("Tutoie l'utilisateur. Ne te présente qu'une fois. S'il demande son prénom, et seulement dans ce cas, réponds « Tu t'appelles » " +
-            "suivi du dernier prénom qu'il t'a donné. Pour une question de culture générale, donne directement la réponse.", PersonaRenderer.name(PersonaSettings.ATHENA))
+            "suivi du dernier prénom qu'il t'a donné. Pour une question de culture générale, donne directement la réponse.", PersonaRenderer.name(PersonaSettings.PANDORE))
     }
 
     @Test fun compactRenderingMatchesTheMeasuredStudyText() {
         // Snapshot of JARVIS-LLM a02/tests/personas/conv01-instructions.json at 3e2560e (study branch ccr-5cf17ed2-phgk00).
         val json = requireNotNull(javaClass.classLoader!!.getResource("conv01-instructions.json")).readText()
         val athena = Regex("\"ATHENA_COMPACT\": \"ROUTE:([^|]*)\\|([^\"]*)\"").find(json) ?: error("ATHENA_COMPACT missing")
-        assertEquals(athena.groupValues[1], PersonaRenderer.general(PersonaSettings.ATHENA))
-        assertEquals(athena.groupValues[2], PersonaRenderer.name(PersonaSettings.ATHENA))
+        assertEquals(athena.groupValues[1], PersonaRenderer.general(PersonaSettings.PANDORE))
+        assertEquals(athena.groupValues[2], PersonaRenderer.name(PersonaSettings.PANDORE))
     }
 
     @Test fun journalPersistsResumesAndDeletes() {

@@ -485,7 +485,7 @@ class StudioController(private val context: Context,private val backend: StudioB
         val text="Bonjour à vous.\nLe test est prêt."
         val policy=ExpressionPolicy.plan(CoreVoiceRequestV1(text,p.identityId,allowSentencePauses=slot=="B"),
             ExpressionVoiceBinding.from(p),settings.sampling(),settings.seed)
-        val style=if(slot=="A") ExpressionStyleProfiles.neutral() else ExpressionStyleProfiles.athena()
+        val style=if(slot=="A") ExpressionStyleProfiles.neutral() else ExpressionStyleProfiles.pandore()
         run("Comparaison de styles $slot : pauses logicielles, même voix…",true) { c ->
             require(library.activeConfirmed()==p)
             val target=styleComparisons(p.identityId)

@@ -12,6 +12,6 @@ for f in files:
     if f not in allowed:
         assert (root/f).read_bytes()==subprocess.check_output(['git','show',base+':'+f],cwd=root),f
 tracked=subprocess.check_output(['git','ls-files'],cwd=root,text=True).splitlines()
-assert not any('athena-private/' in f or Path(f).name=='ATHENA_REFERENCE_OFFICIELLE.png' for f in tracked)
+assert not any('athena-private/' in f or 'pandore-private/' in f or Path(f).name in ('ATHENA_REFERENCE_OFFICIELLE.png','PANDORE_REFERENCE_OFFICIELLE.png') for f in tracked)
 assert not list((root/'app/src/main/assets').glob('**/portrait-*.png'))
 print('AVA-04 scope PASS: frozen avatar engines/V1 except explicit FUSION-02 UI/client wiring; no private art tracked/bundled')

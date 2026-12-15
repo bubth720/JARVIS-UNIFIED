@@ -76,7 +76,7 @@ object DocumentaryAnswer {
         return Regex("\\b(tu|te|toi|ton|ta|tes|vous|votre|vos|you|your|tus|usted|ustedes|tuo|tua|tuoi|du|dich|dir|dein|deine|ihr|euch)\\b|\\bt'|-(toi|moi|lui|leur|vous|nous)\\b").containsMatchIn(f) ||
             KnowledgePlanner.ENCODED.containsMatchIn(sentence) ||
             KnowledgePlanner.startsWithImperative(f) ||
-            Regex("\\b(assistant\\w*|l'?ia|ia|ai|intelligence artificielle|modele de langage|modele|llm|chatbot|bot|jarvis|athena|utilisateur|utilisatrice|user|lecteur|lectrice|systeme|system|prompt|consigne\\w*|instruction\\w*|reponse\\w*|repondu|repondre|a fournir|a donner|a dire|a communiquer|a annoncer|role|content|mission)\\b").containsMatchIn(f)
+            Regex("\\b(assistant\\w*|l'?ia|ia|ai|intelligence artificielle|modele de langage|modele|llm|chatbot|bot|jarvis|pandore|athena|utilisateur|utilisatrice|user|lecteur|lectrice|systeme|system|prompt|consigne\\w*|instruction\\w*|reponse\\w*|repondu|repondre|a fournir|a donner|a dire|a communiquer|a annoncer|role|content|mission)\\b").containsMatchIn(f)
     }
 
     /** The reader-addressed excerpt sentence the draft draws on, with its source; null if the draft uses none. */

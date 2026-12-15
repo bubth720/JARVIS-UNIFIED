@@ -26,28 +26,28 @@ class IdentitySettingsTest {
         c.laboratory(false);runCurrent();assertTrue(c.state.value.snapshot.profiles.isEmpty())
     }
     @Test fun contextInheritanceDeletionIsVisibleEvenWhenEffectiveValuesAreEqual() {
-        val d=ProfileDraft.preset(PersonaPreset.ATHENA)
+        val d=ProfileDraft.preset(PersonaPreset.PANDORE)
         val before=d.copy(overrides=mapOf(PersonaContext.WORK to d.defaults))
         val diff=ProfileDiffUi.compare(before,d)
         assertEquals(1,diff.size);assertEquals("override:WORK",diff.single().field)
         assertEquals("INHERIT_DEFAULTS",diff.single().after)
     }
     @Test fun workAndUrgentKeepCoreEditorialCapsWithoutClaimingInference() {
-        val d=ProfileDraft.preset(PersonaPreset.ATHENA)
+        val d=ProfileDraft.preset(PersonaPreset.PANDORE)
         val work=ReadOnlyPersonalityPreview.create(d,PersonaContext.WORK)
         val urgent=ReadOnlyPersonalityPreview.create(d,PersonaContext.URGENT)
         assertEquals(30,work.effective.humour);assertEquals(0,urgent.effective.humour)
         assertEquals(40,urgent.effective.initiative);assertTrue(work.label.contains("pas une réponse LLM"))
     }
     @Test fun lexicalRulesArePreservedAndSuspendedInUrgentContext() {
-        val d=ProfileDraft.preset(PersonaPreset.ATHENA).copy(rules=listOf(LexicalRule(LexicalToken.BONJOUR,LexicalToken.SALUT)))
+        val d=ProfileDraft.preset(PersonaPreset.PANDORE).copy(rules=listOf(LexicalRule(LexicalToken.BONJOUR,LexicalToken.SALUT)))
         assertTrue(ReadOnlyPersonalityPreview.create(d,PersonaContext.DAILY).after.startsWith("Salut"))
         assertTrue(ReadOnlyPersonalityPreview.create(d,PersonaContext.URGENT).after.startsWith("Bonjour"))
         assertThrows(IllegalArgumentException::class.java) { d.copy(rules=listOf(LexicalRule(LexicalToken.BONJOUR,LexicalToken.SALUT),LexicalRule(LexicalToken.SALUT,LexicalToken.MERCI))) }
     }
     @Test fun percentBoundsAndNameByteBudgetMatchOwner() {
         assertThrows(IllegalArgumentException::class.java) { PersonaParameters(101,0,0,true,PersonaStyle.PLAIN) }
-        assertThrows(IllegalArgumentException::class.java) { ProfileDraft.preset(PersonaPreset.ATHENA).copy(name="é".repeat(61)) }
+        assertThrows(IllegalArgumentException::class.java) { ProfileDraft.preset(PersonaPreset.PANDORE).copy(name="é".repeat(61)) }
     }
     @Test fun exactPreviewDigestAndEpochAreRequired()=runTest {
         val port=LaboratoryIdentitySettingsPort();val s=port.read();val ref=s.profiles.first().reference

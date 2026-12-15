@@ -5,7 +5,13 @@ import java.util.UUID
 
 enum class IdentityConnection { UNAVAILABLE, LABORATORY, AUTHORIZED_OWNER }
 enum class PersonaContext { DAILY, WORK, URGENT }
-enum class PersonaPreset { ATHENA, NEUTRAL }
+enum class PersonaPreset {
+    PANDORE, NEUTRAL;
+    companion object {
+        /** LEGACY (GENESIS 1.2): "ATHENA" is the former name of PANDORE (mirrors CORE PersonaPreset.fromStored). */
+        fun fromStored(value: String): PersonaPreset = if (value == "ATHENA") PANDORE else valueOf(value) // LEGACY
+    }
+}
 enum class PersonaStyle { ELEGANT, PLAIN }
 enum class SimulatedInterest { HISTORY, MYTHOLOGY, PHILOSOPHY, SCIENCE, STRATEGY, ARTS, LITERATURE }
 enum class LexicalToken(val text: String) { BONJOUR("Bonjour"), SALUT("Salut"), MERCI("Merci"), VOLONTIERS("Volontiers") }
@@ -26,8 +32,8 @@ data class ProfileDraft(val name: String, val preset: PersonaPreset, val default
     }
     fun parameters(context: PersonaContext): PersonaParameters = overrides[context] ?: defaults
     companion object {
-        fun preset(value: PersonaPreset) = if (value == PersonaPreset.ATHENA)
-            ProfileDraft("Athéna", value, PersonaParameters(75,60,100,true,PersonaStyle.ELEGANT))
+        fun preset(value: PersonaPreset) = if (value == PersonaPreset.PANDORE)
+            ProfileDraft("Pandore", value, PersonaParameters(75,60,100,true,PersonaStyle.ELEGANT))
         else ProfileDraft("Neutre", value, PersonaParameters(50,0,0,true,PersonaStyle.PLAIN))
     }
 }

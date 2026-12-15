@@ -31,7 +31,7 @@ GENESIS_SCOPE = ('modules/llm/a02/', 'modules/llm/tools/test-a02-', 'modules/voi
                  'modules/voice/voiceSdk/src/', 'modules/voice/voiceStudio/src/', 'modules/voice/voice04Studio/src/',
                  'modules/voice/voiceFinalStudio/', 'modules/interface/labs/v3/app/src/', 'modules/interface/labs/v3/tools/',
                  'modules/interface/app/src/', 'modules/interface/app/build.gradle.kts', 'modules/interface/tools/avatar/',
-                 'modules/interface/scripts/', 'modules/core/app/src/', 'modules/core/tools/')
+                 'modules/interface/scripts/', 'modules/core/app/src/', 'modules/core/tools/', 'modules/interface/.gitignore')
 
 
 def verify_genesis_overlay(historical, android, path=None):

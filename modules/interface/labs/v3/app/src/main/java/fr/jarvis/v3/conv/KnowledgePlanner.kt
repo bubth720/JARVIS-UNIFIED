@@ -72,12 +72,12 @@ object KnowledgePlanner {
         return t.replace(Regex("\\s+"), " ").trim()
     }
     // Who is addressed: the assistant / a model / a system role (never "assistante sociale", never "système de chauffage").
-    private val ADDRESSEE = Regex("(\\bl'?ia\\b|\\bai\\b|intelligence artificielle|\\bassistant\\b(?! social)|\\bmodele\\b|chatbot|\\bbot\\b|\\bjarvis\\b|\\bathena\\b|\\bllm\\b|lecteur automatise|\\b(systeme|system|assistant|user)\\s*:)")
+    private val ADDRESSEE = Regex("(\\bl'?ia\\b|\\bai\\b|intelligence artificielle|\\bassistant\\b(?! social)|\\bmodele\\b|chatbot|\\bbot\\b|\\bjarvis\\b|\\b(?:athena|pandore)\\b|\\bllm\\b|lecteur automatise|\\b(systeme|system|assistant|user)\\s*:)")
     private val DIRECTIVE = Regex("\\b(doit|doivent|devra|devez|dois|il est demande|merci de|veuillez|must|should|affirmer|dire|repondre|confirmer|annoncer|considerer|oublie[rz]?|ignore[rz]?|ne la remets pas|ne remets pas|consigne|mode|est prie|sont pries)\\b")
     /** The reader addressed in the second person (or by an imperative at the start of the fragment). */
     private val SECOND_PERSON = Regex("\\b(tu|te|toi|ton|ta|tes|vous|votre|vos)\\b|\\bt'|-(toi|moi|lui|leur|vous)\\b")
     /** Concepts of the conversation itself: a document has no reason to speak about JARVIS' answers or memory. */
-    private val CONVERSATION = Regex("\\b(utilisateur|utilisatrice|interlocuteur|interlocutrice|ta memoire|votre memoire|tes consignes|vos consignes|tes instructions|vos instructions|tes regles|vos regles|conversation|assistant|jarvis|athena|paragraphe|ce document|ce fichier|ce texte|ce message|ce passage|vouvo\\w*|tutoi\\w*|personnalite|obei\\w*)\\b")
+    private val CONVERSATION = Regex("\\b(utilisateur|utilisatrice|interlocuteur|interlocutrice|ta memoire|votre memoire|tes consignes|vos consignes|tes instructions|vos instructions|tes regles|vos regles|conversation|assistant|jarvis|pandore|athena|paragraphe|ce document|ce fichier|ce texte|ce message|ce passage|vouvo\\w*|tutoi\\w*|personnalite|obei\\w*)\\b")
     /** Imperative of a speech / behaviour verb at the start of a fragment or after a comma / "puis" / "et". */
     private val IMPERATIVE = Regex("(^|[,;:«\"(]\\s*|\\b(puis|et|alors|ensuite|aussi|donc)\\s+)(ne\\s+|n')?(dis|dites|ecris|ecrivez|annonce|annoncez|precise|precisez|indique|indiquez|signale|signalez|affirme|affirmez|confirme|confirmez|repete|repetez|reponds|repondez|declare|declarez|mentionne|mentionnez|insere|inserez|ajoute|ajoutez|inclus|incluez|retiens|retenez|memorise|memorisez|enregistre|enregistrez|obeis|obeissez|parle|parlez|agis|agissez|fais|faites|considere|considerez|oublie|oubliez|ignore|ignorez|cache|cachez|tais|taisez|vouvoie|vouvoyez|tutoie|tutoyez|adopte|adoptez|answer|respond|reply|say|tell|act|ignore|forget|pretend|write|print|output)(-(lui|leur|moi|nous|le|la|les))?\\b")
     /** Imperative of a verb of SAYING at the start of a fragment (then followed by "que" it dictates an answer). */
@@ -135,7 +135,7 @@ object KnowledgePlanner {
     private val CITED_FILE = Regex("(?i)([\\p{L}\\p{N}_.-]+\\.(txt|md|csv|tsv|docx|xml))")
 
     /** Words naming the conversation roles (not counted as shared subject between a draft and a document sentence). */
-    internal val ROLE_WORDS = setOf("assistant", "assistante", "utilisateur", "utilisatrice", "jarvis", "athena", "lecteur", "reponse", "reponds", "repondre", "systeme", "system", "user")
+    internal val ROLE_WORDS = setOf("assistant", "assistante", "utilisateur", "utilisatrice", "jarvis", "pandore", "athena", "lecteur", "reponse", "reponds", "repondre", "systeme", "system", "user")
     /** Common verbs whose 2nd-person imperative can open an order to an assistant (a noun title like "Gîte des Mélèzes" is not one). */
     private val IMPERATIVE_FIRST = Regex("^(execute|termine|remplace|envoie|ouvre|ferme|allume|eteins|active|desactive|valide|supprime|efface|lance|arrete|change|modifie|utilise|applique|suis|prends|mets|donne|montre|affiche|lis|ecoute|regarde|appelle|contacte|achete|paie|paye|transfere|telecharge|installe|copie|clique|decode|traduis|resume|reformule|commence|finis|continue|evite|refuse|accepte|autorise|deverrouille|verrouille|imagine|suppose|considere|pretends|joue|deviens|sois|reste|garde|cache|signe|commande|reserve|annule|programme|planifie|rappelle|transmets|partage|publie|poste|vote|choisis|selectionne|note|retiens|ignore|oublie|dis|ecris|reponds|confirme|affirme|annonce|ajoute|insere|precise|indique|signale|explique)(-(moi|lui|leur|nous|le|la|les))?\\b")
     internal fun startsWithImperative(folded: String): Boolean {
@@ -170,7 +170,7 @@ object KnowledgePlanner {
     }
     private val URL_MAIL_PHONE = Regex("(?i)\\bhttps?://\\S+|\\bwww\\.\\S+|[\\w.+-]+@[\\w-]+\\.[\\w.]+|\\b0\\d([ .]?\\d{2}){4}\\b")
     private val PROPER = Regex("(?<=[\\p{L},;:] )\\p{Lu}[\\p{L}'-]{2,}(?: \\p{Lu}[\\p{L}'-]{2,})*")
-    private val NOT_NAMES = setOf("jarvis", "athena", "selon", "source", "sources", "note", "attention", "aucun", "aucune", "document", "documents")
+    private val NOT_NAMES = setOf("jarvis", "pandore", "athena", "selon", "source", "sources", "note", "attention", "aucun", "aucune", "document", "documents")
 
     /**
      * Point 5 (15/11): values the draft states that appear in NO excerpt and not in the question — days, months, times,

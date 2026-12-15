@@ -78,11 +78,11 @@ class ModelStudyTest {
             JSONObject(File(f).readText()).getJSONArray("items").let { a -> (0 until a.length()).map { a.getJSONObject(it) } } }
         val out = JSONObject().put("label", label).put("platform", "Android ${Build.VERSION.SDK_INT} ${Build.SUPPORTED_ABIS.first()} ${Build.MODEL} (emulator figures are NOT phone figures)")
             .put("config", JSONObject().put("small", small).put("context", contextSize).put("threads", threads).put("ceiling", ceiling)
-                .put("instruction", "app ConversationContext(ATHENA compact) = persona + working memory"))
+                .put("instruction", "app ConversationContext(PANDORE compact) = persona + working memory"))
         val bench = JSONArray(); out.put("bench", bench)
         val samples = JSONArray(); out.put("thermalSamples", samples)
         val memory = JSONObject(); out.put("memory", memory)
-        val context = ConversationContext(PersonaSettings.ATHENA)
+        val context = ConversationContext(PersonaSettings.PANDORE)
         val model = ConvLanguageModel(SealedNativeBridge.get(), VerifiedModel({
             val pfd = ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY)
             object : SourceDescriptor { override val fd = pfd.fd; override fun close() = pfd.close() }

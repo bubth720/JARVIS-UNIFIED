@@ -10,7 +10,7 @@ data class VisualPreferences(val theme:LocalTheme=LocalTheme.NAVY,val textPercen
     val mode:DisplayMode=DisplayMode.AUTOMATIC,val visible:Set<PanelId> = PanelId.entries.toSet()) {
     init { require(textPercent in 100..150 && elementPercent in 100..125 && visible.isNotEmpty()) }
 }
-data class LocalPersona(val profile:ProfileDraft=ProfileDraft.preset(PersonaPreset.ATHENA),val detail:Int=50) {
+data class LocalPersona(val profile:ProfileDraft=ProfileDraft.preset(PersonaPreset.PANDORE),val detail:Int=50) {
     init { require(detail in 0..100) }
 }
 data class ArchivedMessage(val id:String,val text:String,val user:Boolean,val simulation:Boolean,val sources:List<DocumentSource> = emptyList()) {

@@ -31,7 +31,7 @@ class FinalActivity: AppCompatActivity() {
         fun label(value: String) { col.addView(TextView(this).apply { this.text=value;setPadding(0,12,0,8) }) }
         fun button(value: String,active: Boolean=false,action: ()->Unit) { col.addView(Button(this).apply { this.text=value;setOnClickListener { guard(action) };if(!active) idleButtons.add(this) }) }
         fun spinner(values: List<String>)=Spinner(this).apply { adapter=ArrayAdapter(this@FinalActivity,android.R.layout.simple_spinner_dropdown_item,values);col.addView(this) }
-        label("ATHÉNA · VOICE FINAL-01 · EXPÉRIMENTAL\nHors ligne. Pas de validation POCO ou d’émotion reconnue. Aucun profil remplacé automatiquement.")
+        label("PANDORE · VOICE FINAL-01 · EXPÉRIMENTAL\nHors ligne. Pas de validation POCO ou d’émotion reconnue. Aucun profil remplacé automatiquement.")
         button("Identités, MP3 locaux, modèles, archives et comparaisons de profils") {
             check(!FinalSafety.quarantined);startActivity(Intent(this,StudioActivity::class.java))
         }
@@ -89,7 +89,7 @@ class FinalActivity: AppCompatActivity() {
     }
     private fun confirm(message: String,action: ()->Unit) { androidx.appcompat.app.AlertDialog.Builder(this).setMessage(message).setNegativeButton("Annuler",null).setPositiveButton("Confirmer") { _,_->guard(action) }.show() }
     private fun choose(code: Int,mime: String,create: Boolean) {
-        check(!c.busy);startActivityForResult(Intent(if(create) Intent.ACTION_CREATE_DOCUMENT else Intent.ACTION_OPEN_DOCUMENT).apply { type=mime;addCategory(Intent.CATEGORY_OPENABLE);if(create) putExtra(Intent.EXTRA_TITLE,if(code==701) "ATHENA-rendu-$side.wav" else "ATHENA-compteurs.json") },code)
+        check(!c.busy);startActivityForResult(Intent(if(create) Intent.ACTION_CREATE_DOCUMENT else Intent.ACTION_OPEN_DOCUMENT).apply { type=mime;addCategory(Intent.CATEGORY_OPENABLE);if(create) putExtra(Intent.EXTRA_TITLE,if(code==701) "PANDORE-rendu-$side.wav" else "PANDORE-compteurs.json") },code)
     }
     @Deprecated("SAF API26") override fun onActivityResult(code: Int,result: Int,data: Intent?) {
         super.onActivityResult(code,result,data);if(result!=Activity.RESULT_OK) return

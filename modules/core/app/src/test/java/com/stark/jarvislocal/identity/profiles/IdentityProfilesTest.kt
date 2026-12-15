@@ -25,21 +25,21 @@ class IdentityProfilesTest {
     @Before fun before() { path.delete(); repository = ProfileRepository(context) }
     @After fun after() { repository.close(); path.delete() }
     @Test fun twoProfilesSelectionRevisionAndReopeningUseRealSQLite() {
-        val athena = repository.create(ProfileDraft.preset(PersonaPreset.ATHENA))
+        val pandore = repository.create(ProfileDraft.preset(PersonaPreset.PANDORE))
         val neutral = repository.create(ProfileDraft.preset(PersonaPreset.NEUTRAL))
-        repository.select(athena.reference)
+        repository.select(pandore.reference)
         assertEquals(2, repository.list().size)
         repository.close(); repository = ProfileRepository(context)
-        assertEquals(athena.reference, repository.selected()!!.reference)
+        assertEquals(pandore.reference, repository.selected()!!.reference)
         assertEquals(neutral.reference, repository.read(neutral.reference.id).reference)
-        val changed = repository.revise(athena.reference, ProfileDraft("Athéna labo", PersonaPreset.ATHENA,
-            athena.draft.defaults.copy(humour = 30)))
+        val changed = repository.revise(pandore.reference, ProfileDraft("Pandore labo", PersonaPreset.PANDORE,
+            pandore.draft.defaults.copy(humour = 30)))
         assertEquals(2L, changed.reference.revision)
         assertEquals(30, repository.selected()!!.draft.defaults.humour)
-        assertEquals(60, repository.read(athena.reference.id, 1).draft.defaults.humour)
+        assertEquals(60, repository.read(pandore.reference.id, 1).draft.defaults.humour)
     }
     @Test fun restoreAppendsRevisionAndNeverRewritesHistory() {
-        val first = repository.create(ProfileDraft.preset(PersonaPreset.ATHENA))
+        val first = repository.create(ProfileDraft.preset(PersonaPreset.PANDORE))
         val second = repository.revise(first.reference, ProfileDraft.preset(PersonaPreset.NEUTRAL))
         val restored = repository.restore(second.reference, 1)
         assertEquals(3L, restored.reference.revision)
@@ -48,14 +48,14 @@ class IdentityProfilesTest {
         assertEquals(ProfileRevisionInfo(3, ProfileRevisionOrigin.RESTORE, 1), repository.history(first.reference.id).last())
     }
     @Test fun staleRevisionCannotOverwriteAnotherChange() {
-        val first = repository.create(ProfileDraft.preset(PersonaPreset.ATHENA))
+        val first = repository.create(ProfileDraft.preset(PersonaPreset.PANDORE))
         repository.revise(first.reference, ProfileDraft.preset(PersonaPreset.NEUTRAL))
         try { repository.revise(first.reference, first.draft); fail("Expected conflict") }
         catch (e: ProfileRejected) { assertEquals("REVISION_CONFLICT", e.reason) }
         assertEquals(2, repository.history(first.reference.id).size)
     }
     @Test fun corruptionFailsClosedWithoutResettingOriginal() {
-        val first = repository.create(ProfileDraft.preset(PersonaPreset.ATHENA))
+        val first = repository.create(ProfileDraft.preset(PersonaPreset.PANDORE))
         repository.close()
         SQLiteDatabase.openDatabase(path.absolutePath, null, SQLiteDatabase.OPEN_READWRITE).use {
             it.execSQL("UPDATE profile_revisions SET payload=?", arrayOf("corrupt".toByteArray()))
@@ -66,7 +66,7 @@ class IdentityProfilesTest {
         assertTrue(path.exists())
     }
     @Test fun invalidSQLiteFileIsNeverAutomaticallyDeletedOrReinitialized() {
-        repository.create(ProfileDraft.preset(PersonaPreset.ATHENA)); repository.close()
+        repository.create(ProfileDraft.preset(PersonaPreset.PANDORE)); repository.close()
         val original = "synthetic invalid SQLite file".repeat(200).toByteArray()
         path.writeBytes(original)
         repository = ProfileRepository(context)
@@ -80,13 +80,13 @@ class IdentityProfilesTest {
             db.addMessage(ChatMessage(role = "user", text = "synthetic unchanged chat"))
             db.addMemory("synthetic confirmed memory")
             val oldMessages = db.recentMessages(); val oldMemories = db.allMemories()
-            repository.create(ProfileDraft.preset(PersonaPreset.ATHENA))
+            repository.create(ProfileDraft.preset(PersonaPreset.PANDORE))
             assertEquals(oldMessages, db.recentMessages()); assertEquals(oldMemories, db.allMemories())
         } finally { db.close(); context.deleteDatabase("jarvis_local_v2.db") }
     }
     @Test fun contextOverridesAreImmutableAndSixPreviewsAreClearlyNotInference() {
         val overrides = mutableMapOf(PersonaContext.URGENT to PersonaParameters(100, 0, 0, true, PersonaStyle.PLAIN))
-        val defaults = ProfileDraft.preset(PersonaPreset.ATHENA)
+        val defaults = ProfileDraft.preset(PersonaPreset.PANDORE)
         val profile = repository.create(ProfileDraft(defaults.name, defaults.preset, defaults.defaults, overrides))
         overrides.clear()
         assertEquals(0, profile.draft.parameters(PersonaContext.URGENT).humour)
@@ -120,17 +120,41 @@ class IdentityProfilesTest {
         assertFalse(text.contains(request.context)); assertFalse(text.contains(request.question))
         assertEquals(request, measuredCandidate!!.copy(systemPrompt = request.systemPrompt))
     }
-    @Test fun proposedAthenaCannotSilentlyEnterFrozenContractOrBypassUnavailableTokenizer() {
+    @Test fun proposedPandoreCannotSilentlyEnterFrozenContractOrBypassUnavailableTokenizer() {
         val port = LocalIdentityPort { context.assets.open("identity/manifest-b.json") }
         val policy = IdentityPolicy(enabled = true, inferenceSafe = { true }) // test host only
         val adapter = IdentityComposerAdapter(IdentityComposer(policy, clock = { 2000 }))
-        val profile = repository.create(ProfileDraft.preset(PersonaPreset.ATHENA))
+        val profile = repository.create(ProfileDraft.preset(PersonaPreset.PANDORE))
         assertEquals("CONTRACT_EXTENSION_REQUIRED", adapter.proposedProfileSupport(profile))
         val session = UUID.randomUUID().toString()
         val snapshot = port.readTechnicalSnapshot(session, policy, 1000)
         val request = InferenceRequest(session, UUID.randomUUID().toString(), "SYSTEM", "fixture", "", limits = GenerationLimits(2048, 128))
         try { adapter.composeApprovedTechnicalBaseline(request, port.readTechnicalManifest(), snapshot, true); fail("Tokenizer unavailable") }
         catch (e: IdentityRejected) { assertEquals("TOKENIZER_UNAVAILABLE", e.code) }
+    }
+    @Test fun legacyAthenaProfileLoadsThenMigratesWithHistoryAsBackup() {
+        val created = repository.create(ProfileDraft.preset(PersonaPreset.PANDORE))
+        val owner = repository.create(ProfileDraft("Mon Athéna perso", PersonaPreset.NEUTRAL, created.draft.defaults))
+        // Rewrite revision 1 exactly as a pre-GENESIS-1.2 build stored it (preset ATHENA, name Athéna).
+        val legacy = IdentityCodec.decode(ProfileCodec.encode(created.reference.id, 1, created.draft)).toMutableMap()
+        legacy["preset"] = "ATHENA"; legacy["name"] = "Athéna"
+        val bytes = IdentityCodec.canonical(legacy)
+        repository.close()
+        SQLiteDatabase.openDatabase(path.absolutePath, null, SQLiteDatabase.OPEN_READWRITE).use {
+            it.execSQL("UPDATE profile_revisions SET payload=?, digest=? WHERE profile_id=?",
+                arrayOf<Any>(bytes, ProfileCodec.digest(bytes), created.reference.id))
+        }
+        repository = ProfileRepository(context)
+        val old = repository.read(created.reference.id)
+        assertEquals(PersonaPreset.PANDORE, old.draft.preset)        // old id still readable
+        assertEquals("Athéna", old.draft.name)
+        val migrated = repository.migrateLegacyNames()
+        assertEquals(listOf(old.reference.id), migrated.map { it.id })
+        assertEquals("Pandore", repository.read(created.reference.id).draft.name)
+        assertEquals(2L, repository.read(created.reference.id).reference.revision)
+        assertEquals("Athéna", repository.read(created.reference.id, 1).draft.name)   // backup kept in history
+        assertEquals("Mon Athéna perso", repository.read(owner.reference.id).draft.name)  // owner's own name untouched
+        assertTrue(repository.migrateLegacyNames().isEmpty())                            // idempotent
     }
     @Test(expected = IllegalArgumentException::class) fun unsupportedNumericalTuningIsRejected() {
         PersonaParameters(101, 60, 100, true, PersonaStyle.ELEGANT)

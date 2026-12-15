@@ -6,7 +6,7 @@ import org.junit.Assert.*
 import org.junit.Test
 
 internal fun stylePlan(request: SpeechRequest): LocalProsodyPlan =
-    (ProsodyPlannerAdapter.prepare(request.plan,ExpressionStyleProfiles.athena(),{ p ->
+    (ProsodyPlannerAdapter.prepare(request.plan,ExpressionStyleProfiles.pandore(),{ p ->
         LocalProsodyPlanner.prepareWith(p) { PreparedText(it,longArrayOf(1,2),0) }
     }) as ProsodyPlanningResult.Ready).plan
 internal fun styleRequest(): SpeechRequest {

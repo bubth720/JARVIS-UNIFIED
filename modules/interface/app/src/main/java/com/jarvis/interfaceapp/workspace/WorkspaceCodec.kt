@@ -37,7 +37,8 @@ object WorkspaceCodec {
             v.getValue("visible").jsonArray.map { PanelId.valueOf(str(it)) }.also { require(it.distinct().size==it.size) }.toSet())
         val p=r.getValue("persona").jsonObject
         fun parameters(o:JsonObject)=PersonaParameters(number(o,"frankness"),number(o,"humour"),number(o,"initiative"),flag(o,"tutoiement"),PersonaStyle.valueOf(str(o.getValue("style"))))
-        val draft=ProfileDraft(str(p.getValue("name")),PersonaPreset.valueOf(str(p.getValue("preset"))),parameters(p.getValue("defaults").jsonObject),
+        val storedName=str(p.getValue("name"))   // LEGACY (GENESIS 1.2): "Athéna"/"ATHENA" are read back as Pandore
+        val draft=ProfileDraft(if(storedName in LEGACY_PANDORE_NAMES)"Pandore" else storedName,PersonaPreset.fromStored(str(p.getValue("preset"))),parameters(p.getValue("defaults").jsonObject),
             p.getValue("overrides").jsonObject.map { (k,x)->PersonaContext.valueOf(k) to parameters(x.jsonObject) }.toMap(),
             p.getValue("interests").jsonArray.map { SimulatedInterest.valueOf(str(it)) }.toSet(),
             p.getValue("rules").jsonArray.map { LexicalRule(LexicalToken.valueOf(str(it.jsonObject.getValue("source"))),LexicalToken.valueOf(str(it.jsonObject.getValue("target")))) })
@@ -71,3 +72,6 @@ object WorkspaceCodec {
         return LayoutCodec.decode(bytes).also { require(it.issue==null) }.layouts.also(::validateLayouts)
     }
 }
+
+/** LEGACY (GENESIS 1.2): display names saved before Athena was renamed Pandore. */
+val LEGACY_PANDORE_NAMES=setOf("Athéna","Athena")

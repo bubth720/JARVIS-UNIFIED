@@ -124,11 +124,11 @@ class ScreenTourTest {
                         val pad = b.width() / 2
                         val x = (b.left - pad).coerceAtLeast(0); val y = (b.top - pad).coerceAtLeast(0)
                         val crop = Bitmap.createBitmap(full, x, y, minOf(b.width() + 2 * pad, full.width - x), minOf(b.height() + 2 * pad, full.height - y))
-                        File(dir, "tour-30-avatar-athena-gros-plan.png").outputStream().use { check(crop.compress(Bitmap.CompressFormat.PNG, 100, it)) }
-                        index.put(JSONObject().put("file", "tour-30-avatar-athena-gros-plan").put("screen", "Avatar Athéna (rendu procédural 2D, gros plan au repos)").put("status", "captured"))
+                        File(dir, "tour-30-avatar-pandore-gros-plan.png").outputStream().use { check(crop.compress(Bitmap.CompressFormat.PNG, 100, it)) }
+                        index.put(JSONObject().put("file", "tour-30-avatar-pandore-gros-plan").put("screen", "Avatar Pandore (rendu procédural 2D, gros plan au repos)").put("status", "captured"))
                     }
                 } else {
-                    index.put(JSONObject().put("file", "tour-30-avatar-athena-gros-plan").put("screen", "Avatar Athéna")
+                    index.put(JSONObject().put("file", "tour-30-avatar-pandore-gros-plan").put("screen", "Avatar Pandore")
                         .put("status", "unavailable").put("reason", "Avatar non affiché par cette configuration de l'application"))
                 }
                 dev.setOrientationLandscape(); shot("40-paysage", "Écran principal en paysage"); dev.setOrientationNatural()

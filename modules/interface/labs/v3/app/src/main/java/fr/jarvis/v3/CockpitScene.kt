@@ -443,7 +443,7 @@ private fun SettingsPanel(app: ConvApp, gov: PerformanceGovernor, ui: V3UiState,
         }
     }
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(vertical = 6.dp)) {
-        Text("Avatar d'Athéna (portrait 2D original)", style = Holo.body, modifier = Modifier.weight(1f))
+        Text("Avatar de Pandore (portrait 2D original)", style = Holo.body, modifier = Modifier.weight(1f))
         Switch(ui.showAvatar, { ui.showAvatar = it; app.getSharedPreferences("ui", android.content.Context.MODE_PRIVATE).edit().putBoolean("avatar", it).apply() },
             modifier = Modifier.testTag("avatar-toggle"), colors = SwitchDefaults.colors(checkedTrackColor = Holo.cyan))
     }
@@ -460,7 +460,7 @@ private fun PersonaSection(app: ConvApp) {
     fun set(n: PersonaSettings) { p = n; app.applyPersona(n) }
     Text("PERSONNALITÉ", style = Holo.label); Spacer(Modifier.height(6.dp))
     Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        Pill("Athéna (chaleureuse, malicieuse)", "persona-athena", active = p.profileName == PersonaSettings.ATHENA.profileName) { set(PersonaSettings.ATHENA.copy(tutoiement = p.tutoiement)) }
+        Pill("Pandore (chaleureuse, malicieuse)", "persona-pandore", active = p.profileName == PersonaSettings.PANDORE.profileName) { set(PersonaSettings.PANDORE.copy(tutoiement = p.tutoiement)) }
         Pill("Neutre (sobre)", "persona-neutral", active = p.profileName == PersonaSettings.NEUTRAL.profileName) { set(PersonaSettings.NEUTRAL.copy(tutoiement = p.tutoiement)) }
     }
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(vertical = 4.dp)) {

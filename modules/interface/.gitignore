@@ -7,7 +7,10 @@ local.properties
 
 # Private artistic reference: never publish the user-provided source.
 ATHENA_REFERENCE_OFFICIELLE.png
+# (LEGACY name above kept ignored: Athena = former name of Pandore)
 .private-avatar/
 # AVA-04 proposals and approval receipts remain private until explicit review.
 /artifacts/athena-private/
+/artifacts/pandore-private/
+PANDORE_REFERENCE_OFFICIELLE.png
 __pycache__/

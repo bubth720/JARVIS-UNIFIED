@@ -114,11 +114,19 @@ class ConvApp : Application() {
 /** Persists the owner's persona parameters (CORE identity profile values), app-private. */
 class PersonaStore(private val prefs: android.content.SharedPreferences) {
     fun load(): PersonaSettings = runCatching {
-        if (!prefs.contains("profile")) return PersonaSettings.ATHENA
-        PersonaSettings(prefs.getString("profile", "Athéna")!!, prefs.getInt("frankness", 75), prefs.getInt("humour", 60), prefs.getInt("initiative", 100),
+        if (!prefs.contains("profile")) return PersonaSettings.PANDORE
+        migrateLegacyName()
+        PersonaSettings(prefs.getString("profile", PersonaSettings.PANDORE.profileName)!!, prefs.getInt("frankness", 75), prefs.getInt("humour", 60), prefs.getInt("initiative", 100),
             prefs.getBoolean("tutoiement", true), prefs.getBoolean("elegant", true),
             rendering = PersonaSettings.Rendering.valueOf(prefs.getString("rendering", "COMPACT")!!))
-    }.getOrDefault(PersonaSettings.ATHENA)
+    }.getOrDefault(PersonaSettings.PANDORE)
+
+    /** LEGACY (GENESIS 1.2): a profile saved as "Athéna" becomes "Pandore"; the old value is kept in "profile_legacy". */
+    private fun migrateLegacyName() {
+        val old = prefs.getString("profile", null) ?: return
+        if (old !in PersonaSettings.LEGACY_PANDORE_NAMES) return
+        prefs.edit().putString("profile_legacy", old).putString("profile", PersonaSettings.PANDORE.profileName).commit()
+    }
 
     fun save(p: PersonaSettings) {
         prefs.edit().putString("profile", p.profileName).putInt("frankness", p.frankness).putInt("humour", p.humour).putInt("initiative", p.initiative)

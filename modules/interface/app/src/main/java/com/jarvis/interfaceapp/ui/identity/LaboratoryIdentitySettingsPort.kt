@@ -10,7 +10,7 @@ class LaboratoryIdentitySettingsPort(private val elapsedMs: () -> Long = { Syste
     private val pending=linkedMapOf<String,ProfileProposal>()
     private var closed=false
     init {
-        listOf("00000000-0000-0000-0000-000000000001" to PersonaPreset.ATHENA,
+        listOf("00000000-0000-0000-0000-000000000001" to PersonaPreset.PANDORE,
             "00000000-0000-0000-0000-000000000002" to PersonaPreset.NEUTRAL).forEach { (id,preset) ->
             val d=freezeDraft(ProfileDraft.preset(preset));rows[id]=mutableListOf(ProfileView(ProfileReference(id,1,draftDigest(d)),d))
         }

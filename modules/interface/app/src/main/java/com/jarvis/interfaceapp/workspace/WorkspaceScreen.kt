@@ -66,7 +66,7 @@ fun WorkspaceScreen(controller:WorkspaceController,layouts:Layouts,restore:(Layo
                         })
                     } } }
                 }
-                "Avatar" -> com.jarvis.interfaceapp.avatar.athena.AthenaAvatar(Modifier.fillMaxWidth(),portraitHeight=360.dp,studio=true)
+                "Avatar" -> com.jarvis.interfaceapp.avatar.pandore.PandoreAvatar(Modifier.fillMaxWidth(),portraitHeight=360.dp,studio=true)
                 "Dispositions" -> LayoutLibrary(w,controller,layouts,restore) {notice=it}
                 "Personnalité" -> LocalPersonaEditor(w.persona,{next->controller.change { require(it.persona==w.persona) {"Préférences changées depuis l’aperçu"};it.copy(persona=next) }})
                 "Modules" -> ModuleManager(w.packages,controller)

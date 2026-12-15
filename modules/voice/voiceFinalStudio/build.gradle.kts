@@ -16,7 +16,7 @@ android {
     compileSdk = 35
     defaultConfig {
         applicationId = "com.jarvis.voice.studio.final01"
-        manifestPlaceholders["voiceLabLabel"]="Athéna · VOICE FINAL-01 expérimental"
+        manifestPlaceholders["voiceLabLabel"]="Pandore · VOICE FINAL-01 expérimental"
         minSdk = 26
         targetSdk = 35
         versionCode = 1

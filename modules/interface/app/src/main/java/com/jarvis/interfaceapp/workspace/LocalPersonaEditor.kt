@@ -27,7 +27,7 @@ internal fun LocalPersonaEditor(saved:LocalPersona,save:(LocalPersona)->Unit) {
     fun update(next:PersonaParameters) {
         draft=draft.copy(profile=if(key==null)p.copy(defaults=next) else p.copy(overrides=p.overrides+(key to next)))
     }
-    Text("Athéna / formulation locale",style=MaterialTheme.typography.titleLarge)
+    Text("Pandore / formulation locale",style=MaterialTheme.typography.titleLarge)
     Text("Préférences de présentation autorisées sur cet appareil. Aucun profil propriétaire CORE modifié, aucune personnalité distante activée. Prévisualisations déterministes, sans IA.")
     FlowRow(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
         listOf("DEFAULT","DAILY","WORK","URGENT").forEach { value->FilterChip(context==value,{context=value},label={Text(when(value){"DEFAULT"->"Défauts";"DAILY"->"Quotidien";"WORK"->"Travail";else->"Urgence"})}) }

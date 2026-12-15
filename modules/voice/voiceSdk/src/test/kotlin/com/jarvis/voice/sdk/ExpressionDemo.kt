@@ -5,7 +5,7 @@ import com.jarvis.voice.pocket.*
 
 fun main() {
     val request=styleRequest()
-    for(style in listOf(ExpressionStyleProfiles.neutral(),ExpressionStyleProfiles.athena())) {
+    for(style in listOf(ExpressionStyleProfiles.neutral(),ExpressionStyleProfiles.pandore())) {
         val plan=(ProsodyPlannerAdapter.prepare(request.plan,style,{ p -> LocalProsodyPlanner.prepareWith(p) { PreparedText(it,longArrayOf(1,2),0) } }) as ProsodyPlanningResult.Ready).plan
         val result=ExpressionRenderer.renderWith(plan,CancellationToken()) { _,_,sink ->
             sink(FloatArray(240));GenerationMetrics(1.0,1.0,1.0,.01,1,2,true)

@@ -67,7 +67,7 @@ class WorkspaceTest {
         ModuleId.entries.forEach {assertNotEquals(ModuleHealth.CONNECTED,UnavailableModuleAdapter(it).observe().health);assertNotEquals(ModuleHealth.CONNECTED,SimulatedModuleAdapter(it).observe().health)}
     }
     @Test fun localPreviewHonoursContextPolicyAndAddress() {
-        val p=LocalPersona(ProfileDraft.preset(PersonaPreset.ATHENA).copy(defaults=PersonaParameters(80,100,100,false,PersonaStyle.ELEGANT)),90)
+        val p=LocalPersona(ProfileDraft.preset(PersonaPreset.PANDORE).copy(defaults=PersonaParameters(80,100,100,false,PersonaStyle.ELEGANT)),90)
         assertTrue(preview(p,PersonaContext.WORK).contains("Vous"))
         val effective=ReadOnlyPersonalityPreview.create(p.profile,PersonaContext.URGENT).effective
         assertEquals(0,effective.humour);assertEquals(40,effective.initiative)
@@ -164,5 +164,13 @@ class WorkspaceTest {
         }
         assertNotEquals(baseline,preview(base.copy(detail=90),PersonaContext.DAILY))
         assertFalse(preview(base,PersonaContext.URGENT).contains("circuits"))
+    }
+    @Test fun legacyAthenaWorkspaceIsReadAsPandore() {
+        val saved=String(WorkspaceCodec.encode(Workspace(),kotlinx.serialization.json.JsonObject(emptyMap())))
+        val legacy=saved.replace("\"name\":\"Pandore\"","\"name\":\"Athéna\"").replace("\"preset\":\"PANDORE\"","\"preset\":\"ATHENA\"")
+        org.junit.Assert.assertNotEquals(saved,legacy)
+        val read=WorkspaceCodec.decode(legacy.toByteArray()).persona.profile
+        org.junit.Assert.assertEquals("Pandore",read.name)
+        org.junit.Assert.assertEquals(PersonaPreset.PANDORE,read.preset)
     }
 }

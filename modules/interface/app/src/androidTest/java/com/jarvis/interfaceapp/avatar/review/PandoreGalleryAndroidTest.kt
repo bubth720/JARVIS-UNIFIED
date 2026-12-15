@@ -17,7 +17,7 @@ import java.io.File
 
 /** Public regression uses synthetic assets. Optional private review is emulator-only,
  * read from a deliberately provisioned file, never from APK resources or CI artifacts. */
-class AthenaGalleryAndroidTest {
+class PandoreGalleryAndroidTest {
     @get:Rule val compose=createAndroidComposeRule<ComponentActivity>()
     @Test fun galleryIsReviewOnlyAndUsesTheRealV2Validator() {
         val instrumentation=InstrumentationRegistry.getInstrumentation()
@@ -36,9 +36,9 @@ class AthenaGalleryAndroidTest {
             assertTrue(pack.manifest.frames.all { it.mode==RenderMode.IMAGE_REPLACEMENT })
         }
         var closed=false
-        compose.setContent { JarvisTheme { AthenaGalleryScreen(pack) { closed=true } } }
-        compose.onNodeWithTag("athena-review-gallery").assertIsDisplayed()
-        compose.onNodeWithTag("athena-review-status").assertTextContains("ART_REVIEW_PENDING",substring=true)
+        compose.setContent { JarvisTheme { PandoreGalleryScreen(pack) { closed=true } } }
+        compose.onNodeWithTag("pandore-review-gallery").assertIsDisplayed()
+        compose.onNodeWithTag("pandore-review-status").assertTextContains("ART_REVIEW_PENDING",substring=true)
         compose.onNodeWithText("Publier").assertDoesNotExist()
         if(privateReview) {
             val directory=File(context.filesDir,"ava04-review-captures").apply { mkdirs() }
@@ -53,11 +53,11 @@ class AthenaGalleryAndroidTest {
             capture("gallery")
             for(frame in pack.manifest.frames) {
                 val label="${frame.key.state}-${frame.key.expression}-${frame.key.perspective}"
-                compose.onNodeWithTag("athena-review-$label").performScrollTo().assertIsDisplayed()
+                compose.onNodeWithTag("pandore-review-$label").performScrollTo().assertIsDisplayed()
                 capture(label)
             }
         }
-        compose.onNodeWithTag("athena-review-close").performScrollTo().performClick()
+        compose.onNodeWithTag("pandore-review-close").performScrollTo().performClick()
         compose.runOnIdle { assertTrue(closed) }
     }
 }
