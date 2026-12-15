@@ -1,0 +1,47 @@
+{
+ "anchor": "078d95d66592d9a7a1ca3ed8089a36dc8ffd062f",
+ "decisions": [
+  "2026-12-15: A02 tower profile (lot M)",
+  "2026-12-15: Athena renamed Pandore (lot P)"
+ ],
+ "files": {
+  "modules/llm/a02/native/CMakeLists.txt": {
+   "mode": "100644",
+   "sha256": "12ca6ff000f4409c7b49685149b632cab2e2828a525f9c2a24e1060dc3003fec"
+  },
+  "modules/llm/a02/native/a02_bridge.cpp": {
+   "mode": "100644",
+   "sha256": "3a42dee378f11d501f0541d6fd7998e0aa58979c490e758462ca2bc93a04413c"
+  },
+  "modules/llm/a02/native/a02_snapshot.h": {
+   "mode": "100644",
+   "sha256": "2220b0c832afa2337c3da145d2e066999a967cbbeebad6def5a30aa971ed7804"
+  },
+  "modules/llm/a02/native/a02_tower.h": {
+   "mode": "100644",
+   "sha256": "5eea06505af66e52afc7e6756bf67175ca6a0afee09820625fcc2de6e4de2b58"
+  },
+  "modules/llm/a02/tests/a02_snapshot_test.cpp": {
+   "mode": "100644",
+   "sha256": "901e7b61e12d963965569c98f659c829fd540ece771019fa8cbc619b78e032e2"
+  },
+  "modules/llm/a02/tests/jni/SealedNativeBridge.java": {
+   "mode": "100644",
+   "sha256": "7f9961d37e9c40f73d57880f60234ac607a27a1582c01c93fd266a01c254c4c5"
+  },
+  "modules/llm/a02/tests/jni/tower/TowerProfileTest.java": {
+   "mode": "100644",
+   "sha256": "677bd2692a501879e2dc9c7cdcb918fe8a87665f9832408a3f8a269c93218725"
+  },
+  "modules/llm/tools/test-a02-native.sh": {
+   "mode": "100755",
+   "sha256": "057a40c8426b618899dd6f6644ca7546cc5737d4d1359b97f9e09086671323a9"
+  },
+  "modules/llm/tools/test-a02-tower.sh": {
+   "mode": "100755",
+   "sha256": "f01ee8330156ec8dfeb98a1194c9ff98c94bded3260a3e7ca869b7914d436641"
+  }
+ },
+ "removed": [],
+ "schema": "jarvis.genesis-1.2.overlay/1"
+}

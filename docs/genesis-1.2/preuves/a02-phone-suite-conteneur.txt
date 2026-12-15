@@ -1,0 +1,14 @@
+100% tests passed, 0 tests failed out of 1
+PASS path-loader-not-exported
+PASS malformed-gguf-refused-by-protected-loader-after-sealing: M?tadonn?es GGUF invalides | llama: gguf_init_from_reader: invalid magic characters: '??>]', expected 'GGUF' 
+PASS wrong-sha
+PASS wrong-size
+PASS budget
+PASS invalid-fd
+PASS cancel-before-load: Calcul natif arr?t?
+PASS 100-refused-cycles
+PASS no-fd-leak-after-refusals
+PASS generate-without-model-refused
+PASS v1b-output-ceiling-without-model-refused
+PASS v1b-count-turns-without-model-refused
+{"suite":"a02-jni","platform":"linux-host-x86_64","passed":12,"realModel":false,"android":false}

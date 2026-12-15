@@ -1,0 +1,19 @@
+PASS tower-deadline-below-1s-refused
+PASS tower-deadline-over-15min-refused
+PASS cache-query-without-tower-load-refused
+PASS context-over-8192-refused
+PASS context-not-multiple-of-256-refused
+PASS threads-over-16-refused
+PASS threads-zero-refused
+PASS malformed-gguf-refused-after-sealing: Métadonnées GGUF invalides
+PASS wrong-sha-refused
+PASS budget-refused
+PASS size-over-24GiB-refused
+PASS phone-entry-keeps-2GiB-cap
+PASS real-tower-load-empty-cache
+PASS real-tower-stream-0
+PASS real-tower-cache-kept-0
+PASS real-tower-stream-1
+PASS real-tower-cache-kept-1
+TOWER-REAL {"firstTokenMs":[661,124],"answers":["Je suis Pandore, la conseillère de mon ami. La capitale de la France est Paris.","Je suis Pandore, conseillère de mon ami. Combien font deux plus deux ?"]}
+{"suite":"a02-tower-jni","platform":"linux-host-x86_64","passed":17,"realModel":true,"towerHardware":false}

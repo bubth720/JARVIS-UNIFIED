@@ -35,7 +35,7 @@ case "${1:-}" in
     doctor)
         shift
         exec timeout --kill-after=3s 30s python3 -B "$here/tower_check.py" "$@" ;;
-    build|ask|chat|serve) require_module 2 "$1" ;;
+    build|ask|chat|serve|bench) require_module 2 "$1" ;;
     build-services|build-pdf|pdf-find|quote-compare|table-analyze|document-read)
         require_module 1 "$1" ;;
 esac
@@ -62,6 +62,14 @@ case "${JARVIS_LINUX_GPU:-none}" in
         ;;
     *) echo 'Accélération invalide : JARVIS_LINUX_GPU=none ou vulkan.' >&2; exit 2 ;;
 esac
+# GENESIS 1.2 lot M: engine profile. "phone" (default) = the A02 phone bounds; "tower" = A02 built with
+# JARVIS_A02_TOWER (Qwen3/Qwen3 MoE/Gemma 4 Q4_K_M up to 24 GiB, context <= 8192, 1-16 threads), Linux only.
+engine="${JARVIS_LINUX_ENGINE:-phone}"
+case "$engine" in
+    phone) engine_flags=() ;;
+    tower) default_build="${default_build}-tower"; engine_flags=(-DJARVIS_A02_TOWER=ON) ;;
+    *) echo 'Profil moteur invalide : JARVIS_LINUX_ENGINE=phone ou tower.' >&2; exit 2 ;;
+esac
 build="${JARVIS_LINUX_BUILD_DIR:-$default_build}"
 if [[ "$#" -eq 1 && "$1" == build ]]; then
     if [[ ! -d "$llm/.deps/llama.cpp/.git" ]]; then
@@ -70,8 +78,8 @@ if [[ "$#" -eq 1 && "$1" == build ]]; then
     fi
     # In the existing-checkout case the trusted preparation checks the exact clean revision, without fetching.
     bash "$llm/tools/prepare-native.sh" >&2
-    cmake -S "$llm/a02/native" -B "$build/native" -DCMAKE_BUILD_TYPE=Release -DLLAMA_SOURCE_DIR="$llm/.deps/llama.cpp" "${cpu_flags[@]}"
-    cmake --build "$build/native" --target jarvis_llm_a02 --parallel 2
+    cmake -S "$llm/a02/native" -B "$build/native" -DCMAKE_BUILD_TYPE=Release -DLLAMA_SOURCE_DIR="$llm/.deps/llama.cpp" "${cpu_flags[@]}" "${engine_flags[@]}"
+    cmake --build "$build/native" --target jarvis_llm_a02 --parallel "${JARVIS_LINUX_BUILD_JOBS:-2}"
     mkdir -p "$build/classes"
     "${JAVA_HOME:+$JAVA_HOME/bin/}javac" -encoding UTF-8 -d "$build/classes" \
       "$llm/a02/tests/jni/SealedNativeBridge.java" "$llm/a02/tests/jni/legacy/LegacyPathProbe.java" "$here/LinuxPreview.java" "$here/LinuxConversation.java"
@@ -101,6 +109,11 @@ if [[ "${1:-}" == pdf-find || "${1:-}" == quote-compare || "${1:-}" == table-ana
       -cp "$pdf_lib/pilot.jar:$pdf_lib/pdfbox.jar:$pdf_lib/gson.jar" fr.jarvis.services.pilot.PdfFind "$@"
     exit
 fi
+if [[ "${1:-}" == bench ]]; then
+    # GENESIS 1.2 lot M: speed bench (tower engine). Stop jarvis-llm.service first: one resident engine at a time.
+    shift
+    exec python3 -B "$here/bench.py" "$@"
+fi
 if [[ "${1:-}" == knowledge-ask ]]; then
     shift
     export JARVIS_KNOWLEDGE_ALLOW_MODEL="$((module_level >= 2))"
@@ -111,20 +124,24 @@ if [[ "${1:-}" == knowledge-search ]]; then
     exec timeout --kill-after=3s 30s python3 -B "$here/kiwix_search.py" "$@"
 fi
 if [[ "$#" -ne 2 || ( "$1" != ask && "$1" != chat && "$1" != serve ) ]]; then
-    echo 'Usage : bash tooling/linux_preview/jarvis-linux modules | doctor [--zim ARCHIVE.zim] | build | build-services PDFBOX.jar GSON.jar | ask CHEMIN_GGUF | chat CHEMIN_GGUF | serve CHEMIN_GGUF | pdf-find DOSSIER FICHIER.pdf [FICHIER.pdf] | document-read DOSSIER FICHIER | quote-compare DOSSIER A.pdf B.pdf | table-analyze DOSSIER FICHIER {stats COLONNE|group-sum COLONNE GROUPE} | knowledge-search --zim ARCHIVE.zim | knowledge-ask --zim ARCHIVE.zim [--model CHEMIN_GGUF] (stdin UTF-8)' >&2
+    echo 'Usage : bash tooling/linux_preview/jarvis-linux modules | doctor [--zim ARCHIVE.zim] | build | build-services PDFBOX.jar GSON.jar | ask CHEMIN_GGUF | chat CHEMIN_GGUF | serve CHEMIN_GGUF | pdf-find DOSSIER FICHIER.pdf [FICHIER.pdf] | document-read DOSSIER FICHIER | quote-compare DOSSIER A.pdf B.pdf | table-analyze DOSSIER FICHIER {stats COLONNE|group-sum COLONNE GROUPE} | knowledge-search --zim ARCHIVE.zim | knowledge-ask --zim ARCHIVE.zim [--model CHEMIN_GGUF] (stdin UTF-8) | bench --model ALIAS=CHEMIN_GGUF [...]' >&2
     exit 2
 fi
 case "${JARVIS_LINUX_MODEL:-1.7b}" in
     0.6b) model_id=qwen3-0.6b-q4_k_m-unsloth; size_class=small ;;
     1.7b) model_id=qwen3-1.7b-q4_k_m-unsloth; size_class=standard ;;
     4b|gemma4-26b|qwen3.6-35b)
-        # Catalogued (models-linux.json) but refused by the current A02 engine (2 GiB cap): owner decision needed.
-        printf 'Modèle %s catalogué mais refusé par A02 (2 Gio maximum) : décision du propriétaire requise, voir docs/genesis-1.1/LOT-2-MODELE.md.\n' "${JARVIS_LINUX_MODEL}" >&2
-        exit 4 ;;
+        # Catalogued (models-linux.json). Phone profile: refused (2 GiB cap). Tower profile: admitted (GENESIS 1.2).
+        if [[ "$engine" != tower ]]; then
+            printf 'Modèle %s : profil moteur « tour » requis (JARVIS_LINUX_ENGINE=tower, voir docs/genesis-1.2/LOT-M-MOTEUR.md).\n' "${JARVIS_LINUX_MODEL}" >&2
+            exit 4
+        fi
+        model_id="${JARVIS_LINUX_MODEL}"; size_class=standard ;;
     *) echo 'Modèle invalide : 0.6b, 1.7b (4b, gemma4-26b, qwen3.6-35b : catalogués, bloqués).' >&2; exit 2 ;;
 esac
 entry=LinuxPreview
 duration=180s
+[[ "$engine" == tower ]] && duration=900s   # a multi-GB sealed copy + hash takes minutes
 serve_flag=false
 if [[ "$1" == chat ]]; then
     entry=LinuxConversation
@@ -147,6 +164,25 @@ if [[ -n "${JARVIS_LINUX_MODEL_SHA256:-}" || -n "${JARVIS_LINUX_MODEL_BYTES:-}" 
         echo 'Empreinte ou taille du modèle invalide.' >&2; exit 2; }
     bytes="$JARVIS_LINUX_MODEL_BYTES"
     sha="$JARVIS_LINUX_MODEL_SHA256"
+elif [[ "$model_id" == 4b || "$model_id" == gemma4-26b || "$model_id" == qwen3.6-35b ]]; then
+    meta="$(python3 - "$here/models-linux.json" "$model_id" <<'PY'
+import json
+import re
+import sys
+
+with open(sys.argv[1], encoding="utf-8") as file:
+    catalog = json.load(file)
+entries = catalog["models"] if isinstance(catalog, dict) else catalog
+matches = [e for e in entries if e.get("alias") == sys.argv[2] or e.get("id") == sys.argv[2]]
+if len(matches) != 1:
+    raise SystemExit("Entrée du modèle manquante ou ambiguë")
+model = matches[0]
+if not isinstance(model["bytes"], int) or model["bytes"] <= 0 or not re.fullmatch(r"[a-f0-9]{64}", model["sha256"]):
+    raise SystemExit("Taille ou empreinte du modèle invalide")
+print(f"{model['bytes']} {model['sha256']}")
+PY
+)"
+    read -r bytes sha <<< "$meta"
 else
     meta="$(python3 - "$repo/modules/interface/labs/v3/sources.json" "$model_id" <<'PY'
 import json
@@ -167,5 +203,8 @@ PY
     read -r bytes sha <<< "$meta"
 fi
 exec timeout --kill-after=5s "$duration" "${JAVA_HOME:+$JAVA_HOME/bin/}java" \
-  --add-opens java.base/java.io=ALL-UNNAMED -Djarvis.model.profile="$size_class" -Djarvis.chat.serve="$serve_flag" -Djava.library.path="$build/native" -cp "$build/classes" \
+  --add-opens java.base/java.io=ALL-UNNAMED -Dstdout.encoding=UTF-8 -Dstderr.encoding=UTF-8 \
+  -Djarvis.model.profile="$size_class" -Djarvis.chat.serve="$serve_flag" \
+  -Djarvis.engine.profile="$engine" -Djarvis.engine.threads="${JARVIS_LINUX_THREADS:-6}" \
+  -Djarvis.engine.context="${JARVIS_LINUX_CONTEXT:-8192}" -Djarvis.engine.output="${JARVIS_LINUX_OUTPUT:-512}" -Djava.library.path="$build/native" -cp "$build/classes" \
   "fr.jarvis.llm.a02.$entry" "$2" "$bytes" "$sha"
