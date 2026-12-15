@@ -27,7 +27,7 @@ Décisions appliquées :
 
 | Domaine | Statut | Preuve ou raison |
 |---|---|---|
-| Lot 0 : consolidation (#59, pilote PDF, Kiwix, BRANCH-STATUS, plan de fusion #43–#54, archivage) | **JAUNE** | `LOT-0-CONSOLIDATION.md` ; aucune fusion vers `main` ni archivage effectués (décision du propriétaire) |
+| Lot 0 : consolidation (#59, pilote PDF, Kiwix, `docs/genesis-1.1/BRANCH-STATUS.csv`, plan de fusion #43–#54, archivage) | **JAUNE** | `LOT-0-CONSOLIDATION.md` ; aucune fusion vers `main` ni archivage effectués (décision du propriétaire) |
 | Lot 4 : mémoire consentie serveur | **JAUNE** | 24 tests : texte exact, silence = refus, refus jamais persisté, rappel fermé par défaut, SENSITIVE jamais rappelée ni apprise, consentement d'apprentissage distinct, contexte cité `[M1]`, effacement sécurisé ; migration 2 → 3 |
 | Lot 4 : ADR du doublon CORE / SERVICES | **ORANGE** (proposée) | `docs/DECISIONS/ADR-003-…` : CORE comme référence, SERVICES conservé ; rien n'est supprimé ; décision du propriétaire attendue |
 | Lot 4 : chiffrement LUKS | **ROUGE** | Documenté (`LOT-4-MEMOIRE.md`), étape physique |
@@ -195,6 +195,12 @@ Détails : `SMOKE-20261215.md`, `preuves/`.
 | Serveur réel | `test_llm_server.py` (`JARVIS_LLM_TEST_MODEL`, `JARVIS_LINUX_BUILD_DIR`) |
 | PDF réel | `JARVIS_PDF_TEST_BUILD_DIR` |
 | Mesures brutes | `docs/genesis-1.1/preuves/*.json` |
+
+### Garde « legacy-context » (CI de la PR #60)
+
+La première CI de la PR #60 a échoué sur le garde d'historique : `audit/final-01/BRANCH-STATUS.csv`, `audit/final-01/EVOLUTION-LEARNING-PLAN.md` et `README.md` avaient été modifiés. Le garde n'a pas été touché. Ces fichiers sont revenus à leur version de référence et les mises à jour vivent désormais dans `docs/genesis-1.1/BRANCH-STATUS.csv` et `docs/genesis-1.1/EVOLUTION-LEARNING-PLAN-GENESIS.md`.
+
+Le lien Kiwix ajouté au `README.md` par #57 (venu de `main`) n'est donc pas porté par cette branche ; il reste présent sur `main`.
 
 ## 15. à 17. Installation, mise à jour, restauration
 

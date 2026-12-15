@@ -4,7 +4,7 @@ A Linux port of the rules qualified in CORE on Android (MemoryApprovalWorkflow, 
 MemoryRecallIndex, MemoryContextAssembler). It is not a second engine: the tables live in the missions
 database (schema 3), so release.py backups, restores, updates and rollbacks cover them.
 
-Invariants (audit/final-01/EVOLUTION-LEARNING-PLAN.md):
+Invariants (audit/final-01/EVOLUTION-LEARNING-PLAN.md, updated by docs/genesis-1.1/EVOLUTION-LEARNING-PLAN-GENESIS.md):
 - only the exact text shown to the owner and confirmed by them is stored; silence (90 s) is a refusal;
 - a rejected candidate is never persisted; a model or document cannot create an approval;
 - a revoked, suspended or expired memory is never recalled;

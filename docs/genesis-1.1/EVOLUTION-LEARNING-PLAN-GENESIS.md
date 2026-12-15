@@ -1,0 +1,9 @@
+# Plan d'évolution et d'apprentissage — mise à jour GENESIS 1.1
+
+Ce fichier complète `audit/final-01/EVOLUTION-LEARNING-PLAN.md`. Ce plan est une preuve historique et le garde « legacy-context » de la CI le protège : il reste donc inchangé. La première ligne ci-dessous remplace la ligne « Entraînement des poids » de ce plan ; les deux suivantes ajoutent deux couches. Toutes les autres frontières du plan s'appliquent sans changement.
+
+| Couche | Ce qu'elle contient | Écrit par | Condition d'écriture | État au 15/12 |
+|---|---|---|---|---|
+| **Entraînement des poids** | Ajustement du LLM | Boucle Linux `tooling/linux_preview/learning/` (GENESIS 1.1, lot 6) | **Interdit sur Android**. Sur la tour : données consenties seulement (souvenirs « utilisables pour l'apprentissage », skills marqués, exemples du propriétaire ; IA externes exclues sans décision écrite) ; entraînement niveau 2 ; promotion **niveau 3, validée mission par mission** ; portes fixes ; retour arrière automatique sous 48 h | Au 15/12 : codé, 20 tests (promotion, rejet, retour arrière via moteur `fixture`) ; 4 essais PEFT réels sur 0,6B en conteneur, **tous rejetés par les portes** ; aucune promotion réelle ; tour non qualifiée (`docs/genesis-1.1/PROTOCOLE-ENTRAINEMENT.md`) |
+| **Mémoire personnelle (serveur)** | Faits et préférences confirmés, côté Linux | `tooling/linux_preview/memory/` (GENESIS 1.1, lot 4) | Mêmes règles que CORE (texte exact, silence = refus, SENSITIVE jamais rappelée ni apprise) ; ADR-003 proposée | Au 15/12 : 24 tests en conteneur ; non synchronisée avec Android |
+| **Skills** | Procédures versionnées approuvées | `tooling/linux_preview/skills/` (GENESIS 1.1, lot 5) | Brouillon inactif jusqu'à l'approbation de l'empreinte ; registre d'outils fermé ; niveau appliqué par le moteur | Au 15/12 : 18 tests (dont le pilote PDF réel) ; non installé sur la tour |

@@ -47,7 +47,7 @@ Lecture des écarts :
 - **`test_import_manifest`** : il a besoin de l'historique Git complet, que l'export n'a pas.
 - **`validate_unified.py` dans le dépôt de travail** : il échoue si `modules/llm/.deps/llama.cpp` (non suivi, produit par la compilation native) est présent, car ce dossier contient des JSON avec commentaires. **Toujours valider sur un export propre**, comme ici.
 
-## 3. État des branches (`audit/final-01/BRANCH-STATUS.csv`)
+## 3. État des branches (`docs/genesis-1.1/BRANCH-STATUS.csv`)
 
 Fichier régénéré par `tooling/consolidation/branch_status.py`, en lecture seule. Méthode :
 

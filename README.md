@@ -1,7 +1,5 @@
 # JARVIS-UNIFIED — référence technique centrale
 
-- [Aperçu Linux : recherche Wikipédia hors ligne](tooling/linux_preview/KIWIX.md)
-
 ## M50-S1B — laboratoire CORE + INTERFACE, 4 novembre 2026
 
 [Réception et téléchargement](docs/m50/s1b-20261104/REPORT.md) : APK testOnly
