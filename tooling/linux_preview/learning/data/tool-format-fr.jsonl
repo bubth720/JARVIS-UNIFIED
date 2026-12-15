@@ -1,0 +1,2 @@
+{"prompt": "Réponds uniquement avec cet objet JSON, sans aucun autre texte : {\"outil\": \"kiwix.fiche\", \"requete\": \"Lune\"}", "expect_json": {"outil": "kiwix.fiche", "requete": "Lune"}}
+{"prompt": "Réponds uniquement avec cet objet JSON, sans aucun autre texte : {\"outil\": \"memory.recall\", \"question\": \"projet\"}", "expect_json": {"outil": "memory.recall", "question": "projet"}}

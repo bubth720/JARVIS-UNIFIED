@@ -1,0 +1,11 @@
+[Unit]
+Description=JARVIS apprentissage : cycle court toutes les 2 heures (consolidation la nuit)
+
+[Timer]
+OnCalendar=*-*-* 00/2:10:00
+# A cycle missed while the tower was off is skipped, never caught up.
+Persistent=false
+RandomizedDelaySec=300
+
+[Install]
+WantedBy=timers.target

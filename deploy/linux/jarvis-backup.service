@@ -1,0 +1,17 @@
+[Unit]
+Description=JARVIS sauvegarde quotidienne vérifiée avec rotation (7 jours, 4 semaines)
+
+[Service]
+Type=oneshot
+Environment=JARVIS_ROOT=%h/.local/share/jarvis
+ExecStart=/usr/bin/python3 -B %h/.local/share/jarvis/current/backup_daily.py
+TimeoutStartSec=30min
+Nice=15
+IOSchedulingClass=idle
+MemoryMax=512M
+PrivateNetwork=yes
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=%h/.local/share/jarvis/state %h/.local/share/jarvis/backups %h/.local/share/jarvis/run
+PrivateTmp=yes

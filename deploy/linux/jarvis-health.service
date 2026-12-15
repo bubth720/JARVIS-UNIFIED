@@ -1,0 +1,19 @@
+[Unit]
+Description=JARVIS santé : documents health-status et gardes (disque plein, surchauffe)
+
+[Service]
+Type=oneshot
+Environment=JARVIS_ROOT=%h/.local/share/jarvis
+ExecStart=/usr/bin/python3 -B %h/.local/share/jarvis/current/health.py
+# Exit 1 means "degraded": recorded, not a unit failure.
+SuccessExitStatus=1
+TimeoutStartSec=60
+Nice=5
+MemoryMax=128M
+PrivateNetwork=yes
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=%h/.local/share/jarvis/state %h/.local/share/jarvis/run
+PrivateTmp=yes
+RestrictAddressFamilies=AF_UNIX

@@ -1,0 +1,28 @@
+[Unit]
+Description=JARVIS modèle de réponse résident (socket Unix privée, aucun port réseau)
+Documentation=file:%h/.local/share/jarvis/current/llm_server.py
+
+[Service]
+Type=simple
+Environment=JARVIS_ROOT=%h/.local/share/jarvis
+Environment=JARVIS_LINUX_BUILD_DIR=%h/.local/share/jarvis/build
+# Promoted model (learning/active.json) first, then models/answer.json: main model, then the 1.7B fallback.
+ExecStart=/usr/bin/python3 -B %h/.local/share/jarvis/current/llm_server.py auto
+Restart=on-failure
+RestartSec=10
+TimeoutStartSec=300
+Nice=0
+# 1.7B Q4_K_M resident needs ~2 GiB; raise only with the owner's decision for a larger main model (LOT-2).
+MemoryMax=4G
+PrivateNetwork=yes
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=%h/.local/share/jarvis/run
+PrivateTmp=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+RestrictAddressFamilies=AF_UNIX
+
+[Install]
+WantedBy=default.target

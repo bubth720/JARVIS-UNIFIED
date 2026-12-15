@@ -409,7 +409,11 @@ def add_mission(db, kind, source, identity, query, origin="owner", priority=50, 
     return job
 
 
-def claim(db, now=None):
+LEARNING_KINDS = ("dataset_curate_v1", "train_adapter_v1", "promote_adapter_v1")
+
+
+def claim(db, now=None, kinds=None, lease=LEASE_SECONDS):
+    """Take the next queued mission, optionally restricted to some kinds (each service runs its own kinds)."""
     t = now_s(now)
     with transaction(db):
         db.execute(
@@ -424,14 +428,16 @@ def claim(db, now=None):
             log(db, "mission_expired", row["id"], now=t)
         if halted(db):
             return None
-        row = db.execute("""SELECT j.* FROM jobs j LEFT JOIN objectives o ON o.id=j.objective
-                            WHERE j.state='queued' AND (j.objective IS NULL OR o.state='active')
-                            ORDER BY j.priority DESC, COALESCE(o.priority,50) DESC, j.rowid LIMIT 1""").fetchone()
+        only = "" if kinds is None else f" AND j.kind IN ({','.join('?' * len(kinds))})"
+        row = db.execute(f"""SELECT j.* FROM jobs j LEFT JOIN objectives o ON o.id=j.objective
+                            WHERE j.state='queued' AND (j.objective IS NULL OR o.state='active'){only}
+                            ORDER BY j.priority DESC, COALESCE(o.priority,50) DESC, j.rowid LIMIT 1""",
+                         tuple(kinds or ())).fetchone()
         if row is None:
             return None
         token = uuid.uuid4().hex
         db.execute("UPDATE jobs SET state='running',attempts=attempts+1,token=?,lease_seconds=? WHERE id=?",
-                   (token, t + LEASE_SECONDS, row["id"]))
+                   (token, t + lease, row["id"]))
         log(db, "mission_claimed", row["id"], {"attempt": row["attempts"] + 1}, now=t)
     return dict(row, token=token, attempts=row["attempts"] + 1)
 

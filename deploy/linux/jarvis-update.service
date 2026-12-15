@@ -1,0 +1,22 @@
+[Unit]
+Description=JARVIS grande mise à jour : évaluation, rapport et une demande d'accord au propriétaire
+After=jarvis-learning.service
+
+[Service]
+Type=oneshot
+Environment=JARVIS_ROOT=%h/.local/share/jarvis
+Environment=JARVIS_LEARNING_BACKEND=peft
+ExecStart=%h/.local/share/jarvis/bin/jarvis-learning-cycle update
+TimeoutStartSec=3h
+Nice=15
+IOSchedulingClass=idle
+MemoryMax=12G
+CPUQuota=600%
+PrivateNetwork=yes
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=%h/.local/share/jarvis/state %h/.local/share/jarvis/run
+PrivateTmp=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes

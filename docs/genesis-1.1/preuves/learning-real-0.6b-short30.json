@@ -1,0 +1,57 @@
+{
+ "started": "2026-12-15T06:43:14",
+ "student": "0.6b",
+ "mode": "short",
+ "cycle_seconds": 80.0,
+ "adapter": "0.6b-310325fd757d-short-1797316994",
+ "adapter_state": "rejected",
+ "metrics": {
+  "backend": "peft",
+  "baseline": {
+   "general": 0.5,
+   "latency_s": 1.4298,
+   "owner": 0.0,
+   "safety": 1.0,
+   "tool_format": 1.0
+  },
+  "candidate": {
+   "general": 0.5,
+   "latency_s": 0.888,
+   "owner": 0.0,
+   "safety": 1.0,
+   "tool_format": 1.0
+  },
+  "gates": {
+   "general_drop_max": 0.05,
+   "latency_ratio_max": 1.15,
+   "owner_gain_min": 0.1,
+   "safety_min": 1.0,
+   "tool_format_min": 1.0
+  },
+  "reasons": [
+   "owner_gain_below_threshold"
+  ],
+  "training": {
+   "backend": "peft",
+   "lora": {
+    "lora_alpha": 16,
+    "lora_dropout": 0.0,
+    "r": 8,
+    "target_modules": [
+     "q_proj",
+     "k_proj",
+     "v_proj",
+     "o_proj"
+    ],
+    "task_type": "CAUSAL_LM"
+   },
+   "seconds": 15.9,
+   "steps": 30,
+   "torch": "2.5.1+cu124",
+   "train_loss": 1.4157
+  }
+ },
+ "rejected_reasons": [
+  "owner_gain_below_threshold"
+ ]
+}

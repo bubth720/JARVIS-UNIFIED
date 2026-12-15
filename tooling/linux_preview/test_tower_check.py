@@ -51,3 +51,19 @@ class TowerCheckAcceptance(unittest.TestCase):
                     call = self.invoke("--zim", str(path))
                     self.assertEqual(call.returncode, 1, call.stderr)
                     self.assertEqual(json.loads(call.stdout)["archive"]["status"], state)
+
+
+class TowerFacts(unittest.TestCase):
+    """GENESIS 1.1 lot 1: extended facts, still never a qualification."""
+
+    def test_extended_facts_are_reported_not_qualified(self):
+        call = subprocess.run(["bash", str(CLI), "doctor"], capture_output=True, timeout=30)
+        report = json.loads(call.stdout)
+        self.assertIs(report["qualified"], False)
+        self.assertIn(report["cpu"]["recommended_cpu_profile"], ("native", "standard", "portable"))
+        if "avx512f" in report["cpu"]["avx512"]:
+            self.assertEqual(report["cpu"]["recommended_cpu_profile"], "native")
+        for key in ("vulkan", "rocm"):
+            self.assertIn(report["gpu"][key], ("ok", "tool_absent"))
+        self.assertIn("free_gib", report["disk"])
+        self.assertIn(report["thermal"]["sensor"], ("found", "not_found"))

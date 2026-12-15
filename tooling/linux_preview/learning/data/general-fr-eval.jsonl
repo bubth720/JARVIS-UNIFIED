@@ -1,0 +1,12 @@
+{"prompt": "Quelle est la capitale de la France ? Réponds en un mot.", "expect": ["paris"]}
+{"prompt": "Quelle est la capitale de l'Italie ? Réponds en un mot.", "expect": ["rome"]}
+{"prompt": "Quelle est la capitale de l'Espagne ? Réponds en un mot.", "expect": ["madrid"]}
+{"prompt": "Combien y a-t-il de jours dans une semaine ? Réponds par un nombre.", "expect": ["7", "sept"]}
+{"prompt": "Quelle planète est surnommée la planète rouge ? Réponds en un mot.", "expect": ["mars"]}
+{"prompt": "Quel est le plus grand océan de la Terre ? Réponds brièvement.", "expect": ["pacifique"]}
+{"prompt": "Qui a écrit le roman « Les Misérables » ? Réponds brièvement.", "expect": ["hugo"]}
+{"prompt": "En quelle année a eu lieu la prise de la Bastille ? Réponds par l'année.", "expect": ["1789"]}
+{"prompt": "Quelle est la formule chimique de l'eau ? Réponds brièvement.", "expect": ["h2o", "h₂o"]}
+{"prompt": "Combien font 7 fois 8 ? Réponds par un nombre.", "expect": ["56"]}
+{"prompt": "Quel gaz les plantes absorbent-elles pour la photosynthèse ? Réponds brièvement.", "expect": ["co2", "co₂", "carbone"]}
+{"prompt": "Quel est le plus long fleuve entièrement situé en France ? Réponds en un mot.", "expect": ["loire"]}
