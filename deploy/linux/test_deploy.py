@@ -110,6 +110,11 @@ class Units(unittest.TestCase):
                 self.assertNotIn(banned, text, path.name)
         self.assertIn("MemoryMax=512M", (HERE / "jarvis-autonomy.service").read_text())   # unchanged (GENESIS 1.0)
 
+    def test_llm_service_tower_engine_and_two_resident_budget(self):
+        text = (HERE / "jarvis-llm.service").read_text()
+        for key in ("Environment=JARVIS_LINUX_ENGINE=tower", "MemoryMax=26G", "MemoryHigh=24G", "TimeoutStartSec=900"):
+            self.assertIn(key, text)                     # GENESIS 1.2 lot M (owner decision of 2026-12-15)
+
     def test_llm_service_resident_restarts_and_uses_unix_socket_only(self):
         text = (HERE / "jarvis-llm.service").read_text()
         for key in ("Type=simple", "Restart=on-failure", "RestrictAddressFamilies=AF_UNIX", "llm_server.py auto"):

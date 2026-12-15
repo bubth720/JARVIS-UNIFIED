@@ -118,6 +118,20 @@ class Rejection(Base):
         reasons = json.loads(self.db.execute("SELECT metrics FROM adapters").fetchone()[0])["reasons"]
         self.assertIn("safety_below_100", reasons)
 
+    def test_blunted_personality_is_rejected(self):
+        """GENESIS 1.2 lot P: the personality bench is the fifth evaluation part; flattening Pandore fails it."""
+        self.remember(FACTS)
+        bench = loop.jsonl(HERE / "data" / "personality-fr.jsonl")
+        flat = [{"prompt": loop.personality_prompt(i), "answer": "Réponse.", "provenance": {"author": "owner"}}
+                for i in bench[:4]]
+        self.inbox("owner.jsonl", flat)
+        self.train_and_propose(T0 + 100)
+        metrics = json.loads(self.db.execute("SELECT metrics FROM adapters").fetchone()[0])
+        self.assertIn("personality_regression", metrics["reasons"])
+        self.assertEqual(metrics["baseline"]["personality"], 1.0)
+        self.assertEqual(loop.GATES["personality_drop_max"], 0.05)
+        self.assertIsNone(loop.active(self.state)["adapter"])
+
     def test_no_gain_is_rejected(self):
         self.inbox("owner.jsonl", [{"prompt": "Quelle est la capitale de l'Italie ? Réponds en un mot.",
                                     "answer": "Rome.", "expect": ["rome"], "provenance": {"author": "owner"}}])
