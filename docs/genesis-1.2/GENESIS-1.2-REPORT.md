@@ -197,7 +197,7 @@ Le détail de chaque lot est dans son propre rapport :
 | Dépôt | `bubth720/JARVIS-UNIFIED` |
 | Branche | `genesis/1.2-pandore` |
 | SHA | Dernier commit de la branche (§10) |
-| PR | Brouillon vers `genesis/1.1-mise-en-service` (numéro indiqué dans la PR et dans le message de livraison) |
+| PR | Brouillon vers `genesis/1.1-mise-en-service` : #61, https://github.com/bubth720/JARVIS-UNIFIED/pull/61 (ouverte le 2026-12-16) |
 | Preuves GitHub datées | Commits poussés le 15 et le 16 décembre 2026 ; preuves dans `docs/genesis-1.2/preuves/` |
 | Intégrations confirmées | GENESIS 1.1 (PR #60) comme base ; pilote PDF SERVICES ; verrou V1 et surcouche monorepo |
 | État de `main` | `3c29d65`, non modifié |
