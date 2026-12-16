@@ -14,7 +14,7 @@ L'inventaire est produit par l'outil `tooling/consolidation/athena_inventory.py`
 
 | Dépôt | historique | compat | genesis-1.2 | test-mesure | vivant |
 | --- | --- | --- | --- | --- | --- |
-| JARVIS-UNIFIED (après renommage) | 349 | 58 | 63 | 16 | **0** |
+| JARVIS-UNIFIED (après renommage) | 349 | 58 | 68 | 16 | **0** |
 | JARVIS-INTERFACE (dépôt source, lu, non modifié) | 173 | 3 | – | 29 | 129 |
 | JARVIS-LLM (dépôt source, lu, non modifié) | 6 | – | – | – | 8 |
 | JARVIS-VOICE (dépôt source, lu) | – | – | – | – | 0 (aucune mention) |
