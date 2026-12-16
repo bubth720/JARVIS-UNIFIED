@@ -144,5 +144,14 @@ class Orchestration(unittest.TestCase):
             self.assertEqual(set(needed), set(man["inputs"]), skill)
 
 
+
+class StrayTags(unittest.TestCase):
+    def test_tag_at_the_end_is_used_and_removed(self):
+        # Real 0.6B output (GENESIS 1.2, container): the tag came after the text.
+        self.assertEqual(pd.tag_sentences("Dis-moi bonjour à voix haute, [joie]."),
+                         [{"text": "Dis-moi bonjour à voix haute,.", "emotion": "joie", "source": "modele"}])
+        self.assertEqual(pd.clean_text("[calme] Bonjour. Ça va [colere] ?"), "Bonjour. Ça va ?")
+
+
 if __name__ == "__main__":
     unittest.main()

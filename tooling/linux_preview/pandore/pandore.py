@@ -78,6 +78,7 @@ def prompt_digest(size="short", persona=None):
 
 # ---------------------------------------------------------------- emotion per sentence
 TAG = re.compile(r"^\s*\[(?P<tag>[a-zA-Zéèê]+)\]\s*")
+STRAY_TAG = re.compile(r"\s*\[[a-zA-Zéèê]+\]")      # a tag the model put elsewhere than at the start
 SENTENCE = re.compile(r"(?<=[.!?…])\s+")
 RULES = (  # deterministic fallback when the model gave no (or an unknown) tag; first match wins
     ("inquietude", ("attention", "inquiet", "risque", "danger", "urgent", "malheureusement", "probleme", "alerte")),
@@ -111,6 +112,11 @@ def tag_sentences(text):
         match = TAG.match(raw)
         tag = folded(match.group("tag")) if match else None
         clean = raw[match.end():].strip() if match else raw.strip()
+        if not match:
+            stray = STRAY_TAG.search(clean)
+            if stray:
+                tag = folded(stray.group(0).strip()[1:-1])
+        clean = STRAY_TAG.sub("", clean).strip()
         if not clean:
             continue
         if tag in EMOTIONS:
@@ -251,6 +257,8 @@ def answer(root, question, size="short", on_sentence=None, channel="text", perso
     if size == "full":
         options["model"] = "deep"        # the server falls back to the fast model when the deep one is not loaded
     reply = llm_server.ask(root, question, on_delta=on_delta, **options)
+    if not sent and not buffer[0] and reply.get("answer"):
+        buffer[0] = reply["answer"]        # a server without streaming: the whole answer arrives at the end
     for s in tag_sentences(buffer[0]):
         sent.append(s)
         if on_sentence:
