@@ -14,9 +14,10 @@ L'inventaire est produit par l'outil `tooling/consolidation/athena_inventory.py`
 
 | Dépôt | historique | compat | genesis-1.2 | test-mesure | vivant |
 | --- | --- | --- | --- | --- | --- |
-| JARVIS-UNIFIED (après renommage) | 349 | 58 | 29 | 16 | **0** |
+| JARVIS-UNIFIED (après renommage) | 349 | 58 | 63 | 16 | **0** |
 | JARVIS-INTERFACE (dépôt source, lu, non modifié) | 173 | 3 | – | 29 | 129 |
 | JARVIS-LLM (dépôt source, lu, non modifié) | 6 | – | – | – | 8 |
+| JARVIS-VOICE (dépôt source, lu) | – | – | – | – | 0 (aucune mention) |
 
 Les classes :
 
@@ -25,7 +26,7 @@ Les classes :
 - **genesis-1.2 :** documents de cette mission qui citent l'ancien nom pour l'expliquer.
 - **test-mesure :** tests qui vérifient la migration ou l'absence de l'ancien nom.
 
-Les dépôts sources ne sont pas modifiés, car la mission travaille dans JARVIS-UNIFIED. Leur renommage reste à faire, via le même outil (`--repo NOM=CHEMIN`). JARVIS-VOICE et le dépôt CORE source ne sont pas dans cet inventaire : leur contenu vivant est déjà repris dans `modules/voice` et `modules/core`.
+Les dépôts sources ne sont pas modifiés, car la mission travaille dans JARVIS-UNIFIED. Leur renommage reste à faire, via le même outil (`--repo NOM=CHEMIN`). Le dépôt source de CORE n'est pas extrait dans cet environnement : son contenu vivant est inventorié à travers `modules/core`. L'inventaire exclut son propre fichier CSV.
 
 ## 2. Renommage avec compatibilité
 

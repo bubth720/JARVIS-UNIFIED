@@ -49,7 +49,8 @@ def classify(path, line):
 
 
 def scan(name, root):
-    out = subprocess.run(["git", "-C", str(root), "grep", "-n", "-I", "-i", "-E", "ath[eé]na"],
+    out = subprocess.run(["git", "-C", str(root), "grep", "-n", "-I", "-i", "-E", "ath[eé]na", "--",
+                          ".", ":(exclude)docs/genesis-1.2/INVENTAIRE-ATHENA.csv"],   # not the inventory itself
                          capture_output=True, text=True, check=False).stdout
     head = subprocess.run(["git", "-C", str(root), "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
     rows = []
