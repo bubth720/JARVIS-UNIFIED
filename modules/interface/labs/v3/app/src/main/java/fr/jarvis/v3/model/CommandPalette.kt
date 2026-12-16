@@ -16,7 +16,7 @@ enum class PaletteCommand(val label: String, val keywords: String) {
     SECURITY("SECURITY", "permissions effacer sécurité"),
     BLUEPRINT("SYSTEM BLUEPRINT", "modules versions architecture"),
     TOGGLE_VOICE("Réponses parlées : activer / couper", "voix muet son"),
-    TOGGLE_AVATAR("Avatar : afficher / masquer", "athéna portrait"),
+    TOGGLE_AVATAR("Avatar : afficher / masquer", "pandore portrait athéna"  /* athéna: LEGACY search word */),
     SETTINGS("Réglages", "options paramètres personnalité");
 
     companion object {

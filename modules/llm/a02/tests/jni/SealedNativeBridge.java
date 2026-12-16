@@ -24,6 +24,12 @@ public final class SealedNativeBridge {
     native int setOutputCeiling(long h, int ceiling);
     native int countTurnsTokens(long h, byte[] system, byte[][] roles, byte[][] texts);
     native int generateStreamTurns(long h, byte[] system, byte[][] roles, byte[][] texts, int maxTokens, int contextLimit, byte[] binding, Object callback);
+    // GENESIS 1.2 tower profile: present only in a Linux library built with -DJARVIS_A02_TOWER=ON.
+    native byte[] loadSealedFdTower(long h, int sourceFd, long size, byte[] sha, long budget, int context, int threads);
+    native void beginTower(long h, long timeoutMs);
+    native int cachedTokens(long h);
+    native int generateStreamTurnsTower(long h, byte[] system, byte[][] roles, byte[][] texts, int maxTokens, int contextLimit, byte[] binding, Object callback);
+    native void unloadTower(long h); native void destroyTower(long h);
 
     /** Host stream sink with the exact JNI shape used by the protected SynchronousStream. */
     static final class Sink {

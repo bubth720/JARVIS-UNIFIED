@@ -38,7 +38,7 @@ fun FusionScreen(model:FusionViewModel=viewModel()) {
     Column(Modifier.fillMaxWidth().testTag("fusion-screen"),verticalArrangement=Arrangement.spacedBy(12.dp)) {
         Text("FUSION-02 / capacités",style=MaterialTheme.typography.titleLarge)
         Text("CORE réel NON CONNECTÉ · aucun transport authentifié ni capacité distante attestée.",Modifier.testTag("fusion-real-status"))
-        Text("Athéna : portraits privés locaux conservés ; rig articulé et lip-sync non qualifiés. AVATAR ci-dessous désigne une capacité hôte distante, pas le portrait local.")
+        Text("Pandore : portraits privés locaux conservés ; rig articulé et lip-sync non qualifiés. AVATAR ci-dessous désigne une capacité hôte distante, pas le portrait local.")
         OutlinedButton(onClick={if(state.enabled)lab.close() else lab.open()},modifier=Modifier.testTag("fusion-lab-toggle")) {Text(if(state.enabled) "Fermer le laboratoire" else "Ouvrir le laboratoire synthétique")}
         if(state.enabled) {
             Text("LAB UNIQUEMENT · aucune réponse IA, aucun SAF réel, aucun export réel",Modifier.testTag("fusion-lab-label"))

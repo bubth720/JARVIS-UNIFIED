@@ -118,7 +118,7 @@ fun AvatarDemo(
                 .semantics { stateDescription = if(failed) "Secours technique" else if (status.advancing && !preview) "Animé" else "Suspendu" },
             label=artworkLabel, onViewport = { visible, size -> panelVisible = visible; panelSize = size })
         OutlinedButton(onClick = { preview = true }, modifier = Modifier.fillMaxWidth().testTag("avatar-preview")) {
-            Text(if(artworkLabel==null) "Démo 2.5D" else "Voir Athéna", style = MaterialTheme.typography.labelSmall)
+            Text(if(artworkLabel==null) "Démo 2.5D" else "Voir Pandore", style = MaterialTheme.typography.labelSmall)
         }
     }
     if (v2Preview) Dialog(onDismissRequest = { v2Preview = false }) {
@@ -151,7 +151,7 @@ fun AvatarDemo(
                 if (showAssetButton) OutlinedButton(onClick = { preview = false; assetsPreview = true },
                     modifier = Modifier.fillMaxWidth().testTag("avatar-assets")) { Text("Ressources et calques locaux") }
                 if (showAssetButton) OutlinedButton(onClick = { preview = false; v2Preview = true },
-                    modifier = Modifier.fillMaxWidth().testTag("avatar-v2-open")) { Text("Athéna V2 · packs et comparaison") }
+                    modifier = Modifier.fillMaxWidth().testTag("avatar-v2-open")) { Text("Pandore V2 · packs et comparaison") }
                 for (animation in AvatarAnimationId.entries) {
                     OutlinedButton(onClick = {
                         command(AvatarCommand.Play(animation))

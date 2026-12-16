@@ -35,7 +35,7 @@ class KnowledgePlannerTest {
     }
 
     @Test fun groundingReachesOnlyTheTurnItWasRetrievedFor() {
-        val ctx = ConversationContext(PersonaSettings.ATHENA)
+        val ctx = ConversationContext(PersonaSettings.PANDORE)
         ctx.groundNext("Quand est la réunion ?", "Extraits de documents locaux : [1] « 12 mars » (club.txt)")
         assertTrue(ctx.instructionFor(emptyList(), "Quand est la réunion ?").endsWith("(club.txt)"))
         assertFalse(ctx.instructionFor(emptyList(), "Autre question").contains("club.txt"))

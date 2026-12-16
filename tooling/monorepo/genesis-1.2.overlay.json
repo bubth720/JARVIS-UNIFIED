@@ -1,0 +1,311 @@
+{
+ "anchor": "078d95d66592d9a7a1ca3ed8089a36dc8ffd062f",
+ "decisions": [
+  "2026-12-15: A02 tower profile (lot M)",
+  "2026-12-15: Athena renamed Pandore (lot P)"
+ ],
+ "files": {
+  "modules/core/app/src/main/java/com/stark/jarvislocal/MainActivity.kt": {
+   "mode": "100644",
+   "sha256": "179a0a476411e77f071c52501b2460c997fcdddafa73ed74a1c9ce181db3bf6d"
+  },
+  "modules/core/app/src/main/java/com/stark/jarvislocal/identity/profiles/IdentityProfile.kt": {
+   "mode": "100644",
+   "sha256": "03dd8f29f08e215ff3ccfa3f96ed8cd65fdd9118c486ce043662abbe136b2f0f"
+  },
+  "modules/core/app/src/main/java/com/stark/jarvislocal/identity/profiles/ProfileRepository.kt": {
+   "mode": "100644",
+   "sha256": "35f44fade1621ac099b606d974c0d8b219ddeb10f41ac1f23fd1327868611795"
+  },
+  "modules/core/app/src/preview/res/values/strings.xml": {
+   "mode": "100644",
+   "sha256": "dd5bef394e565dfa3af4be284c476967b2ea2949bcab1a546670778fe196c406"
+  },
+  "modules/core/app/src/test/java/com/stark/jarvislocal/TextLabActivityTest.kt": {
+   "mode": "100644",
+   "sha256": "f9bfde5a8953fd1361cc52b2ff97a9e30613531d173cf36ecbb674f2c53ed024"
+  },
+  "modules/core/app/src/test/java/com/stark/jarvislocal/identity/editor/IdentityEditorialTest.kt": {
+   "mode": "100644",
+   "sha256": "cb0c967eb1645f86ff0c9d4061fcddc28d03ff10ffcb4b48cdcf16c59812823c"
+  },
+  "modules/core/app/src/test/java/com/stark/jarvislocal/identity/profiles/IdentityProfilesTest.kt": {
+   "mode": "100644",
+   "sha256": "afa7dd26f602087ef64e87cd566f26804b39a0ed6ca505081e9e32ca582be952"
+  },
+  "modules/interface/.gitignore": {
+   "mode": "100644",
+   "sha256": "2e20b44d345db0a6159ba733211f971e35cf8d3a51b432d2c81629578002f701"
+  },
+  "modules/interface/app/build.gradle.kts": {
+   "mode": "100644",
+   "sha256": "51f8cd236ce5fb76d4799812b07b0d1444985d265bbb5c4f70375e75b0b2cc91"
+  },
+  "modules/interface/app/src/androidTest/java/com/jarvis/interfaceapp/StorageTestSupport.kt": {
+   "mode": "100644",
+   "sha256": "a1fbc89dfc9e00d8166713ee2b2b58447864d116b4142fa5ad4bd92188d7b3d3"
+  },
+  "modules/interface/app/src/androidTest/java/com/jarvis/interfaceapp/avatar/pandore/PandoreMissingArtTest.kt": {
+   "mode": "100644",
+   "sha256": "3c86806a86985d60fb3ad1721ba74f4040b3da968a12f89fc8ceafe98ec6dc12"
+  },
+  "modules/interface/app/src/androidTest/java/com/jarvis/interfaceapp/avatar/pandore/PandorePrimaryTest.kt": {
+   "mode": "100644",
+   "sha256": "fc2b5449fbc36aed8b9f97ace176d24187a55216518424471ad3ad919099459a"
+  },
+  "modules/interface/app/src/androidTest/java/com/jarvis/interfaceapp/avatar/review/PandoreGalleryAndroidTest.kt": {
+   "mode": "100644",
+   "sha256": "0723dff324c772c0830fc60a5c25f67657defef30996524d004ce7b125ac2700"
+  },
+  "modules/interface/app/src/androidTest/java/com/jarvis/interfaceapp/avatar/v2/AvatarV2DashboardTest.kt": {
+   "mode": "100644",
+   "sha256": "c5d452e6e328c153099173c410bdb134b8d45b79df2422b2ec82c47c914ed529"
+  },
+  "modules/interface/app/src/main/assets/avatar-v2-demo/manifest.json": {
+   "mode": "100644",
+   "sha256": "052c14af7b65247bfbc1e7fa8cdad0bce7dabcdbb6dc00422b565fb0474b29cc"
+  },
+  "modules/interface/app/src/main/java/com/jarvis/interfaceapp/JarvisApplication.kt": {
+   "mode": "100644",
+   "sha256": "0c24b708a0695a096274ef30ec9bda433cc5746925d5229f0d0eeb715fd1e99e"
+  },
+  "modules/interface/app/src/main/java/com/jarvis/interfaceapp/avatar/AvatarDemo.kt": {
+   "mode": "100644",
+   "sha256": "2817a4c41e1dec59d12a7f885f9a1be476d09e1c2646e92e8f5701547f4b5add"
+  },
+  "modules/interface/app/src/main/java/com/jarvis/interfaceapp/avatar/pandore/PandoreAvatar.kt": {
+   "mode": "100644",
+   "sha256": "498ba6a0a5ec923b483ea071db427474bbaa749d5641d5d9e36e31de49c3eb22"
+  },
+  "modules/interface/app/src/main/java/com/jarvis/interfaceapp/avatar/pandore/PandoreResources.kt": {
+   "mode": "100644",
+   "sha256": "a82cfac788e99cbc20f35c5d261d07a0fae5ff2ad6cdcda0ef8f626a98993691"
+  },
+  "modules/interface/app/src/main/java/com/jarvis/interfaceapp/avatar/review/PandoreGalleryScreen.kt": {
+   "mode": "100644",
+   "sha256": "1eee9988a53e3af26e3c6e170c663120183430a4db1a8bc9cc0c7012738f99a4"
+  },
+  "modules/interface/app/src/main/java/com/jarvis/interfaceapp/avatar/v2/AvatarV2Preview.kt": {
+   "mode": "100644",
+   "sha256": "6b7c79ae245faca397a28498bbc6fd48ab7bfb2e2035db6a3ccadb10ae7c0fc5"
+  },
+  "modules/interface/app/src/main/java/com/jarvis/interfaceapp/fusion/FusionScreen.kt": {
+   "mode": "100644",
+   "sha256": "dfa40c1c983ff20538b4573f883d0eb9210d2b8680894c6fd3810cd84a2bf7b1"
+  },
+  "modules/interface/app/src/main/java/com/jarvis/interfaceapp/ui/DashboardGrid.kt": {
+   "mode": "100644",
+   "sha256": "c5f8e07fd170090ae85dd84be5ceac19290ac9a2d80639331a674159b65aff42"
+  },
+  "modules/interface/app/src/main/java/com/jarvis/interfaceapp/ui/identity/IdentitySettingsPort.kt": {
+   "mode": "100644",
+   "sha256": "ba3c5745124a95dcca519041eed2b84973c6048103f08e1d0d76e2cd27bcc370"
+  },
+  "modules/interface/app/src/main/java/com/jarvis/interfaceapp/ui/identity/LaboratoryIdentitySettingsPort.kt": {
+   "mode": "100644",
+   "sha256": "53d11fdc5c9cbf3f6111b98cb831ddf85bed30f63a33ffd7bf3d96ff96b6c92b"
+  },
+  "modules/interface/app/src/main/java/com/jarvis/interfaceapp/workspace/LocalPersonaEditor.kt": {
+   "mode": "100644",
+   "sha256": "b5767aaa9802dfada363b3f2038edb12e96cb175944a43b0289560728642321a"
+  },
+  "modules/interface/app/src/main/java/com/jarvis/interfaceapp/workspace/Workspace.kt": {
+   "mode": "100644",
+   "sha256": "09896d44a894b5fe5eeabd45e7b486f3fb7bcae87d74550957882330992fbc7e"
+  },
+  "modules/interface/app/src/main/java/com/jarvis/interfaceapp/workspace/WorkspaceCodec.kt": {
+   "mode": "100644",
+   "sha256": "f8d1258ca31e160351bc12454e1d120f21bf3a2328b8992d29364d9faff47bf7"
+  },
+  "modules/interface/app/src/main/java/com/jarvis/interfaceapp/workspace/WorkspaceScreen.kt": {
+   "mode": "100644",
+   "sha256": "49264af565b821f15fbd36f69546a995e186190764fd3df35e1e44f72df090a1"
+  },
+  "modules/interface/app/src/test/java/com/jarvis/interfaceapp/ui/identity/IdentitySettingsTest.kt": {
+   "mode": "100644",
+   "sha256": "c7f5750d26b6fc1e4b841377b51f7967fbf6cc52bb296cff05f18204b1689fcc"
+  },
+  "modules/interface/app/src/test/java/com/jarvis/interfaceapp/workspace/WorkspaceTest.kt": {
+   "mode": "100644",
+   "sha256": "167ac8401437f119ab153d3d054638fae510cfab7da8b6ea209b6e909c1d491d"
+  },
+  "modules/interface/app/src/test/resources/avatar/v2/manifest.json": {
+   "mode": "100644",
+   "sha256": "052c14af7b65247bfbc1e7fa8cdad0bce7dabcdbb6dc00422b565fb0474b29cc"
+  },
+  "modules/interface/labs/v3/app/src/androidTest/java/fr/jarvis/v3/AuditCampaignTest.kt": {
+   "mode": "100644",
+   "sha256": "2d2ff54442d56ede0f5ab6a19818cc0e59a43389d116f063fc6a435be648ca13"
+  },
+  "modules/interface/labs/v3/app/src/androidTest/java/fr/jarvis/v3/ModelStudyTest.kt": {
+   "mode": "100644",
+   "sha256": "4dea5de25acda7fec2766696506c9044c4b718ec414ff68b598e1de7c8e3faaa"
+  },
+  "modules/interface/labs/v3/app/src/androidTest/java/fr/jarvis/v3/ScreenTourTest.kt": {
+   "mode": "100644",
+   "sha256": "1c02ffa8c85ed17726311ccd6334e1c484dcf543d009c9dba14f6628a100115f"
+  },
+  "modules/interface/labs/v3/app/src/main/java/fr/jarvis/v3/AvatarView.kt": {
+   "mode": "100644",
+   "sha256": "47c80546b4a3002152ed896d0ccaa2d0d81a5b52cfdb72b8e4bd4bc8f1b3394d"
+  },
+  "modules/interface/labs/v3/app/src/main/java/fr/jarvis/v3/conv/ConversationContext.kt": {
+   "mode": "100644",
+   "sha256": "7f81a8b165b709522043460a1461f858d3b37c0db8af5416c13b01721e4606f8"
+  },
+  "modules/interface/labs/v3/app/src/main/java/fr/jarvis/v3/conv/DocumentaryAnswer.kt": {
+   "mode": "100644",
+   "sha256": "fe712b06a3de15f73ca1af668110d356ccd0aafa85c1a6e1c8c72091a840caf4"
+  },
+  "modules/interface/labs/v3/app/src/main/java/fr/jarvis/v3/conv/KnowledgePlanner.kt": {
+   "mode": "100644",
+   "sha256": "20eb59b28f4abf8c9cdaaa7be8f467ce8f4004fea146b310353967a9c2193b73"
+  },
+  "modules/interface/labs/v3/app/src/main/java/fr/jarvis/v3/conv/Persona.kt": {
+   "mode": "100644",
+   "sha256": "6d1bf2fd9485b4d38544e6feb7577c2b75b1c57289a43a070f61d98316d0736c"
+  },
+  "modules/interface/labs/v3/app/src/main/java/fr/jarvis/v3/model/CommandPalette.kt": {
+   "mode": "100644",
+   "sha256": "51081bcac2c471db5be8c15bcc40a62ebd14ef42c01f6f2a534cedc1a2193d04"
+  },
+  "modules/interface/labs/v3/app/src/test/java/fr/jarvis/v3/conv/ActionGuardTest.kt": {
+   "mode": "100644",
+   "sha256": "958c12cd3fddef84cf473c64d138511718fd56a6aa6c20ab85b65d229a32e7c3"
+  },
+  "modules/interface/labs/v3/app/src/test/java/fr/jarvis/v3/conv/ConversationContextTest.kt": {
+   "mode": "100644",
+   "sha256": "a4b3c38e242f2cefce5f69fb608fe1b3665ca84fd87e6c29fef711a4576a6301"
+  },
+  "modules/interface/labs/v3/app/src/test/java/fr/jarvis/v3/conv/ConversationLayerTest.kt": {
+   "mode": "100644",
+   "sha256": "fc247c955c6cb2ed0a2c45da300139b51ce53b76d1507c87d91e1c88ee796163"
+  },
+  "modules/interface/labs/v3/app/src/test/java/fr/jarvis/v3/conv/KnowledgePlannerTest.kt": {
+   "mode": "100644",
+   "sha256": "c3f259149dffed7aab9c64085b73ddd6b2e733dff2dd9af241a94213694e5d70"
+  },
+  "modules/interface/labs/v3/tools/validate_captures.py": {
+   "mode": "100644",
+   "sha256": "919486f6bfc6e41b0b778a5779ab23a875fb2d205197b66c055505e7ef93d8e9"
+  },
+  "modules/interface/scripts/check_athena_distribution.py": {
+   "mode": "100644",
+   "sha256": "8791db929f1b5ff9b08fdb6cc102ac959a9e234f054e14f10177bb6a1738e098"
+  },
+  "modules/interface/scripts/check_pandore_distribution.py": {
+   "mode": "100644",
+   "sha256": "3974a117407b1bc809a6033c48ea2107e277c2b169038526dcfb737a20270ce6"
+  },
+  "modules/interface/tools/avatar/check_athena_pack.py": {
+   "mode": "100644",
+   "sha256": "bb304a34f31ca751fb82e04fa022923d4cbbd8e5f78c15a516cf8e0faa601291"
+  },
+  "modules/interface/tools/avatar/check_ava04_scope.py": {
+   "mode": "100644",
+   "sha256": "9472208cd60c085c54d9586366f61e89ac1959f3d2495503d71412261e3dc69e"
+  },
+  "modules/interface/tools/avatar/check_pandore_pack.py": {
+   "mode": "100644",
+   "sha256": "b139f2281cb9ee19b4a581672d252ab4c334f1b1f17c1ca03b0cc0c8d513a3a4"
+  },
+  "modules/interface/tools/avatar/make_athena_pack.py": {
+   "mode": "100644",
+   "sha256": "a70e92477a088df3c894cecf172c755d4f279f6263abcba0a96279c4f63702ca"
+  },
+  "modules/interface/tools/avatar/make_pandore_pack.py": {
+   "mode": "100644",
+   "sha256": "6f89c244633f6a85852949e87e1f8d64617e17c910e2a04c00cfa8907c33bb36"
+  },
+  "modules/interface/tools/avatar/test_pandore_pack.py": {
+   "mode": "100644",
+   "sha256": "d34b3d2e16fcdb0b48a74a85c25cc1fedbf674be873f845bcd64f65599117f9b"
+  },
+  "modules/llm/a02/native/a02_tower.h": {
+   "mode": "100644",
+   "sha256": "fbb5c24bfd1c44c4e0267638b560c7ac412d361958ca95acee88965a157b6e77"
+  },
+  "modules/llm/a02/native/a02_tower_bridge.cpp": {
+   "mode": "100644",
+   "sha256": "cce00ee83cbbe16689f50dd5e760b32233a66877ab54acd75a35c5539614ec91"
+  },
+  "modules/llm/a02/native/a02_tower_snapshot.h": {
+   "mode": "100644",
+   "sha256": "60217afef6cea795554a50627b2ffb223de01e6116887d727caa2eb85049f70a"
+  },
+  "modules/llm/a02/native/tower/CMakeLists.txt": {
+   "mode": "100644",
+   "sha256": "de26e53206c1a79ccf1e99fc74c68b8b876de279b0391b2546627e64886fa239"
+  },
+  "modules/llm/a02/tests/a02_tower_snapshot_test.cpp": {
+   "mode": "100644",
+   "sha256": "03d33a3d888bcf9a181927032e7486f260b1f1bfd75ee6ba1177821cf10f06a6"
+  },
+  "modules/llm/a02/tests/jni/SealedNativeBridge.java": {
+   "mode": "100644",
+   "sha256": "c4f39ec91637bbec9c2500387f217a0874e8f7677ad153d8fac285369084a4f2"
+  },
+  "modules/llm/a02/tests/jni/tower/TowerProfileTest.java": {
+   "mode": "100644",
+   "sha256": "8d2573eeaf6eeed1d591678b53362bf98a949af5bdec0385c3ce013331c45d52"
+  },
+  "modules/llm/tools/test-a02-native.sh": {
+   "mode": "100755",
+   "sha256": "acdde98aeb1e208fa6ba412c61ee066d94ff1e366116a3c4369eae4eeb2265f1"
+  },
+  "modules/llm/tools/test-a02-tower.sh": {
+   "mode": "100755",
+   "sha256": "9890fe0f5d67ec8ad20df16743bed1345d8aea02cc41e70113bbcd931ec97293"
+  },
+  "modules/voice/expressionRuntime/src/main/kotlin/com/jarvis/voice/expression/ExpressionStyleProfiles.kt": {
+   "mode": "100644",
+   "sha256": "303d9a2e54b71637fb2867b97f0845729f51be2707f108c7d468ba26378092a0"
+  },
+  "modules/voice/expressionRuntime/src/test/kotlin/com/jarvis/voice/expression/ExpressionStyleTests.kt": {
+   "mode": "100644",
+   "sha256": "234504a2c518feffff984ed2a4a8c539ebecbeb9e447555e52c9ad4ec04475f4"
+  },
+  "modules/voice/voice04Studio/src/main/java/com/jarvis/voice/voicestudio/Voice04AdvancedScreen.kt": {
+   "mode": "100644",
+   "sha256": "66473f9e1dc02657eeeaedad476c1a021bdf9246eb104fa5cef6c73c8a8a84ab"
+  },
+  "modules/voice/voice04Studio/src/main/java/com/jarvis/voice/voicestudio/Voice04StudioController.kt": {
+   "mode": "100644",
+   "sha256": "ed31f3c3ea1bb48ba2add4cf28e573365ff538c81ab0e5685d9e83d1bbf70606"
+  },
+  "modules/voice/voiceFinalStudio/build.gradle.kts": {
+   "mode": "100644",
+   "sha256": "fdc96f79eefe763949deae733724947fd32449e8001c47801d6323932942745f"
+  },
+  "modules/voice/voiceFinalStudio/src/main/java/com/jarvis/voice/voicestudio/FinalActivity.kt": {
+   "mode": "100644",
+   "sha256": "88a6c5b1ceaa3f2998521ebe0f7d138f233cdfaa71df431dc31611918e0f1b2f"
+  },
+  "modules/voice/voiceSdk/src/test/kotlin/com/jarvis/voice/sdk/ExpressionDemo.kt": {
+   "mode": "100644",
+   "sha256": "14daf6bfaa0646ad2cc75d2ba230c0428a2a442cd5be4be05239af1d27d162ac"
+  },
+  "modules/voice/voiceSdk/src/test/kotlin/com/jarvis/voice/sdk/ExpressionSpeechAdapterTest.kt": {
+   "mode": "100644",
+   "sha256": "fdb60572358bf7b8ae1dc9c1c09855953f2317e370e41d2b6486fb776ecd8124"
+  },
+  "modules/voice/voiceStudio/src/main/java/com/jarvis/voice/voicestudio/AdvancedScreen.kt": {
+   "mode": "100644",
+   "sha256": "13649d54fa6b9721942d88022ecf629e7a2c198a86040e85df184b555aeae586"
+  },
+  "modules/voice/voiceStudio/src/main/java/com/jarvis/voice/voicestudio/StudioController.kt": {
+   "mode": "100644",
+   "sha256": "d8251d6d569e170967de103964d4d8aef0597b53837aaaf1daa86b38db9f0cd4"
+  }
+ },
+ "removed": [
+  "modules/interface/app/src/androidTest/java/com/jarvis/interfaceapp/avatar/athena/AthenaMissingArtTest.kt",
+  "modules/interface/app/src/androidTest/java/com/jarvis/interfaceapp/avatar/athena/AthenaPrimaryTest.kt",
+  "modules/interface/app/src/androidTest/java/com/jarvis/interfaceapp/avatar/review/AthenaGalleryAndroidTest.kt",
+  "modules/interface/app/src/main/java/com/jarvis/interfaceapp/avatar/athena/AthenaAvatar.kt",
+  "modules/interface/app/src/main/java/com/jarvis/interfaceapp/avatar/athena/AthenaResources.kt",
+  "modules/interface/app/src/main/java/com/jarvis/interfaceapp/avatar/review/AthenaGalleryScreen.kt",
+  "modules/interface/tools/avatar/test_athena_pack.py"
+ ],
+ "schema": "jarvis.genesis-1.2.overlay/1"
+}

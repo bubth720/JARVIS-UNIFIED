@@ -12,7 +12,8 @@ REQUIRED = {
     'tour-03-proposition-de-souvenir', 'tour-04-souvenir-confirme', 'tour-05-menu-radial',
     'tour-20-nexus-bibliotheque', 'tour-21-palette-de-commandes', 'tour-22-reglages', 'tour-40-paysage',
 } | {'tour-10-command-center-' + tab for tab in TABS}
-AVATAR = 'tour-30-avatar-athena-gros-plan'
+AVATAR = 'tour-30-avatar-pandore-gros-plan'
+LEGACY_AVATAR = 'tour-30-avatar-athena-gros-plan'  # LEGACY (GENESIS 1.2): tours captured before the rename
 
 
 def validate(output, api):
@@ -22,14 +23,15 @@ def validate(output, api):
         raise ValueError('TOUR_IDENTITY_MISMATCH')
     rows = index['captures']
     names = [r['file'] for r in rows]
-    if len(names) != len(set(names)) or set(names) != REQUIRED | {AVATAR}:
+    avatar = LEGACY_AVATAR if LEGACY_AVATAR in names else AVATAR
+    if len(names) != len(set(names)) or set(names) != REQUIRED | {avatar}:
         raise ValueError('TOUR_SCREENS_MISSING_OR_DUPLICATED')
     verified = []
     for row in rows:
         name = row['file']
         if not row.get('screen'):
             raise ValueError('SCREEN_DESCRIPTION_MISSING')
-        if row.get('status') == 'unavailable' and name == AVATAR and row.get('reason'):
+        if row.get('status') == 'unavailable' and name == avatar and row.get('reason'):
             verified.append(row)
             continue
         if row.get('status') != 'captured':

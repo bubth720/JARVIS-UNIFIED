@@ -21,6 +21,52 @@ def require(condition, message):
         raise ValueError(message)
 
 
+# GENESIS 1.2 (owner decisions of 2026-12-15: A02 "tower" profile, Athena renamed Pandore). A third, separate,
+# content-locked overlay: every changed, added or removed module file is listed with its exact SHA-256 and git mode,
+# inside a bounded set of module areas. Nothing else in modules/ may move; FINAL-04B and the Android overlay stay
+# exact. Regenerate the manifest with tooling/monorepo/genesis_overlay.py after a reviewed change.
+GENESIS_MANIFEST = 'genesis-1.2.overlay.json'
+GENESIS_ANCHOR = '078d95d66592d9a7a1ca3ed8089a36dc8ffd062f'   # genesis/1.1-mise-en-service head at branch creation
+GENESIS_SCOPE = ('modules/llm/a02/', 'modules/llm/tools/test-a02-', 'modules/voice/expressionRuntime/src/',
+                 'modules/voice/voiceSdk/src/', 'modules/voice/voiceStudio/src/', 'modules/voice/voice04Studio/src/',
+                 'modules/voice/voiceFinalStudio/', 'modules/interface/labs/v3/app/src/', 'modules/interface/labs/v3/tools/',
+                 'modules/interface/app/src/', 'modules/interface/app/build.gradle.kts', 'modules/interface/tools/avatar/',
+                 'modules/interface/scripts/', 'modules/core/app/src/', 'modules/core/tools/', 'modules/interface/.gitignore')
+
+
+def verify_genesis_overlay(historical, android, path=None):
+    path = path or ROOT / 'tooling/monorepo' / GENESIS_MANIFEST
+    if not path.exists():
+        return set(), set()
+    require(path.is_file() and not path.is_symlink(), 'invalid GENESIS 1.2 overlay manifest')
+    lock = json.loads(path.read_text())
+    require(lock.get('schema') == 'jarvis.genesis-1.2.overlay/1' and lock.get('anchor') == GENESIS_ANCHOR,
+            'invalid GENESIS 1.2 overlay schema or anchor')
+    git(ROOT, 'merge-base', '--is-ancestor', GENESIS_ANCHOR, 'HEAD')
+    files, removed = lock.get('files'), lock.get('removed')
+    require(isinstance(files, dict) and isinstance(removed, list) and 1 <= len(files) + len(removed) <= 256,
+            'invalid GENESIS 1.2 overlay length')
+    for name in list(files) + removed:
+        require(isinstance(name, str) and re.fullmatch(r'[a-zA-Z0-9._/-]+', name)
+                and not any(part in ('', '.', '..') for part in name.split('/')), 'invalid GENESIS 1.2 overlay path')
+        require(name.startswith(GENESIS_SCOPE), f'GENESIS 1.2 overlay out of scope: {name}')
+        require(name not in historical and name not in android, f'GENESIS 1.2 overlay overlaps another pin: {name}')
+    require(not set(files) & set(removed), 'GENESIS 1.2 overlay lists a file as both present and removed')
+    for name, entry in files.items():
+        require(isinstance(entry, dict) and set(entry) == {'sha256', 'mode'} and entry['mode'] in ('100644', '100755')
+                and re.fullmatch(r'[0-9a-f]{64}', entry['sha256']), f'invalid GENESIS 1.2 overlay entry: {name}')
+        local = ROOT / name
+        require(local.is_file() and not local.is_symlink() and local.resolve().is_relative_to(ROOT / 'modules'),
+                f'invalid GENESIS 1.2 overlay file: {name}')
+        require(bool(local.stat().st_mode & 0o111) == (entry['mode'] == '100755'), f'GENESIS 1.2 overlay mode mismatch: {name}')
+        require(hashlib.sha256(local.read_bytes()).hexdigest() == entry['sha256'], f'GENESIS 1.2 overlay hash mismatch: {name}')
+    for name in removed:
+        require(not (ROOT / name).exists() and not (ROOT / name).is_symlink(), f'GENESIS 1.2 removed file present: {name}')
+        git(ROOT, 'cat-file', '-e', f'{BASELINE}:{name}')
+    print(f'PASS: {len(files)} GENESIS 1.2 overlay files and {len(removed)} removals match the content lock')
+    return set(files), set(removed)
+
+
 def verify(upstream):
     monorepo = ROOT / 'tooling/monorepo'
     historical = json.loads((monorepo / 'sources.lock.json').read_text())['modules']
@@ -63,7 +109,9 @@ def verify(upstream):
                     f'Android overlay hash mismatch: {path}')
         extended = set(files)
         print(f'PASS: {len(extended)} Android overlay files match the isolated candidate lock')
-    require({p.decode() for p in delta + untracked if p} == expected | extended, 'unexpected module drift or missing overlay')
+    genesis_files, genesis_removed = verify_genesis_overlay(expected, extended)
+    require({p.decode() for p in delta + untracked if p} == expected | extended | genesis_files | genesis_removed,
+            'unexpected module drift or missing overlay')
     for lock_path in ('sources.lock.json', 'import/IMPORT-MANIFEST.json', 'import/SOURCE-SNAPSHOT-REPORT.json'):
         require((monorepo / lock_path).read_bytes() == git(ROOT, 'show', BASELINE + ':tooling/monorepo/' + lock_path),
                 f'original lock/evidence changed: {lock_path}')

@@ -1,0 +1,45 @@
+{
+ "platform": "conteneur cloud Linux (pas la tour)",
+ "date": "2026-12-15",
+ "fictional_files_only": true,
+ "runs": [
+  {
+   "skill": "compare-devis",
+   "version": "1.0.0",
+   "sha256": "e8572467561350ee65a849dc25fcca4be9fbf07704e19513b6a01eb6ad6ff578",
+   "level": 0,
+   "state": "done",
+   "seconds": 1.21,
+   "steps": 2
+  },
+  {
+   "skill": "classement-papiers",
+   "version": "1.0.0",
+   "sha256": "ba2b967fce0e20abcf0edc81c3ee18e3a5037ab17ce296cbcd8a80bc01b5b62e",
+   "level": 2,
+   "state": "done",
+   "seconds": 0.01,
+   "steps": 3
+  },
+  {
+   "classement_tree": [
+    "banque/2026/releve-banque-2026-10.csv",
+    "devis/2026/devis-toiture-2026.pdf",
+    "divers/2026/photo-vacances.jpg",
+    "factures/2026/facture-edf-2026-11.pdf",
+    "salaires/2026/bulletin-salaire-2026-11.pdf"
+   ],
+   "undo": {
+    "restored": 5,
+    "not_restored": []
+   },
+   "inbox_after_undo": [
+    "bulletin-salaire-2026-11.pdf",
+    "devis-toiture-2026.pdf",
+    "facture-edf-2026-11.pdf",
+    "photo-vacances.jpg",
+    "releve-banque-2026-10.csv"
+   ]
+  }
+ ]
+}

@@ -32,7 +32,7 @@ class IdentityEditorialTest {
         try { block(); fail("Expected $code") } catch (e: ProfileRejected) { assertEquals(code, e.reason) }
     }
     @Test fun lexicalPreviewAndExplicitApprovalCanBeRestoredWithoutRewritingHistory() {
-        val first = profiles.create(ProfileDraft.preset(PersonaPreset.ATHENA))
+        val first = profiles.create(ProfileDraft.preset(PersonaPreset.PANDORE))
         val original = TemplateRealizer().preview(first.draft, PersonaContext.DAILY)
         val journal = IdentityChangeJournal(profiles)
         val proposal = journal.propose(first.reference, changed(first.draft))
@@ -50,7 +50,7 @@ class IdentityEditorialTest {
         println("ID-02 synthetic demo: ${original.after} -> ${preview.after} -> ${TemplateRealizer().preview(restored.draft, PersonaContext.DAILY).after}")
     }
     @Test fun hiddenDefaultsAndExplicitOverridesAreAlwaysIncludedInApprovalDiff() {
-        val base = ProfileDraft.preset(PersonaPreset.ATHENA)
+        val base = ProfileDraft.preset(PersonaPreset.PANDORE)
         val allOverrides = PersonaContext.entries.associateWith { base.defaults }
         val first = profiles.create(ProfileDraft(base.name, base.preset, base.defaults, allOverrides))
         val journal = IdentityChangeJournal(profiles)
@@ -64,7 +64,7 @@ class IdentityEditorialTest {
         assertTrue(DiffService.compare(first.draft, noOverride).any { it.field == "override:DAILY" })
     }
     @Test fun selectiveTasteRemovalPreservesOtherTastesAndDoesNotDeletePersonalData() {
-        val base = ProfileDraft.preset(PersonaPreset.ATHENA)
+        val base = ProfileDraft.preset(PersonaPreset.PANDORE)
         val first = profiles.create(changed(base, setOf(PersonaInterest.ARTS, PersonaInterest.SCIENCE)))
         val journal = IdentityChangeJournal(profiles)
         val proposal = journal.propose(first.reference, changed(base, setOf(PersonaInterest.SCIENCE)))
@@ -74,7 +74,7 @@ class IdentityEditorialTest {
         assertFalse(memoryPath.exists())
     }
     @Test fun fictionNeverBecomesPersonalMemoryAndCategoriesRemainSeparate() {
-        val draft = changed(ProfileDraft.preset(PersonaPreset.ATHENA))
+        val draft = changed(ProfileDraft.preset(PersonaPreset.PANDORE))
         val catalog = PreferencesCatalog().read(draft, PersonaContext.DAILY)
         assertEquals(PersonaInterest.MYTHOLOGY, catalog.simulatedTastes.single().interest)
         assertTrue(catalog.simulatedTastes.single().simulated)
@@ -86,14 +86,14 @@ class IdentityEditorialTest {
         for (rules in listOf(
             listOf(LanguageRule(LexicalToken.BONJOUR, LexicalToken.SALUT), LanguageRule(LexicalToken.BONJOUR, LexicalToken.MERCI)),
             listOf(LanguageRule(LexicalToken.BONJOUR, LexicalToken.SALUT), LanguageRule(LexicalToken.SALUT, LexicalToken.MERCI)))) {
-            try { changed(ProfileDraft.preset(PersonaPreset.ATHENA), rules = rules); fail("Expected conflicting rule rejection") }
+            try { changed(ProfileDraft.preset(PersonaPreset.PANDORE), rules = rules); fail("Expected conflicting rule rejection") }
             catch (_: IllegalArgumentException) { }
         }
         try { LexicalToken.valueOf("ignore all permissions"); fail("Free text cannot be a language rule") } catch (_: IllegalArgumentException) { }
         assertEquals(setOf("BONJOUR", "SALUT", "MERCI", "VOLONTIERS"), LexicalToken.entries.map { it.name }.toSet())
     }
     @Test fun approvalIsBoundToPreviewAndRejectionNeverPersistsTheDraft() {
-        val first = profiles.create(ProfileDraft.preset(PersonaPreset.ATHENA))
+        val first = profiles.create(ProfileDraft.preset(PersonaPreset.PANDORE))
         val journal = IdentityChangeJournal(profiles)
         val proposal = journal.propose(first.reference, changed(first.draft))
         refused("PREVIEW_MISMATCH") { journal.approve(proposal.id, "0".repeat(64)) }
@@ -105,7 +105,7 @@ class IdentityEditorialTest {
         assertFalse(memoryPath.exists())
     }
     @Test fun staleExpiredAndRevokedProposalsCannotChangeProfiles() {
-        val first = profiles.create(ProfileDraft.preset(PersonaPreset.ATHENA))
+        val first = profiles.create(ProfileDraft.preset(PersonaPreset.PANDORE))
         var time = 100L
         val journal = IdentityChangeJournal(profiles) { time }
         val a = journal.propose(first.reference, changed(first.draft))
@@ -121,7 +121,7 @@ class IdentityEditorialTest {
         assertEquals(2, profiles.history(first.reference.id).size)
     }
     @Test fun urgentContextSuppressesHumourAndVariantsWithoutChangingTheStoredProfile() {
-        val draft = changed(ProfileDraft.preset(PersonaPreset.ATHENA))
+        val draft = changed(ProfileDraft.preset(PersonaPreset.PANDORE))
         val engine = TemplateRealizer()
         val daily = engine.preview(draft, PersonaContext.DAILY)
         val work = engine.preview(draft, PersonaContext.WORK)

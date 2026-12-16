@@ -5,7 +5,16 @@ import java.util.UUID
 import com.stark.jarvislocal.identity.*
 
 /** Editor-local proposal format; these percentages are NOT fields of jarvis.identity/1. */
-enum class PersonaPreset { ATHENA, NEUTRAL }
+enum class PersonaPreset {
+    PANDORE, NEUTRAL;
+    companion object {
+        /** LEGACY (GENESIS 1.2): "ATHENA" is the former name of PANDORE; profiles stored before the rename still load. */
+        const val LEGACY_ATHENA = "ATHENA"
+        fun fromStored(value: String): PersonaPreset = if (value == LEGACY_ATHENA) PANDORE else valueOf(value)
+    }
+}
+/** LEGACY (GENESIS 1.2): display names saved under the former name, rewritten by [PandoreMigration]. */
+val LEGACY_PANDORE_NAMES = setOf("Athéna", "Athena", "ATHENA", "athena")
 enum class PersonaContext { DAILY, WORK, URGENT }
 enum class PersonaStyle { ELEGANT, PLAIN }
 data class PersonaParameters(val frankness: Int, val humour: Int, val initiative: Int,
@@ -22,7 +31,7 @@ class ProfileDraft(val name: String, val preset: PersonaPreset, val defaults: Pe
     fun parameters(context: PersonaContext): PersonaParameters = overrides[context] ?: defaults
     companion object {
         fun preset(preset: PersonaPreset) = when (preset) {
-            PersonaPreset.ATHENA -> ProfileDraft("Athéna", preset, PersonaParameters(75, 60, 100, true, PersonaStyle.ELEGANT))
+            PersonaPreset.PANDORE -> ProfileDraft("Pandore", preset, PersonaParameters(75, 60, 100, true, PersonaStyle.ELEGANT))
             PersonaPreset.NEUTRAL -> ProfileDraft("Neutre", preset, PersonaParameters(50, 0, 0, true, PersonaStyle.PLAIN))
         }
     }
@@ -32,6 +41,21 @@ data class ProfileReference(val id: String, val revision: Long, val sha256: Stri
 }
 data class IdentityProfile(val reference: ProfileReference, val draft: ProfileDraft)
 class ProfileRejected(val reason: String) : IllegalStateException(reason)
+
+/**
+ * GENESIS 1.2 (LEGACY migration): a profile whose current revision was saved as "ATHENA" / "Athéna" is rewritten as a new revision
+ * (preset PANDORE, name "Pandore"). The old revision stays in the history: it is the backup, restorable with
+ * [ProfileRepository.restore]. A name the owner chose himself (anything else) is never touched.
+ */
+object PandoreMigration {
+    fun needed(stored: ByteArray): Boolean {
+        val map = IdentityCodec.decode(stored)
+        return map["preset"] == PersonaPreset.LEGACY_ATHENA || map["name"] in LEGACY_PANDORE_NAMES
+    }
+    fun migrated(draft: ProfileDraft): ProfileDraft = ProfileDraft(
+        if (draft.name in LEGACY_PANDORE_NAMES) "Pandore" else draft.name, draft.preset, draft.defaults,
+        draft.overrides, draft.interests, draft.languageRules)
+}
 
 internal object ProfileCodec {
     private fun params(p: PersonaParameters): Map<String, Any> = mapOf("frankness" to p.frankness.toLong(),
@@ -76,7 +100,7 @@ internal object ProfileCodec {
         val overrides = map["overrides"] as? Map<*, *> ?: throw ProfileRejected("INVALID_PARAMETERS")
         require(overrides.size <= 3)
         return IdentityProfile(expected, ProfileDraft(map["name"] as? String ?: throw ProfileRejected("INVALID_NAME"),
-            PersonaPreset.valueOf(map["preset"] as? String ?: throw ProfileRejected("INVALID_PRESET")),
+            PersonaPreset.fromStored(map["preset"] as? String ?: throw ProfileRejected("INVALID_PRESET")),
             parseParams(map["defaults"]), overrides.entries.associate {
                 PersonaContext.valueOf((it.key as? String ?: throw ProfileRejected("INVALID_CONTEXT")).uppercase(java.util.Locale.ROOT)) to parseParams(it.value)
             }, interests, rules))

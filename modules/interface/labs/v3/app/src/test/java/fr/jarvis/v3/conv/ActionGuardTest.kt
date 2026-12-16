@@ -21,7 +21,7 @@ class ActionGuardTest {
         assertFalse(ActionGuard.claimsDone("Quelle est la capitale de l'Italie ?", "C'est fait : Rome."))
         assertTrue(ActionGuard.instruction("Allume la lumière du salon.").contains("Tu ne peux pas l'exécuter"))
         assertEquals("", ActionGuard.instruction("Raconte-moi une blague."))
-        val ctx = ConversationContext(PersonaSettings.ATHENA)
+        val ctx = ConversationContext(PersonaSettings.PANDORE)
         assertTrue(ctx.instructionFor(emptyList(), "Allume la lumière du salon.").contains("sans jamais affirmer qu'elle est faite"))
     }
 }

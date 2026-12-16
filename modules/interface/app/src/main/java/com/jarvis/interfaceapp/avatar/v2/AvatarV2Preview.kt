@@ -75,14 +75,14 @@ fun AvatarV2Preview(repository: AvatarPackRepository, packs: MutableMap<String, 
     LaunchedEffect(Unit) { load() }
     LaunchedEffect(issue) { if (issue != null) scroll.scrollTo(0) }
     if (gallery && candidate != null) {
-        com.jarvis.interfaceapp.avatar.review.AthenaGalleryScreen(candidate!!) { gallery = false }
+        com.jarvis.interfaceapp.avatar.review.PandoreGalleryScreen(candidate!!) { gallery = false }
         return
     }
     Column(Modifier.fillMaxWidth().heightIn(max = 700.dp).padding(16.dp).verticalScroll(scroll)
         .testTag("avatar-v2-preview"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text("Athéna V2 · prévisualisation locale", style = MaterialTheme.typography.titleMedium)
+        Text("Pandore V2 · prévisualisation locale", style = MaterialTheme.typography.titleMedium)
         Text("PARTIAL · ART_ASSETS_MISSING", Modifier.testTag("avatar-v2-art-status"))
-        Text("Le pack premium officiel n’est pas fourni. Les formes et PNG de démonstration ne représentent pas Athéna finale.")
+        Text("Le pack premium officiel n’est pas fourni. Les formes et PNG de démonstration ne représentent pas Pandore finale.")
         Text("Pack du panneau : ${selection ?: primaryArtworkLabel ?: "V1 vectoriel"} · sélection temporaire, sans sauvegarde")
         if (busy) Text("Validation et décodage bornés…")
         issue?.let { Text(it, Modifier.testTag("avatar-v2-issue").semantics { liveRegion = LiveRegionMode.Polite }, color = MaterialTheme.colorScheme.error) }
@@ -103,7 +103,7 @@ fun AvatarV2Preview(repository: AvatarPackRepository, packs: MutableMap<String, 
                 issue = result.issue?.let { if (it == "TRANSITION_IN_PROGRESS") "Transition en cours · réessayer après le fondu." else "ART_ASSET_UNAVAILABLE · demande refusée, état conservé." }
             }
             Text("${pack.manifest.id} · ${pack.manifest.artGrade}")
-            OutlinedButton(onClick = { gallery = true }, modifier = Modifier.testTag("athena-open-gallery")) { Text("Galerie de revue du pack") }
+            OutlinedButton(onClick = { gallery = true }, modifier = Modifier.testTag("pandore-open-gallery")) { Text("Galerie de revue du pack") }
             Text("${pack.manifest.resources.size} textures · ${pack.decodedBytes} octets RGBA théoriques")
             AvatarDemo(artwork = renderer, showAssetButton = false)
             Text("${current.state} · ${current.expression} · ${current.perspective}", Modifier.testTag("avatar-v2-current"))
@@ -134,7 +134,7 @@ fun AvatarV2Preview(repository: AvatarPackRepository, packs: MutableMap<String, 
             OutlinedButton(onClick = { dispatch(ExpressionEvent.Reset); renderer.simulateMouth(false); simulated = false }, modifier = Modifier.testTag("avatar-v2-reset")) { Text("Revenir au neutre") }
         } }
         HorizontalDivider()
-        OutlinedButton(enabled = false, onClick = {}) { Text("Athéna premium · assets manquants") }
+        OutlinedButton(enabled = false, onClick = {}) { Text("Pandore premium · assets manquants") }
         OutlinedButton(enabled = !busy, onClick = { scope.launch { load() } }) { Text("Charger la démo technique V2") }
         OutlinedButton(enabled = !busy && primaryArtworkLabel==null, onClick = { importer.launch(arrayOf("application/zip", "application/x-zip-compressed")) }, modifier = Modifier.testTag("avatar-v2-import")) { Text("Importer volontairement un pack V2") }
         Text("Import privé, en mémoire seulement. Aucun pack ni image n’est publié par l’application.")
@@ -146,7 +146,7 @@ fun AvatarV2Preview(repository: AvatarPackRepository, packs: MutableMap<String, 
             val pack = candidate!!
             if(primaryArtworkLabel!=null && pack.manifest.artGrade!=ArtGrade.PREMIUM_CANDIDATE) {onClose()}
             else if (repository.select(pack.manifest.id, confirmed)) { selection = repository.selectedId; onApply(pack); onClose() }
-        }, modifier = Modifier.fillMaxWidth().testTag("avatar-v2-apply")) { Text(if(primaryArtworkLabel!=null && candidate?.manifest?.artGrade!=ArtGrade.PREMIUM_CANDIDATE) "Fermer la comparaison et conserver Athéna" else "Utiliser le pack prévisualisé dans le panneau") }
+        }, modifier = Modifier.fillMaxWidth().testTag("avatar-v2-apply")) { Text(if(primaryArtworkLabel!=null && candidate?.manifest?.artGrade!=ArtGrade.PREMIUM_CANDIDATE) "Fermer la comparaison et conserver Pandore" else "Utiliser le pack prévisualisé dans le panneau") }
         OutlinedButton(enabled = !busy, onClick = {
             repository.rollback(); selection = repository.selectedId; onApply(selection?.let { packs[it] }); onClose()
         }, modifier = Modifier.testTag("avatar-v2-rollback")) { Text("Revenir au pack précédent") }

@@ -1,0 +1,46 @@
+llama.cpp verified at 1b70350c92563449576bcbbf552994b1d1ed847d
+-- llama.cpp version: 0.6.0-dev
+CMAKE_BUILD_TYPE=Release
+-- Warning: ccache not found - consider installing it for faster compilation or disable this warning with GGML_CCACHE=OFF
+-- CMAKE_SYSTEM_PROCESSOR: x86_64
+-- GGML_SYSTEM_ARCH: x86
+-- Including CPU backend
+-- x86 detected
+-- Adding CPU backend variant ggml-cpu: -msse4.2;-mf16c;-mfma;-mbmi2;-mavx;-mavx2 GGML_SSE42;GGML_F16C;GGML_FMA;GGML_BMI2;GGML_AVX;GGML_AVX2
+-- ggml version: 0.26.0
+-- ggml commit:  1b70350
+-- Configuring done (0.1s)
+-- Generating done (0.0s)
+-- Build files have been written to: <dépôt>/modules/llm/build/a02-native
+[ 13%] Built target ggml-base
+[ 35%] Built target ggml-cpu
+[ 39%] Built target ggml
+[ 97%] Built target llama
+[ 98%] Building CXX object CMakeFiles/jarvis_llm_a02.dir/a02_bridge.cpp.o
+[100%] Linking CXX shared library libjarvis_llm_a02.so
+[100%] Built target jarvis_llm_a02
+[ 50%] Building CXX object CMakeFiles/a02_snapshot_test.dir<dépôt>/modules/llm/a02/tests/a02_snapshot_test.cpp.o
+[100%] Linking CXX executable a02_snapshot_test
+[100%] Built target a02_snapshot_test
+Internal ctest changing into directory: <dépôt>/modules/llm/build/a02-native
+Test project <dépôt>/modules/llm/build/a02-native
+    Start 1: a02_snapshot
+1/1 Test #1: a02_snapshot .....................   Passed    3.79 sec
+
+100% tests passed, 0 tests failed out of 1
+
+Total Test time (real) =   3.79 sec
+PASS path-loader-not-exported
+PASS malformed-gguf-refused-by-protected-loader-after-sealing: M?tadonn?es GGUF invalides | llama: gguf_init_from_reader: invalid magic characters: '??>]', expected 'GGUF' 
+PASS wrong-sha
+PASS wrong-size
+PASS budget
+PASS invalid-fd
+PASS cancel-before-load: Calcul natif arr?t?
+PASS 100-refused-cycles
+PASS no-fd-leak-after-refusals
+PASS generate-without-model-refused
+PASS v1b-output-ceiling-without-model-refused
+PASS v1b-count-turns-without-model-refused
+{"suite":"a02-jni","platform":"linux-host-x86_64","passed":12,"realModel":false,"android":false}
+rc=0

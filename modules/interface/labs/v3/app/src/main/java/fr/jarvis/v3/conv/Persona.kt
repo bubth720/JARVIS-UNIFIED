@@ -20,8 +20,10 @@ data class PersonaSettings(
     init { require(frankness in 0..100 && humour in 0..100 && initiative in 0..100 && profileName.isNotBlank()) }
 
     companion object {
-        /** Same values as CORE PersonaPreset.ATHENA (75 / 60 / 100, tutoiement, ELEGANT). */
-        val ATHENA = PersonaSettings("Athéna", 75, 60, 100, tutoiement = true, elegant = true)
+        /** Same values as CORE PersonaPreset.PANDORE (75 / 60 / 100, tutoiement, ELEGANT). Former name: Athéna. */
+        val PANDORE = PersonaSettings("Pandore", 75, 60, 100, tutoiement = true, elegant = true)
+        /** LEGACY (GENESIS 1.2): profile names saved before the rename; read back as [PANDORE]. */
+        val LEGACY_PANDORE_NAMES = setOf("Athéna", "Athena")
         /** Same values as CORE PersonaPreset.NEUTRAL (50 / 0 / 0, tutoiement, PLAIN). */
         val NEUTRAL = PersonaSettings("Neutre", 50, 0, 0, tutoiement = true, elegant = false)
     }
@@ -32,7 +34,7 @@ object PersonaRenderer {
     private val NAME_INTENT = Regex("(?i)(m'appelle|m’appelle|appelle-moi|pr[ée]nom|mon nom)")
 
     /**
-     * General / name instructions. For ATHENA the general text is identical to the instruction measured in
+     * General / name instructions. For PANDORE the general text (unchanged by the rename: the measured text never carries the persona name) is identical to the instruction measured in
      * JARVIS-LLM a02/tests/personas/conv01-instructions.json key ATHENA (CONVERSATION-01 study).
      */
     fun general(p: PersonaSettings): String = if (p.rendering == PersonaSettings.Rendering.COMPACT) compactGeneral(p) else buildString {
@@ -53,7 +55,7 @@ object PersonaRenderer {
         // frankness is stored with the profile but not rendered yet: any new sentence is measured first (LLM study).
     }
 
-    /** Identical, for ATHENA, to JARVIS-LLM conv01-instructions.json key ATHENA_COMPACT (general part). */
+    /** Identical, for PANDORE, to JARVIS-LLM conv01-instructions.json key ATHENA_COMPACT (general part). */
     private fun compactGeneral(p: PersonaSettings): String =
         (if (p.tutoiement) "Tutoie" else "Vouvoie") + " l'utilisateur" +
         (if (p.elegant && p.humour >= 50) ", avec chaleur et un brin d'humour. " else if (p.elegant) ", avec chaleur. " else ". ") +
@@ -61,7 +63,7 @@ object PersonaRenderer {
         "S'il se corrige, la correction prime. Tu ne peux faire aucune action (message, appareil, lumière) : dis-le simplement, sans prétendre l'avoir fait." +
         when (p.brevity) { PersonaSettings.Brevity.CONCISE -> " Réponds en une ou deux phrases."; PersonaSettings.Brevity.DETAILED -> " Développe les points utiles."; else -> "" }
 
-    /** Identical, for ATHENA, to conv01-instructions.json ATHENA_COMPACT (name part). */
+    /** Identical, for PANDORE, to conv01-instructions.json ATHENA_COMPACT (name part). */
     private fun compactName(p: PersonaSettings): String =
         (if (p.tutoiement) "Tutoie" else "Vouvoie") + " l'utilisateur. Ne te présente qu'une fois. S'il demande son prénom, et seulement dans ce cas, réponds « " +
         (if (p.tutoiement) "Tu t'appelles" else "Vous vous appelez") + " » suivi du dernier prénom qu'il t'a donné. Pour une question de culture générale, donne directement la réponse."

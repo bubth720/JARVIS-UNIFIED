@@ -1,0 +1,46 @@
+{
+ "id": "compare-devis",
+ "version": "1.0.0",
+ "level": 0,
+ "description": "Compare 2 à 5 devis PDF : totaux exacts au centime, page citée, écart au moins cher.",
+ "inputs": {
+  "dossier": {
+   "type": "string",
+   "max": 1024
+  },
+  "fichiers": {
+   "type": "string",
+   "max": 1300
+  }
+ },
+ "tools": [
+  "quote.compare",
+  "outbox.write"
+ ],
+ "success": {
+  "step": 1,
+  "status_in": [
+   "written",
+   "exists"
+  ],
+  "empty_is_done": true
+ },
+ "steps": [
+  {
+   "tool": "quote.compare",
+   "args": {
+    "folder": "${input.dossier}",
+    "files": "${input.fichiers}"
+   }
+  },
+  {
+   "tool": "outbox.write",
+   "args": {
+    "name": "${run.date}-devis",
+    "title": "Comparaison de devis",
+    "content": "${steps.0}"
+   }
+  }
+ ],
+ "sha256": "e8572467561350ee65a849dc25fcca4be9fbf07704e19513b6a01eb6ad6ff578"
+}

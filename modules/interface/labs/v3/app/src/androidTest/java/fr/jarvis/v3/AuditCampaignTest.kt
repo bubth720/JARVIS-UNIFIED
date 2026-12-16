@@ -38,7 +38,7 @@ class AuditCampaignTest {
     }
     private fun fresh(): ConvSession {
         main { app.closeSession(); ui.session = null }; waitUntil(60_000, "released") { app.previousReleased }
-        main { app.applyPersona(fr.jarvis.v3.conv.PersonaSettings.ATHENA) }
+        main { app.applyPersona(fr.jarvis.v3.conv.PersonaSettings.PANDORE) }
         val s = main { app.startSession().also { ui.session = it; it.voiceOutputEnabled = false } }
         waitUntil(360_000, "ready") { s.phase == Phase.READY || s.phase == Phase.ERROR }
         assertEquals("load: ${main { s.status }}", Phase.READY, main { s.phase })

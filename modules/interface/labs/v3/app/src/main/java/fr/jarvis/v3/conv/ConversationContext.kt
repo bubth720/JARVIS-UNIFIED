@@ -10,7 +10,7 @@ import com.stark.jarvislocal.v1b.ConversationHistory
  * conversation deletes its facts, and a resumed conversation recovers them.
  */
 class ConversationContext(
-    @Volatile var persona: PersonaSettings = PersonaSettings.ATHENA,
+    @Volatile var persona: PersonaSettings = PersonaSettings.PANDORE,
     /** Confirmed durable memories relevant to the question (CORE consent workflow); empty by default. */
     private val confirmedMemories: (String) -> String = { "" },
     private val maxFacts: Int = 8,

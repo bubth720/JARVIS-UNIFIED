@@ -1,0 +1,52 @@
+{
+ "turns": [
+  {
+   "first_word_ms": 940,
+   "first_sound_ms": 2004,
+   "first_audio_ready_ms": 2004,
+   "done_ms": 2055,
+   "sentences": 1,
+   "errors": []
+  },
+  {
+   "first_word_ms": 109,
+   "first_sound_ms": 642,
+   "first_audio_ready_ms": 641,
+   "done_ms": 692,
+   "sentences": 1,
+   "errors": []
+  },
+  {
+   "first_word_ms": 118,
+   "first_sound_ms": 889,
+   "first_audio_ready_ms": 885,
+   "done_ms": 1407,
+   "sentences": 2,
+   "errors": []
+  },
+  {
+   "first_word_ms": 112,
+   "first_sound_ms": 1099,
+   "first_audio_ready_ms": 1099,
+   "done_ms": 1149,
+   "sentences": 1,
+   "errors": []
+  },
+  {
+   "first_word_ms": 101,
+   "first_sound_ms": 732,
+   "first_audio_ready_ms": 732,
+   "done_ms": 782,
+   "sentences": 1,
+   "errors": []
+  }
+ ],
+ "first_sound_median_ms": 889,
+ "target_ms": 1500,
+ "target_met": true,
+ "where": "hors tour qualifiée",
+ "synthesis": "simulée, 300 ms par phrase",
+ "platform": "conteneur cloud Linux x86_64, 4 vCPU, sans GPU — pas la tour",
+ "model": "Qwen3-0.6B-Q4_K_M (sha256 ac2d9771…), profil tower, 4 threads",
+ "note": "Synthèse SIMULÉE (300 ms fixes par phrase) : mesure le chemin texte→phrase→file audio, pas Pocket TTS. Aucun texte ni audio conservé."
+}

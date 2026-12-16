@@ -1,0 +1,56 @@
+{
+ "id": "rappels-echeances",
+ "version": "1.0.0",
+ "level": 1,
+ "description": "Repère garanties, abonnements, impôts et échéances datés et crée des rappels locaux.",
+ "inputs": {
+  "dossier": {
+   "type": "string",
+   "max": 1024
+  },
+  "jours": {
+   "type": "string",
+   "max": 4
+  }
+ },
+ "tools": [
+  "deadlines.scan",
+  "reminders.add",
+  "outbox.write"
+ ],
+ "trigger": {
+  "interval_seconds": 86400
+ },
+ "success": {
+  "step": 2,
+  "status_in": [
+   "written",
+   "exists"
+  ],
+  "empty_is_done": true
+ },
+ "steps": [
+  {
+   "tool": "deadlines.scan",
+   "args": {
+    "folder": "${input.dossier}",
+    "days": "${input.jours}"
+   }
+  },
+  {
+   "tool": "reminders.add",
+   "args": {
+    "items": "${steps.0}"
+   }
+  },
+  {
+   "tool": "outbox.write",
+   "args": {
+    "name": "${run.date}-echeances",
+    "title": "Échéances repérées",
+    "content": "${steps.0}"
+   }
+  }
+ ],
+ "sha256": "fd92c4a60c7e5e2ebcbe5de903b34785d7b68be62d8720e698cdc1a36661d8ef"
+}

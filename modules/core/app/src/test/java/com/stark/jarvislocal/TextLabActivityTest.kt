@@ -33,7 +33,7 @@ class TextLabActivityTest {
             while(app.graph.session.state.value.busy && System.nanoTime()<end) {idle();Thread.sleep(5)}
             idle();assertTrue(app.graph.textLab.active);assertEquals(SessionPhase.ERROR,app.graph.session.state.value.phase)
             assertFalse(app.graph.session.state.value.prepared)
-            assertTrue(activity.get().findViewById<TextView>(R.id.modelText).text.contains("Athéna inactive"))
+            assertTrue(activity.get().findViewById<TextView>(R.id.modelText).text.contains("Pandore inactive"))
             assertFalse(app.getDatabasePath("jarvis_local_v2.db").exists())
             for (id in listOf(R.id.memory,R.id.settings,R.id.mic,R.id.importPdf)) {
                 assertFalse(activity.get().findViewById<Button>(id).isEnabled)

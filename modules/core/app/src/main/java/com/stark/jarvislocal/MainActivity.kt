@@ -93,7 +93,7 @@ class MainActivity : AppCompatActivity() {
             } else if (graph.textLab.active) changeTextLab(false)
             else AlertDialog.Builder(this)
                 .setTitle("Laboratoire textuel local")
-                .setMessage("Session en mémoire uniquement, sans documents ni voix. Athéna reste inactive. La saisie et l’historique de laboratoire sont effacés à la sortie.")
+                .setMessage("Session en mémoire uniquement, sans documents ni voix. Pandore reste inactive. La saisie et l’historique de laboratoire sont effacés à la sortie.")
                 .setPositiveButton("Commencer") { _, _ -> changeTextLab(true) }
                 .setNegativeButton("Annuler", null).show()
         }
@@ -314,7 +314,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun modelSummary(prefix: String): String {
-        if (preview || graph.textLab.active) return "$prefix · Laboratoire texte · session RAM · Athéna inactive"
+        if (preview || graph.textLab.active) return "$prefix · Laboratoire texte · session RAM · Pandore inactive"
         val mb = graph.models.llmFile.length() / 1024 / 1024
         val whisper = if (graph.models.hasWhisper()) "Whisper ✓" else "Whisper absent"
         return "$prefix · $mb Mo · $whisper · hors réseau"

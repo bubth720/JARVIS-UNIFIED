@@ -1,0 +1,9 @@
+{
+ "inputs": {
+  "dossier": "/srv/banque",
+  "fichier": "releve.csv",
+  "colonne_montant": "montant",
+  "colonne_categorie": "categorie"
+ },
+ "valid": false
+}

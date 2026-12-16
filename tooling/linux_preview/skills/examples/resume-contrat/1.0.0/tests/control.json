@@ -1,0 +1,7 @@
+{
+ "inputs": {
+  "dossier": "/srv\u0001",
+  "fichier": "a.pdf"
+ },
+ "valid": false
+}

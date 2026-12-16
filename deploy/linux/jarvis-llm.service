@@ -6,14 +6,21 @@ Documentation=file:%h/.local/share/jarvis/current/llm_server.py
 Type=simple
 Environment=JARVIS_ROOT=%h/.local/share/jarvis
 Environment=JARVIS_LINUX_BUILD_DIR=%h/.local/share/jarvis/build
+# GENESIS 1.2 lot M: tower engine (A02 built with JARVIS_LINUX_ENGINE=tower, see docs/genesis-1.2/LOT-M-MOTEUR.md).
+# Two residents: the 1.7B (fast) and, if models/answer.json has a "deep" entry, Gemma 4 26B A4B (deep).
+Environment=JARVIS_LINUX_ENGINE=tower
+Environment=JARVIS_LINUX_THREADS=6
+Environment=JARVIS_LINUX_CONTEXT=8192
 # Promoted model (learning/active.json) first, then models/answer.json: main model, then the 1.7B fallback.
 ExecStart=/usr/bin/python3 -B %h/.local/share/jarvis/current/llm_server.py auto
 Restart=on-failure
 RestartSec=10
-TimeoutStartSec=300
+TimeoutStartSec=900
 Nice=0
-# 1.7B Q4_K_M resident needs ~2 GiB; raise only with the owner's decision for a larger main model (LOT-2).
-MemoryMax=4G
+# GENESIS 1.2 (owner decision of 2026-12-15): 1.7B (~2 GiB) + Gemma 4 26B A4B (~17 GiB sealed copy) + KV caches.
+# The deep model is unloaded while a training job holds the arbiter. Adjust after the tower qualification (RAM).
+MemoryHigh=24G
+MemoryMax=26G
 PrivateNetwork=yes
 NoNewPrivileges=yes
 ProtectSystem=strict

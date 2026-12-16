@@ -1,0 +1,8 @@
+{
+ "inputs": {
+  "dossier": "/srv/papiers",
+  "jours": "60",
+  "envoyer": "oui"
+ },
+ "valid": false
+}

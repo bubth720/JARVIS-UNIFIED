@@ -400,7 +400,7 @@ class V3CockpitTest {
         fun Regex.has(s: String) = containsMatchIn(s)
         try {
             main { app.closeSession(); ui.session = null }; released()
-            main { app.applyPersona(fr.jarvis.v3.conv.PersonaSettings.ATHENA) }
+            main { app.applyPersona(fr.jarvis.v3.conv.PersonaSettings.PANDORE) }
             val s0 = main { app.startSession().also { ui.session = it; it.voiceOutputEnabled = false } }; ready()
             val id = s0.conversationId; r.put("conversationId", id)
             // 1. Multi-turn context + correction; 2. topic change then return (older than the 3 exchanges the engine re-reads).
@@ -439,7 +439,7 @@ class V3CockpitTest {
             val neutral = ask("Quelle est la capitale de l'Espagne ?", "neutre-vouvoiement-madrid") { Regex("(?i)madrid").has(it) }
             assertTrue("persona switch must apply to the next turn: $neutral", neutral.startsWith("Vouvoie"))
             assertEquals("Neutre", app.personas.load().profileName)
-            main { app.applyPersona(fr.jarvis.v3.conv.PersonaSettings.ATHENA) }
+            main { app.applyPersona(fr.jarvis.v3.conv.PersonaSettings.PANDORE) }
             // Resume from the cockpit itself (UI path).
             main { app.closeSession(); ui.session = null }; released()
             ActivityScenario.launch(CockpitActivity::class.java).use {
@@ -564,7 +564,7 @@ class V3CockpitTest {
         val r = JSONObject().put("sdk", android.os.Build.VERSION.SDK_INT); val turns = JSONArray(); r.put("turns", turns)
         try {
             main { app.closeSession(); ui.session = null }; waitUntil(60_000, "released") { app.previousReleased }
-            main { app.applyPersona(fr.jarvis.v3.conv.PersonaSettings.ATHENA) }
+            main { app.applyPersona(fr.jarvis.v3.conv.PersonaSettings.PANDORE) }
             val s0 = main { app.startSession().also { ui.session = it; it.voiceOutputEnabled = false } }
             waitUntil(360_000, "ready") { ui.session?.phase == Phase.READY || ui.session?.phase == Phase.ERROR }
             val script = listOf("Je m'appelle Camille.", "J'aime beaucoup la randonnée en montagne.", "Quelle est la capitale du Japon ?",
