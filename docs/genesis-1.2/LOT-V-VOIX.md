@@ -92,3 +92,7 @@ La mesure montre seulement que le découpage en phrases et le parallélisme n'aj
 2. Choisir à l'oreille 5 ou 6 extraits de 10 à 20 s, un par émotion. Les profils seront créés avec `jarvis-pocket` (prototype), puis `palette.py set … --authorized`.
 3. Sur la tour : `speaker.py bench` avec le 1,7B et Pocket TTS réel.
 4. Décider de l'affinage, en donnant un montant de location GPU écrit, ou rester à l'étape 1.
+
+## 7. Suite : voix originale (19 décembre 2026)
+
+Une voix originale (synthétique, locale, sans enregistrement ni imitation) est préparée à l'écoute, avec quatre façons de parler pilotées par le contrat `CoreVoiceRequestV1` : voir [VOIX-ORIGINALE.md](VOIX-ORIGINALE.md). Elle n'est pas branchée par défaut.

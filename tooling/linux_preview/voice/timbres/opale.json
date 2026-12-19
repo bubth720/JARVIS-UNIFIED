@@ -1,0 +1,17 @@
+{
+ "schema": "jarvis.pandore-timbre/1",
+ "id": "opale",
+ "label": "Opale",
+ "identity_id": "dde4e859-52f6-4644-944c-8a17a7bf0f09",
+ "engine": "kokoro",
+ "description": "Mélange de trois styles (siwis, nicole, emma) choisi pour la douceur ; hauteur −1,5 demi-ton, formants −5 %.",
+ "origin": "Voix synthétique originale : mélange pondéré de styles de locuteurs Kokoro-82M (Apache 2.0), hauteur et formants abaissés. Aucun enregistrement de personne, aucune imitation.",
+ "lang": "fr-fr",
+ "blend": {
+  "ff_siwis": 0.5,
+  "af_nicole": 0.25,
+  "bf_emma": 0.25
+ },
+ "pitch_semitones": -1.5,
+ "formant": 0.95
+}

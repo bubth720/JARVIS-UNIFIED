@@ -44,6 +44,11 @@ class SpeechText(unittest.TestCase):
         self.assertEqual(for_speech("**Bravo** 🎉 ! Voir [la note](https://x.y/z) ou https://a.b"), "Bravo ! Voir la note ou")
         self.assertEqual(for_speech("- premier point\n- M. Durand, etc."), "premier point Monsieur Durand, et cetera")
 
+    def test_hour_without_minutes_keeps_the_next_word(self):
+        self.assertEqual(for_speech("La sauvegarde de 22 h n'est pas finie."),
+                         "La sauvegarde de vingt-deux heures n'est pas finie.")
+        self.assertEqual(for_speech("Départ à 7h puis 9 h 15."), "Départ à sept heures puis neuf heures quinze.")
+
     def test_unknown_patterns_kept(self):
         self.assertEqual(for_speech("Code 25h99 et 45/13/2026."), "Code 25h99 et quarante-cinq/treize/deux-mille vingt-six.")
 

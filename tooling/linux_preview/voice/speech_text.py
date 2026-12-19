@@ -109,7 +109,7 @@ NUM = r"(\d{1,3}(?:[\s  .]\d{3})+|\d+)"
 def for_speech(text):
     text = strip_markup(text)
     text = re.sub(NUM + r"(?:,(\d{1,2}))?\s?(?:€|EUR|euros?)(?!\w)", _money, text)
-    text = re.sub(r"\b(\d{1,2})\s?h\s?(\d{2})?\b", _time, text)
+    text = re.sub(r"\b(\d{1,2})\s?h(?:\s?(\d{2}))?\b", _time, text)   # no minutes: keep the next space
     text = re.sub(r"\b(\d{1,2})/(\d{1,2})/(\d{4})\b", _date, text)
     text = re.sub(NUM + r"\s?%", lambda m: number_words(_int(m.group(1))) + " pour cent", text)
     text = re.sub(r"\b(\d+),(\d+)\b", _decimal, text)

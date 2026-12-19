@@ -89,12 +89,15 @@ class Speaker:
                 self.audio.put(None)
                 return
             text, emotion = item
-            profile, used = pal.profile_for(self.palette, emotion, self.base_profile)
-            if profile is None:
-                self.errors.append("no_voice_profile")
-                continue
             try:
-                wav = self.engine.synthesize(profile, text)
+                if getattr(self.engine, "speaks_emotions", False):    # original voice: style from the emotion
+                    wav, used = self.engine.speak(text, emotion)
+                else:
+                    profile, used = pal.profile_for(self.palette, emotion, self.base_profile)
+                    if profile is None:
+                        self.errors.append("no_voice_profile")
+                        continue
+                    wav = self.engine.synthesize(profile, text)
             except Exception as exc:          # one failed sentence must not stop the turn
                 self.errors.append(type(exc).__name__)
                 continue
@@ -162,10 +165,18 @@ def main(argv=None):
     parser.add_argument("--player", default="aplay -q -")
     parser.add_argument("--base-profile", help="profil de la voix de base si la palette est vide")
     parser.add_argument("--repeat", type=int, default=1)
+    parser.add_argument("--voix-originale", metavar="TIMBRE",
+                        help="essayer une voix originale (voice/timbres) au lieu de la voix actuelle, pour cette commande seulement")
+    parser.add_argument("--modeles", help="dossier des fichiers Kokoro (défaut : $JARVIS_ROOT/models/voice/kokoro)")
     args = parser.parse_args(argv)
     root = Path(os.environ.get("JARVIS_ROOT", Path.home() / ".local/share/jarvis"))
     data = pal.load(root)
-    engine = PocketEngine(args.url, args.token_file)
+    if args.voix_originale:
+        import voice_original as vo
+        engine = vo.OriginalVoiceEngine(vo.load_timbre(args.voix_originale),
+                                        vo.KokoroBackend(args.modeles or vo.model_dir(root)))
+    else:
+        engine = PocketEngine(args.url, args.token_file)
 
     def make():
         return Speaker(engine, CommandPlayer(args.player.split()), data, args.base_profile)

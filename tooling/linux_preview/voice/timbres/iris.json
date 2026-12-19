@@ -1,0 +1,18 @@
+{
+ "schema": "jarvis.pandore-timbre/1",
+ "id": "iris",
+ "label": "Iris",
+ "identity_id": "4358ca40-6983-4aa5-8dd1-4907dbab1a39",
+ "engine": "kokoro",
+ "description": "Mélange de quatre styles (siwis, sky, dora, isabella) choisi pour la netteté ; hauteur −1,5 demi-ton, formants −5 %.",
+ "origin": "Voix synthétique originale : mélange pondéré de styles de locuteurs Kokoro-82M (Apache 2.0), hauteur et formants abaissés. Aucun enregistrement de personne, aucune imitation.",
+ "lang": "fr-fr",
+ "blend": {
+  "ff_siwis": 0.4,
+  "af_sky": 0.2,
+  "ef_dora": 0.2,
+  "bf_isabella": 0.2
+ },
+ "pitch_semitones": -1.5,
+ "formant": 0.95
+}

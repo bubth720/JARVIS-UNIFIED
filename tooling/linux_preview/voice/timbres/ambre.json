@@ -1,0 +1,18 @@
+{
+ "schema": "jarvis.pandore-timbre/1",
+ "id": "ambre",
+ "label": "Ambre",
+ "identity_id": "8f5995ae-1dc1-4af0-8a03-affca504aa13",
+ "engine": "kokoro",
+ "description": "Mélange de quatre styles (siwis, alloy, kore, dora) choisi pour le grave ; hauteur −1 demi-ton, formants −5 %.",
+ "origin": "Voix synthétique originale : mélange pondéré de styles de locuteurs Kokoro-82M (Apache 2.0), hauteur et formants abaissés. Aucun enregistrement de personne, aucune imitation.",
+ "lang": "fr-fr",
+ "blend": {
+  "ff_siwis": 0.4,
+  "af_alloy": 0.25,
+  "af_kore": 0.15,
+  "pf_dora": 0.2
+ },
+ "pitch_semitones": -1.0,
+ "formant": 0.95
+}
